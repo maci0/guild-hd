@@ -19,7 +19,8 @@ AGENTS.md apply; this file narrows them.
   `comfy.py`, `comfy_workflow.py`, `workflows/`): coarse props -> image edit -> TRELLIS.2 ->
   aligned HD glb, generated on a remote ComfyUI (DGX Spark). See `docs/regen.md`.
 - `scripts/catalog.py`: indexes every file in `original/`, recommends a next step per asset;
-  writes `reports/catalog.{sqlite,csv,md}`. Rules and calibration: `docs/catalog.md`.
+  writes `reports/catalog.{sqlite,csv}`, `docs/catalog-summary.md` and
+  `docs/catalog-decisions.tsv`. Rules: `docs/catalog.md`.
 - `docs/provenance.md`: provenance ledger. Every change to a deliverable gets an entry.
 - `original/`, `hd/`, `reports/`, `.scratch/`, `.venv/`: generated, gitignored.
 

@@ -1,8 +1,9 @@
 # Asset catalog: method
 
 `scripts/catalog.py` indexes every file in `original/` and gives each asset one next
-step. Current counts: `reports/catalog.md`. Every row, with measurements and the rule
-that fired: `reports/catalog.sqlite` (table `assets`) or `reports/catalog.csv`.
+step. Counts: [catalog-summary.md](catalog-summary.md). Every asset with its action, tool and
+the rule that fired: [catalog-decisions.tsv](catalog-decisions.tsv). The same rows with all
+measurements stay local: `reports/catalog.sqlite` (table `assets`), `reports/catalog.csv`.
 
 ```bash
 uv run scripts/catalog.py        # ~2 min, rewrites reports/catalog.*

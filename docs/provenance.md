@@ -181,3 +181,13 @@ Append only. A reversal is a new entry.
   need a system install there. Generation, audio and result storage run on the Spark; the
   enabled user timer `guild-hd-props-sync.timer` (linger on) renders missing inputs and
   installs finished props after any local reboot.
+
+## 2026-12-02: catalog overview and per-asset decisions published
+
+- **What:** `catalog.py` now writes `docs/catalog-summary.md` (counts by kind and action, and by
+  folder and tool) and `docs/catalog-decisions.tsv` (path, kind, action, tool, reason for all
+  24714 rows) into the repository; measurements and hashes stay in `reports/` (local).
+- **Who:** user asked for the overview table and the full decision list in the GitHub repo.
+- **Why publishable:** both hold file paths and verdicts derived by our rules, no game content.
+- **Verified:** regenerated from the current extraction; action counts match
+  `reports/catalog.sqlite` (ai_regen 9221, keep_hd 4454, recreate 864, svg 60, font 1530, data 8585).

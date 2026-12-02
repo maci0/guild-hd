@@ -90,5 +90,7 @@ Provenance of every decision: [docs/provenance.md](docs/provenance.md).
 `uv run scripts/catalog.py` indexes all 24,573 files in `original/` with measurements
 (size, colours, flatness, tiling, triangle count, sample rate, ...) and one recommended
 next step each: keep the HD result, regenerate with a named class of AI model, recreate,
-vectorise to SVG, or rebuild as a font. Query `reports/catalog.sqlite`; method in
-[docs/catalog.md](docs/catalog.md).
+vectorise to SVG, or rebuild as a font. Overview:
+[docs/catalog-summary.md](docs/catalog-summary.md); every asset with its decision:
+[docs/catalog-decisions.tsv](docs/catalog-decisions.tsv); method: [docs/catalog.md](docs/catalog.md);
+model per category and status: [docs/regen.md](docs/regen.md).

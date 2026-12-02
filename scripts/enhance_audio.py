@@ -1,13 +1,12 @@
 # /// script
 # requires-python = ">=3.11,<3.12"
 # dependencies = ["audiosr==0.0.7", "torch", "torchaudio", "torchvision", "soundfile", "matplotlib"]  # audiosr imports matplotlib, undeclared
-# [[tool.uv.index]]
-# name = "pytorch-rocm"
-# url = "https://download.pytorch.org/whl/rocm7.1"
 # ///
 """Restore sound effects and music to 48 kHz with AudioSR (MIT, model haoheliu/audiosr_basic).
 
-Usage: HIP_VISIBLE_DEVICES=2 uv run scripts/enhance_audio.py [--kind sound|music] [--limit N]
+Usage: uv run --index TORCH_INDEX scripts/enhance_audio.py [--kind sound|music] [--limit N]
+  TORCH_INDEX: https://download.pytorch.org/whl/cu130 (NVIDIA; used, see docs/regen.md) or
+  .../whl/rocm7.1 (AMD; hung both local GPUs, kernel "GPU Hang").
 
 Inputs: catalog rows marked ai_regen with an audio super-resolution tool (not speech).
 Each file is cut into WINDOW_S windows overlapping by FADE_S, super-resolved, and joined

@@ -150,3 +150,17 @@ Append only. A reversal is a new entry.
 - **Evidence and verification:** docs/regen.md; per-file checks in reports/vectorize.tsv,
   reports/speech.tsv, reports/audio-*.tsv. A SeedVR2 run hung the 7900 XTX (kernel log
   2026-12-02 13:00:09, amdgpu 0000:03:00.0 ring gfx_0.0.0 reset, plasmashell affected).
+
+## 2026-12-02: generative jobs moved to the DGX Spark; props pipeline
+
+- **What:** `scripts/props3d.py` and helpers regenerate the 651 coarse props on a DGX Spark
+  (user: "Do what you can on maci@192.168.0.211"); AudioSR moved there after hanging the
+  6900 XT twice (systemd journal guild-hd-audio 2026-12-02 13:02:16, status 134, `GPU Hang`).
+- **Evidence:** docs/regen.md "Props"; reports/props3d.tsv per prop. Two grave mounds made
+  with the first prompt were rejected (fit 0.16, 0.17) and their subdivided models restored.
+- **Incident:** a partial `models.py` run (2 models) overwrote reports/models-failures.tsv and
+  reports/models-missing-textures.tsv. Failures restored from a copy; the missing-textures list
+  was lost (the same names are in the catalog's texture_missing rows). models.py now appends.
+- **Spark disk:** about 35 GB of model files under ~/guild-hd-work; the disk was 98% used
+  before this work, nothing outside ~/guild-hd-work was changed. ~/.triton/cache there is
+  root-owned, so ComfyUI runs with TRITON_CACHE_DIR=~/guild-hd-work/triton-cache.

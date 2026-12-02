@@ -15,6 +15,9 @@ AGENTS.md apply; this file narrows them.
 - `scripts/fonts.py`, `scripts/vectorize.py`: bitmap fonts -> OTF, flat UI art -> SVG.
 - `scripts/enhance_speech.py`, `scripts/enhance_audio.py`: self-contained uv scripts (own ROCm
   torch); voice (LavaSR) and effects/music (AudioSR) -> 48 kHz FLAC. Model choices: `docs/regen.md`.
+- `scripts/props3d.py` (+ `blender_render_input.py`, `blender_align.py`, `qwen_edit.py`,
+  `comfy.py`, `comfy_workflow.py`, `workflows/`): coarse props -> image edit -> TRELLIS.2 ->
+  aligned HD glb, generated on a remote ComfyUI (DGX Spark). See `docs/regen.md`.
 - `scripts/catalog.py`: indexes every file in `original/`, recommends a next step per asset;
   writes `reports/catalog.{sqlite,csv,md}`. Rules and calibration: `docs/catalog.md`.
 - `docs/provenance.md`: provenance ledger. Every change to a deliverable gets an entry.

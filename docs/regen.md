@@ -10,9 +10,15 @@ PyTorch 2.13 from the `rocm7.1` wheel index.
 | fonts (6 banks) | potrace + fontTools (`scripts/fonts.py`) | done | `hd/gfx/fonts/*.otf` |
 | flat UI art (60) | vtracer, exact pixel-run fallback (`scripts/vectorize.py`) | done | `hd/**.svg` |
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
-| sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`) | running | `hd/sfx/**.flac`, `hd/msx/**.flac` |
+| sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | running | `hd/sfx/**.flac`, `hd/msx/**.flac` |
+| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | running | `hd/resources/objects/**.glb` |
 | textures, painted 2D | SeedVR2 evaluated and rejected; see below | open | |
-| PBR maps, foliage alpha, skies, video, props | not started | open | |
+| PBR maps, foliage alpha, skies, video | not started | open | |
+
+The local RX GPUs hung three times under ROCm (SeedVR2 on the 7900 XTX, AudioSR twice on
+the 6900 XT; kernel `GPU Hang`, ring reset). The 7900 XTX drives the desktop. Generative jobs
+therefore run on a DGX Spark (GB10, 128 GB unified memory, CUDA 13, aarch64, PyTorch
+`cu130` wheels) with a pinned ComfyUI 0.45.0 in `~/guild-hd-work/comfyui`.
 
 ## Fonts
 
@@ -69,3 +75,22 @@ the 7900 XTX hung during tiled VAE decode (`HW Exception ... GPU Hang`); the ker
 ring and the desktop shell on that GPU was affected, and the reset also killed the audio job
 on the other GPU. Real gains need a model told what the surface is (prompted diffusion
 repaint, prompts from texture names), which is not chosen yet.
+
+## Props: image edit, then image-to-3D
+
+Per prop (`scripts/props3d.py`): render the original glb (Blender EEVEE, three-quarter view,
+1024 px), re-render it with Qwen-Image-Edit-2511 (Apache-2.0; Comfy-Org `fp8mixed` weights,
+lightx2v Lightning 8-step LoRA, CFG 1) asking for realistic material detail with the shape
+kept, then Comfy-Org's `3d_pixal3d_trellis2_image_to_model` template (TRELLIS.2 + Pixal3D,
+MIT; BiRefNet, MoGe) converted to API form by `comfy_workflow.py`, decimated to 50k faces
+with 4096 px PBR maps baked from the full remesh. The result is registered onto the original
+(`blender_align.py`: PCA frames over the 48 signed axis permutations, ICP with uniform
+scale) so size, position and orientation match the game.
+
+Evidence: from the raw low-poly render, TRELLIS.2 rebuilds the low-poly look (faceted mug,
+same blotchy texture); from the edited render it builds stave construction and fittings.
+lightx2v's "scaled" FP8 file loads in ComfyUI without its `weight_scale` tensors and outputs
+noise; Comfy-Org's `fp8mixed` works. A first prompt naming "metal wear, carvings, seams"
+turned dirt grave mounds into panelled metal; the prompt now asks for detail that fits each
+material and no new parts, and `install` rejects fits worse than 0.10 of the object's extent
+(good fits 0.01-0.06, the failed mounds 0.16-0.17). About 2.5 min per prop on the GB10.

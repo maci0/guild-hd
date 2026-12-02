@@ -190,10 +190,10 @@ def main() -> None:
 
     reports = root / "reports"
     reports.mkdir(exist_ok=True)
-    with (reports / "models-failures.tsv").open("w") as fh:
+    with (reports / "models-failures.tsv").open("a") as fh:
         for rel, err in failures:
             fh.write(f"{rel}\t{err}\n")
-    with (reports / "models-missing-textures.tsv").open("w") as fh:
+    with (reports / "models-missing-textures.tsv").open("a") as fh:
         for dest, stem in missing:
             fh.write(f"{dest.relative_to(hd)}\t{stem}\n")
     print(

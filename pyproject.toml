@@ -33,7 +33,7 @@ line-length = 120
 line-length = 120
 
 [tool.ruff.lint.isort]
-known-first-party = ["materials", "upscale", "bgf_gltf", "catalog", "fonts", "vectorize"]
+known-first-party = ["materials", "upscale", "bgf_gltf", "catalog", "fonts", "vectorize", "comfy_workflow", "comfy", "qwen_edit"]
 
 [tool.mypy]
 strict = true
@@ -41,6 +41,6 @@ strict = true
 [[tool.mypy.overrides]]
 # No stubs or py.typed published for these; bpy/bmesh exist only inside Blender; torch and the
 # audio models live in the enhance_* scripts' own uv environments, not the project venv.
-module = ["bpy", "bmesh", "europa_1400_tools.*", "pygltflib", "fontTools.*", "cairosvg", "vtracer",
+module = ["bpy", "bmesh", "mathutils", "europa_1400_tools.*", "pygltflib", "fontTools.*", "cairosvg", "vtracer",
           "torch", "torch.*", "torchaudio", "torchaudio.*", "soundfile", "huggingface_hub", "LavaSR.*", "audiosr"]
 ignore_missing_imports = true

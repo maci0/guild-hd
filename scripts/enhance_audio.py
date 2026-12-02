@@ -86,7 +86,9 @@ def super_resolve(model: object, x: npt.NDArray[np.float32], sr: int, tmp: Path)
     fade = int(FADE_S * OUT_SR)
     for start in range(0, max(len(x) - int(FADE_S * sr), 1), hop):
         chunk = x[start : start + win]
-        sf.write(tmp, chunk, sr)
+        padded = np.zeros(win, np.float32)  # AudioSR's U-Net mismatches (64 vs 63) on odd lengths
+        padded[: len(chunk)] = chunk
+        sf.write(tmp, padded, sr)
         y = np.asarray(super_resolution(model, str(tmp), seed=SEED, ddim_steps=DDIM_STEPS, guidance_scale=GUIDANCE))
         y = y.reshape(-1)[: int(len(chunk) / sr * OUT_SR)]
         ramp = np.ones(len(y), np.float32)
@@ -132,7 +134,14 @@ def main() -> None:
             data, sr = sf.read(root / "original" / rel, dtype="float32", always_2d=True)
             x = data.mean(axis=1)
             cutoff = source_cutoff(x, sr)
-            y = torch.from_numpy(super_resolve(model, x, sr, Path(tmpdir) / "chunk.wav"))
+            try:
+                y = torch.from_numpy(super_resolve(model, x, sr, Path(tmpdir) / "chunk.wav"))
+            except RuntimeError as exc:  # one file's model error must not stop the run; listed
+                with (root / f"reports/audio-{args.kind}-failures.tsv").open("a") as ff:
+                    msg = str(exc).replace("\n", " ")
+                    ff.write(f"{rel}\t{msg}\n")
+                print(f"  {i}/{len(rows)} {rel} FAILED", flush=True)
+                continue
             src48 = AF.resample(torch.from_numpy(x), sr, OUT_SR)
             out = merge(y, src48, KEEP_MARGIN * cutoff).clamp(-1, 1)
             low = AF.lowpass_biquad(out, OUT_SR, cutoff * 0.5)

@@ -1,0 +1,71 @@
+# Regeneration: model per category
+
+Which model handles each `ai_regen`/`svg`/`font` category of the catalog (`docs/catalog.md`),
+why, and how the output is checked. Research date 2026-12-02; licences as stated by the
+projects. GPUs: RX 7900 XTX (24 GB, drives the desktop) and RX 6900 XT (16 GB), ROCm,
+PyTorch 2.13 from the `rocm7.1` wheel index.
+
+| category | tool | status | output |
+|---|---|---|---|
+| fonts (6 banks) | potrace + fontTools (`scripts/fonts.py`) | done | `hd/gfx/fonts/*.otf` |
+| flat UI art (60) | vtracer, exact pixel-run fallback (`scripts/vectorize.py`) | done | `hd/**.svg` |
+| speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
+| sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`) | running | `hd/sfx/**.flac`, `hd/msx/**.flac` |
+| textures, painted 2D | SeedVR2 evaluated and rejected; see below | open | |
+| PBR maps, foliage alpha, skies, video, props | not started | open | |
+
+## Fonts
+
+Glyph index i is Windows-1252 code i; icon slots (17-20, 64, 91-95, 123, 128-170) stay
+sprites. Outlines are traced from the 4x HD sprite alpha. Ink is chosen per bank: the banks
+draw letters as a gold body with a dark rim (`_FONT`), a black body with gold highlights
+(`_FONT+4`) or pale letters without a rim (small fonts), so the rim class (the one touching
+transparency more by at least 0.12) is dropped. Letter gap and space width are visual
+defaults; the engine's spacing is not decoded.
+
+## SVG
+
+vtracer polygon mode with no speckle filter. Every SVG is rasterised back with CairoSVG at
+source size and compared premultiplied; a trace with any pixel off by more than 64 is
+replaced by exact pixel runs. Splines dropped single-pixel ground-plan markers and rounded
+1-px notches, which a mean-error check missed. Result: 20 traced, 40 pixel runs, 0 wrong
+pixels (`reports/vectorize.tsv`).
+
+## Speech
+
+LavaSR v2 (code `33ac040`, weights `YatharthS/LavaSR@b98dc8b`) leads AP-BWE, AudioSR and
+NU-Wave2 on log-spectral distance in its own VCTK table and runs at thousands of times
+realtime. It works at 16 kHz input, so its output keeps only the band above 0.95 of the
+source Nyquist (10.5 kHz); below is the source. Checks per file (`reports/speech.tsv`): all
+5520 have low-band correlation >= 0.99 with the source; generated energy above 11 kHz averages
+0.02% of the total. Spectrograms show harmonic extension at -60 to -80 dB, no invented loud
+content.
+
+The GPU run aborted twice with glibc heap corruption after about 4000 and 22 files (same file
+fine alone); the CPU run of the remaining 1424 finished cleanly, which points at the ROCm
+path. Not root-caused.
+
+## Sound effects and music
+
+AudioSR basic (`haoheliu/audiosr_basic`): general audio (music, effects, speech) to 48 kHz;
+the most established open model, slow (diffusion, 50 DDIM steps, about realtime on the
+6900 XT after a 3.5 min first-run kernel compile). Files run in 10.24 s windows with 1 s
+crossfades. The source band below its measured cutoff (highest frequency within -80 dB of
+the spectrum peak; 128 kbps MP3s are band-limited) is kept. `torchaudio.load` is routed to
+soundfile because the torchcodec wheel does not load against ROCm torch.
+
+## Textures and painted 2D: SeedVR2 rejected
+
+SeedVR2 (ByteDance, Apache-2.0; native ComfyUI 0.45 nodes, 3B fp16 and 7B sharp fp16) on
+`dc_AO_Mauerw_Aa` (128 px stone wall):
+
+- From a 16x Lanczos input it barely restores (blurry).
+- Chained 4x steps hallucinate the wrong material: stone becomes wood grain (3B) or
+  plastic swirls (7B).
+- Refining the ESRGAN result stays faithful and adds slight grain, about 30 s per texture.
+
+The ESRGAN result was the best faithful option. At 2048x1536 (7B, painted 1024x768 screen)
+the 7900 XTX hung during tiled VAE decode (`HW Exception ... GPU Hang`); the kernel reset the
+ring and the desktop shell on that GPU was affected, and the reset also killed the audio job
+on the other GPU. Real gains need a model told what the surface is (prompted diffusion
+repaint, prompts from texture names), which is not chosen yet.

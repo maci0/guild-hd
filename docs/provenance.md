@@ -140,3 +140,13 @@ Append only. A reversal is a new entry.
   replaced by "[local path redacted]".
 - **Why:** user asked to publish the non-copyrighted parts on GitHub; the path describes a private
   directory layout. No other entry changed.
+
+## 2026-12-02: regeneration pass, first categories
+
+- **What:** fonts (`scripts/fonts.py`), SVG (`scripts/vectorize.py`), speech
+  (`scripts/enhance_speech.py`), sound effects and music (`scripts/enhance_audio.py`, running).
+  SeedVR2 evaluated for textures and painted UI and rejected.
+- **Who:** user asked to regenerate with the best model per category.
+- **Evidence and verification:** docs/regen.md; per-file checks in reports/vectorize.tsv,
+  reports/speech.tsv, reports/audio-*.tsv. A SeedVR2 run hung the 7900 XTX (kernel log
+  2026-12-02 13:00:09, amdgpu 0000:03:00.0 ring gfx_0.0.0 reset, plasmashell affected).

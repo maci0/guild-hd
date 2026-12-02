@@ -12,6 +12,9 @@ AGENTS.md apply; this file narrows them.
 - `scripts/models.py` + `scripts/blender_subdivide.py`: every `.bgf` -> subdivided `.glb` in `hd/`.
 - `scripts/materials.py`: BGF material tag parser (colour key flag), shared by both HD passes.
 - `scripts/bgf_gltf.py`: BGF -> glTF writer used for `original/**.glb` and the HD model prep.
+- `scripts/fonts.py`, `scripts/vectorize.py`: bitmap fonts -> OTF, flat UI art -> SVG.
+- `scripts/enhance_speech.py`, `scripts/enhance_audio.py`: self-contained uv scripts (own ROCm
+  torch); voice (LavaSR) and effects/music (AudioSR) -> 48 kHz FLAC. Model choices: `docs/regen.md`.
 - `scripts/catalog.py`: indexes every file in `original/`, recommends a next step per asset;
   writes `reports/catalog.{sqlite,csv,md}`. Rules and calibration: `docs/catalog.md`.
 - `docs/provenance.md`: provenance ledger. Every change to a deliverable gets an entry.

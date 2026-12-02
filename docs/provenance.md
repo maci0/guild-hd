@@ -164,3 +164,20 @@ Append only. A reversal is a new entry.
 - **Spark disk:** about 35 GB of model files under ~/guild-hd-work; the disk was 98% used
   before this work, nothing outside ~/guild-hd-work was changed. ~/.triton/cache there is
   root-owned, so ComfyUI runs with TRITON_CACHE_DIR=~/guild-hd-work/triton-cache.
+
+## 2026-12-02: publication, model licences, Spark independence
+
+- **Public repository:** https://github.com/maci0/guild-hd, created public on the user's request
+  to "upload what can be uploaded without copyright infringement". It holds only scripts, tests
+  and docs; `original/`, `hd/`, `reports/` and every game-derived file are gitignored.
+- **Model licences:** the user did not choose a licence policy, so permissive weights are used:
+  LavaSR (Apache-2.0), AudioSR (MIT), Qwen-Image-Edit-2511 (Apache-2.0), TRELLIS.2/Pixal3D (MIT),
+  SeedVR2 (Apache-2.0, evaluated). Avoided: FLUX.1-dev (non-commercial) and Qwen-Image 2.1
+  (reported research-only). Marigold (OpenRAIL++, use-based restrictions) is the PBR candidate,
+  not yet run.
+- **Spark independence:** user asked that the Spark run unattended while the local host
+  restarts. Prop inputs still render locally: no official Blender build exists for Linux ARM64
+  (download.blender.org/release/Blender5.0 lists linux-x64 only) and the distro package would
+  need a system install there. Generation, audio and result storage run on the Spark; the
+  enabled user timer `guild-hd-props-sync.timer` (linger on) renders missing inputs and
+  installs finished props after any local reboot.

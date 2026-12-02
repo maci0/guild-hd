@@ -1,0 +1,41 @@
+[project]
+name = "guild-hd"
+version = "0.1.0"
+description = "Europa 1400: The Guild Gold asset extraction and HD remaster"
+requires-python = "==3.11.*"
+dependencies = [
+    "europa-1400-tools @ git+https://github.com/europa1400-community/europa1400-tools@f394fca",
+    "click<8.2",  # typer 0.9 (pinned by europa-1400-tools) breaks on click 8.2+
+    "numpy",
+    "pillow",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
+testpaths = ["tests"]
+
+[tool.black]
+line-length = 120
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint.isort]
+known-first-party = ["materials", "upscale", "bgf_gltf", "catalog"]
+
+[tool.mypy]
+strict = true
+
+[[tool.mypy.overrides]]
+# No stubs or py.typed published for these; bpy/bmesh exist only inside Blender.
+module = ["bpy", "bmesh", "europa_1400_tools.*", "pygltflib"]
+ignore_missing_imports = true

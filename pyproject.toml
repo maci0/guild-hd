@@ -8,6 +8,9 @@ dependencies = [
     "click<8.2",  # typer 0.9 (pinned by europa-1400-tools) breaks on click 8.2+
     "numpy",
     "pillow",
+    "fonttools>=4.69.1",
+    "vtracer>=1.0.0",
+    "cairosvg>=2.9.1",
 ]
 
 [tool.uv]
@@ -30,12 +33,12 @@ line-length = 120
 line-length = 120
 
 [tool.ruff.lint.isort]
-known-first-party = ["materials", "upscale", "bgf_gltf", "catalog"]
+known-first-party = ["materials", "upscale", "bgf_gltf", "catalog", "fonts", "vectorize"]
 
 [tool.mypy]
 strict = true
 
 [[tool.mypy.overrides]]
 # No stubs or py.typed published for these; bpy/bmesh exist only inside Blender.
-module = ["bpy", "bmesh", "europa_1400_tools.*", "pygltflib"]
+module = ["bpy", "bmesh", "europa_1400_tools.*", "pygltflib", "fontTools.*", "cairosvg", "vtracer"]
 ignore_missing_imports = true

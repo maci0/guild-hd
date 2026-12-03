@@ -191,3 +191,17 @@ Append only. A reversal is a new entry.
 - **Why publishable:** both hold file paths and verdicts derived by our rules, no game content.
 - **Verified:** regenerated from the current extraction; action counts match
   `reports/catalog.sqlite` (ai_regen 9221, keep_hd 4454, recreate 864, svg 60, font 1530, data 8585).
+
+## 2026-12-03: outline and colour gate for regenerated props
+
+- **What:** `scripts/prop_check.py` gate in `props3d.py install`; applied once to the 346
+  props already installed (`reports/props3d.tsv` rewritten with precision, recall, colour columns).
+- **Who:** user approved adding a hallucination check and re-checking installed props after
+  spot checks showed invented parts (`ob_GROSSES_VORRATSFASS` lantern, `ub_URKUNDE_A` seal).
+- **Evidence:** the edited input images held no invented parts (overlays of edit vs render), so
+  they come from TRELLIS.2/Pixal3D. Overlays from the input camera also showed collapsed fits
+  (p0323, p0148, p0174, p0257: recall 0.09 to 0.30) and rotated thin props (p0201, p0142).
+- **Result:** 91 of 346 rejected, `models.py` rebuilt their subdivided models (91 built, 0
+  failures); 255 remain. Rejected glbs are in `.scratch/props/rejected/<id>.glb`.
+- **Verified:** tests/test_prop_check.py (offset with tone shift passes; invented part,
+  collapsed fit and painted patch fail).

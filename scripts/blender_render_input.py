@@ -1,9 +1,11 @@
 """Blender batch step of scripts/props3d.py: render each model as an image-to-3D input.
 
 Run: blender -b --factory-startup -P scripts/blender_render_input.py -- MANIFEST.json
-MANIFEST is [[in_glb, out_png], ...]. Each model is rendered textured with EEVEE, three-
-quarter view from above (the view image-to-3D models are trained on), RENDER_PX square,
-transparent background, framed to its bounding sphere. Prints "OK\tin" or "FAIL\tin\terror".
+MANIFEST is [[in_glb, out_png], ...] or [[in_glb, out_png, frame_glb], ...]. Each model is
+rendered textured with EEVEE, three-quarter view from above (the view image-to-3D models are
+trained on), RENDER_PX square, transparent background, framed to the bounding sphere of
+frame_glb if given (so an aligned regeneration renders in the original's exact view), else
+its own. Prints "OK\tin" or "FAIL\tin\terror".
 """
 
 import json
@@ -20,13 +22,24 @@ FRAME_MARGIN = 1.15  # bounding-sphere radius multiplier for the field of view
 LENS_MM = 50.0
 
 
-def render(src: str, dst: str) -> None:
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=src)
+def mesh_corners(path: str) -> list[mathutils.Vector]:
+    """Import path; return its meshes' world bounding-box corners."""
+    bpy.ops.import_scene.gltf(filepath=path)
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     if not meshes:
-        raise ValueError("no mesh")
-    pts = [o.matrix_world @ mathutils.Vector(c) for o in meshes for c in o.bound_box]
+        raise ValueError(f"no mesh in {path}")
+    return [o.matrix_world @ mathutils.Vector(c) for o in meshes for c in o.bound_box]
+
+
+def render(src: str, dst: str, frame: str | None = None) -> None:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if frame is not None:
+        pts = mesh_corners(frame)
+        for o in list(bpy.context.scene.objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+        mesh_corners(src)
+    else:
+        pts = mesh_corners(src)
     lo = mathutils.Vector([min(p[i] for p in pts) for i in range(3)])
     hi = mathutils.Vector([max(p[i] for p in pts) for i in range(3)])
     centre, radius = (lo + hi) / 2, max((hi - lo).length / 2, 1e-6)
@@ -64,9 +77,10 @@ def render(src: str, dst: str) -> None:
 def main() -> None:
     with open(sys.argv[sys.argv.index("--") + 1]) as fh:
         manifest = json.load(fh)
-    for src, dst in manifest:
+    for entry in manifest:
+        src = entry[0]
         try:
-            render(src, dst)
+            render(*entry)
             print(f"OK\t{src}", flush=True)
         except Exception as exc:  # noqa: BLE001 - one bad model must not stop the batch; reported
             print(f"FAIL\t{src}\t{type(exc).__name__}: {exc}".replace("\n", " "), flush=True)

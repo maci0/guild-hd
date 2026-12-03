@@ -18,7 +18,9 @@ Stages (run in order; each resumes, skipping finished items):
   install  local: uv run scripts/props3d.py install --host maci@192.168.0.211 --remote-out DIR
            rsyncs finished glbs back (removing them remotely), aligns each onto its original
            (blender_align.py) and writes hd/<path>.glb, replacing the subdivided version,
-           unless the fit is worse than MAX_ALIGN_DISTANCE (kept in .scratch/props/rejected).
+           unless the fit is worse than MAX_ALIGN_DISTANCE or fails prop_check's outline and
+           colour gate on a render from the input's camera (rejects kept in
+           .scratch/props/rejected; hd/ keeps the subdivided model).
            Alignment distance per model goes to reports/props3d.tsv.
   sync     local: install, after pushing new renders to --remote-in and creating its
            .complete marker once every prop is rendered (run from a timer).
@@ -40,6 +42,8 @@ from qwen_edit import PROP_PROMPT, edit
 # Results fitting worse than this (mean surface distance / largest extent) are not installed;
 # good fits measured 0.01-0.06, failed edits (dirt mound turned into panelled metal) 0.16-0.17.
 MAX_ALIGN_DISTANCE = 0.10
+# then the outline/colour gate of prop_check.py, measured on a render from the input's camera
+REPORT_HEADER = "id\tpath\tstatus\tdistance_of_extent\textent\tprecision\trecall\tcolour\n"
 DECIMATE_FACES = 50000  # final face count; 4096 px normal/AO maps carry the remeshed detail
 WORKFLOW = "workflows/trellis2_pixal3d.json"  # Comfy-Org 3d_pixal3d_trellis2_image_to_model
 NODE_LOAD, NODE_DECIMATE, NODE_SAVE = "122", "186", "322"
@@ -181,27 +185,51 @@ def stage_install(root: Path, args: argparse.Namespace) -> None:
             [str(glb), str(root / "original" / rel.with_suffix(".glb")), str(dest.with_suffix(".part.glb"))]
         )  # Blender appends .glb otherwise
     results = run_blender("blender_align.py", todo, work) if todo else []
+    by_gen = {r[1]: r for r in results}
+    fitted = [t for t in todo if by_gen.get(t[0], ["FAIL"])[0] == "OK" and float(by_gen[t[0]][2]) <= MAX_ALIGN_DISTANCE]
+    check = work / "check"
+    check.mkdir(exist_ok=True)
+    # each fit rendered from the camera of its input render (framed by the original model)
+    rendered = (
+        run_blender(
+            "blender_render_input.py",
+            [[part, str(check / f"{Path(g).stem}.png"), orig] for g, orig, part in fitted],
+            work,
+        )
+        if fitted
+        else []
+    )
+    rendered_ok = {r[1] for r in rendered if r[0] == "OK"}
+    from prop_check import measure, passes  # numpy/PIL: the remote stage runs on stdlib python3
+
     report = root / "reports/props3d.tsv"
     new = not report.exists()
     with report.open("a") as fh:
         if new:
-            fh.write("id\tpath\tstatus\tdistance_of_extent\textent\n")
-        by_gen = {r[1]: r for r in results}
+            fh.write(REPORT_HEADER)
         for g, _, part in todo:
+            pid = Path(g).stem
             r = by_gen.get(g, ["FAIL", g, "blender did not report"])
-            source = ids[Path(g).stem]
-            if r[0] == "OK" and float(r[2]) <= MAX_ALIGN_DISTANCE:
+            source = ids[pid]
+            if r[0] != "OK":
+                fh.write(f"{pid}\t{source}\tfail\t{r[2]}\t\t\t\t\n")
+                continue
+            scores = ""
+            ok = float(r[2]) <= MAX_ALIGN_DISTANCE and part in rendered_ok
+            if ok:
+                m = measure(work / "in" / f"{pid}.png", check / f"{pid}.png")
+                scores = "\t".join(f"{v:.3f}" for v in m)
+                ok = passes(*m)
+            else:
+                scores = "\t\t"
+            if ok:
                 Path(part).replace(part.removesuffix(".part.glb") + ".glb")
-                Path(g).unlink()
-                fh.write(f"{Path(g).stem}\t{source}\tok\t{r[2]}\t{r[3]}\n")
-            elif r[0] == "OK":  # keep for review; hd/ keeps the subdivided model
+            else:  # keep for review; hd/ keeps the subdivided model
                 rejected = work / "rejected"
                 rejected.mkdir(exist_ok=True)
-                Path(part).replace(rejected / Path(g).name)
-                Path(g).unlink()
-                fh.write(f"{Path(g).stem}\t{source}\trejected\t{r[2]}\t{r[3]}\n")
-            else:
-                fh.write(f"{Path(g).stem}\t{source}\tfail\t{r[2]}\t\n")
+                Path(part).replace(rejected / f"{pid}.glb")
+            Path(g).unlink()
+            fh.write(f"{pid}\t{source}\t{'ok' if ok else 'rejected'}\t{r[2]}\t{r[3]}\t{scores}\n")
     print(f"{len(todo)} aligned this run; see {report.relative_to(root)}")
 
 

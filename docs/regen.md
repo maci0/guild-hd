@@ -102,3 +102,16 @@ linger is on) runs `render` (skips finished inputs) and `sync`, then pulls the S
 outputs (`hd/`) and reports (`reports/spark/`), so a local reboot only delays
 installation; results wait in `~/guild-hd-work/props-out` on the Spark. Disable the timer once
 reports/props3d.tsv covers all props.
+
+### Outline and colour gate (added 2026-12-03)
+
+Spot checks found invented parts (a lantern stuck to a barrel, a wax seal on a certificate)
+although the edited input images were clean: they come from the image-to-3D step guessing
+unseen sides, so a check on the edited image cannot catch them. Rendering each aligned
+result from its input's camera and comparing outlines also exposed fits that collapsed onto
+part of a flat object, or rotated thin objects such as ropes, which the surface-distance gate
+had passed. `install` now renders every fit from the input's camera (`blender_render_input.py`
+framed by the original) and applies `prop_check.py`: outline precision >= 0.95 and recall
+>= 0.75 within 8 px, and at most 4% of interior cells with a local colour change. Thresholds
+were set from overlays of the first 346 installed props; 91 of them failed and fell back to
+the subdivided model. The check sees one view, so parts invented on the far side still pass.

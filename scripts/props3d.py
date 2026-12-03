@@ -33,6 +33,7 @@ import shutil
 import sqlite3
 import subprocess
 import time
+import urllib.error
 from pathlib import Path
 
 from comfy import Comfy
@@ -124,6 +125,8 @@ def stage_remote(args: argparse.Namespace) -> None:
             try:
                 process(comfy, template, png, args.out, comfy_in, comfy_out)
             except (RuntimeError, TimeoutError, OSError) as exc:  # one prop's failure must not stop the run
+                if isinstance(exc, urllib.error.URLError) and not isinstance(exc, urllib.error.HTTPError):
+                    raise  # server unreachable, not a bad prop: exit so the service restarts and waits
                 (args.out / f"{png.stem}.failed").write_text(f"{type(exc).__name__}: {exc}\n")
                 print(f"{png.stem}\tFAILED {type(exc).__name__}", flush=True)
         elif args.follow and not (args.inputs / COMPLETE_MARKER).exists():

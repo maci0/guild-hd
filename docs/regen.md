@@ -95,8 +95,11 @@ turned dirt grave mounds into panelled metal; the prompt now asks for detail tha
 material and no new parts, and `install` rejects fits worse than 0.10 of the object's extent
 (good fits 0.01-0.06, the failed mounds 0.16-0.17). About 2.5 min per prop on the GB10.
 
-Running it: the Spark runs `props3d.py remote --follow` and the audio jobs as detached
-processes (they need nothing from the local host). Locally, the enabled user timer
+Running it: on the Spark, enabled user services (linger on) run ComfyUI
+(`guild-hd-comfyui.service`, restarts always) and `props3d.py remote --follow`
+(`guild-hd-props.service`, waits for ComfyUI, restarts on failure; an unreachable server ends
+the run instead of marking props failed), so they survive a reboot of either host. The audio
+jobs ran as detached processes and are finished. Locally, the enabled user timer
 `guild-hd-props-sync.timer` (`~/.config/systemd/user/`, 10 min after boot, then every 20 min;
 linger is on) runs `render` (skips finished inputs) and `sync`, then pulls the Spark's audio
 outputs (`hd/`) and reports (`reports/spark/`), so a local reboot only delays

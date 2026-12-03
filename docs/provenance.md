@@ -205,3 +205,12 @@ Append only. A reversal is a new entry.
   failures); 255 remain. Rejected glbs are in `.scratch/props/rejected/<id>.glb`.
 - **Verified:** tests/test_prop_check.py (offset with tone shift passes; invented part,
   collapsed fit and painted patch fail).
+
+## 2026-12-03: Spark jobs as persistent services
+
+- **What:** ComfyUI and the prop driver on the Spark now run as enabled systemd user services
+  (`guild-hd-comfyui.service`, `guild-hd-props.service`; linger on). An unreachable ComfyUI
+  makes the driver exit for a restart instead of marking the prop failed.
+- **Why:** the Spark rebooted at about 09:50 on 2026-12-03 (uptime 4:53 at 14:43) and the
+  detached processes did not come back; props stopped for about 5 hours at p0349. No output lost.
+- **Verified:** both units active and enabled; p0350 finished under the service (241 s), 0 failed.

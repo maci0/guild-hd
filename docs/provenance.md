@@ -246,3 +246,12 @@ Append only. A reversal is a new entry.
 - **Evidence:** docs/regen.md "PBR maps": four test textures came back nearly flat (median tilt
   2.7-4.9 degrees). Model files stay on the Spark (~22 GB, `qwen_image_edit_2509_int8_convrot`
   and Marigold LoRAs/VAEs) until a decision on PBR is made.
+
+## 2026-12-04: derived height and normal maps for tiling textures
+
+- **What:** `scripts/pbr_maps.py` writes `_height.png` and `_normal.png` next to each of the 1458
+  tiling HD textures (catalog tool "PBR material generator").
+- **Who:** user left the choice between this and researching an unreleased AI material model
+  ("you decide"); chosen because it is deterministic, local and reviewable, after Marigold failed.
+- **Evidence:** calibration in docs/regen.md; tests/test_pbr_maps.py (normal sign convention on a
+  synthetic bump, a lighting ramp is not read as relief).

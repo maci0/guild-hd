@@ -14,7 +14,8 @@ PyTorch 2.13 from the `rocm7.1` wheel index.
 | coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | running | `hd/resources/objects/**.glb` |
 | textures, painted 2D | SeedVR2 evaluated and rejected; see below | open | |
 | intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | running | `hd/Movie/*.mkv` |
-| PBR maps, foliage alpha, skies | not started | open | |
+| height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | running | `hd/**_height.png`, `_normal.png` |
+| foliage alpha, skies, roughness | not started | open | |
 
 The local RX GPUs hung three times under ROCm (SeedVR2 on the 7900 XTX, AudioSR twice on
 the 6900 XT; kernel `GPU Hang`, ring reset). The 7900 XTX drives the desktop. Generative jobs
@@ -141,3 +142,15 @@ median surface tilt 2.7 to 4.9 degrees, p95 at most 11 degrees (shingles), i.e. 
 Marigold estimates scene geometry, and a texture photographed head-on is a flat wall to it, so
 it does not recover the material relief a normal map needs. About 5 min per texture on the
 shared Spark. Not used; the graph is kept in `.scratch/eval/marigold.py`.
+
+## PBR maps: derived height and normal maps
+
+After Marigold, height and normal maps for the tiling textures come from the HD colour
+itself (`scripts/pbr_maps.py`, the classic Materialize-style method): luminance high-passed
+at 48 px (FFT, wrapping like the tile) so shading and colour patches drop out, then a wrapped
+gradient into a tangent-space normal map, OpenGL/glTF convention, 2048 px. Strength 6 was set
+on the same four test materials (median tilt 19/7/0/12 degrees, p95 53/34/14/44 for shingles,
+stone wall, planks, rock); previews show shingle cracks and gaps, stone crevices, plank seams
+and rock fissures. Known limit: darker is read as deeper, so dark stains, knots and painted
+patterns become false dents. Not done: roughness (no reliable signal in a colour photo), and
+linking the maps into the HD models (that means rebuilding the embedded-texture models).

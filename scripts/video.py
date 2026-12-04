@@ -30,7 +30,7 @@ from pathlib import Path
 
 from comfy import Comfy
 
-SEGMENT_FRAMES = 250  # 10 s at the movies' 25 fps
+SEGMENT_FRAMES = 250  # 10 s at 25 fps (8.3 s for 4head, which runs at 30 fps)
 SCALE = 2.0  # 640x480 -> 1280x960
 CRF = 12  # H.264, visually lossless; CRF 0 would be lossless at about 6 GB per movie
 TEMPORAL_OVERLAP = 1  # latent frames shared and crossfaded between chunks within a slice

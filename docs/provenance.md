@@ -233,3 +233,10 @@ Append only. A reversal is a new entry.
   second slice, 237 frames for a 250-frame span), so segments are cut locally; JoWooD segments
   250+250+221 = 721 frames, the source's count (ffprobe -count_frames).
 - **Licence:** SeedVR2 Apache-2.0; weights Comfy-Org/SeedVR2 `seedvr2_3b_int8_convrot`.
+
+## 2026-12-04: first restored movie
+
+- **Result:** hd/Movie/4head.mkv, 1280x960 H.264 at the source's 30 fps with the original MP2
+  audio, 30.02 s (source 29.96 s); all 4 segments kept their frame counts (250, 250, 250, 150).
+  A frame at 15 s compared by eye against Lanczos 2x: sharper wood, hand and book embossing,
+  title lettering intact. The other four movies are running.

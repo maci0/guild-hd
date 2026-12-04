@@ -122,7 +122,7 @@ the subdivided model. The check sees one view, so parts invented on the far side
 
 ## Movies
 
-`scripts/video.py`: the five 640x480 MPEG-1 movies (25 fps; ffprobe's 50 is the field rate)
+`scripts/video.py`: the five 640x480 MPEG-1 movies (25 fps, 4head 30 fps; ffprobe reports field rates)
 are cut locally into 250-frame FFV1 segments (lossless, all keyframes), because ComfyUI's
 decoder could not seek inside the MPEG-1 files (second slice failed with `InvalidDataError`)
 and its in-graph slicing returned 237 frames for a 250-frame span. Each segment is restored

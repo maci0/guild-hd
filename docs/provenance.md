@@ -224,3 +224,12 @@ Append only. A reversal is a new entry.
   (`.scratch/props/retry1.txt`); install gates them as before and the last report row wins.
 - **Why:** the invented parts come from the 3D step's random draw (2026-12-03 entry), so a new
   draw can pass where the first did not.
+
+## 2026-12-04: movies restored with SeedVR2 on the Spark
+
+- **What:** `scripts/video.py` (split, remote, assemble); `guild-hd-video.service` on the Spark;
+  the local sync unit now also runs `video.py assemble` (log reports/video.log).
+- **Evidence:** docs/regen.md "Movies": in-graph slicing failed (`InvalidDataError` on the
+  second slice, 237 frames for a 250-frame span), so segments are cut locally; JoWooD segments
+  250+250+221 = 721 frames, the source's count (ffprobe -count_frames).
+- **Licence:** SeedVR2 Apache-2.0; weights Comfy-Org/SeedVR2 `seedvr2_3b_int8_convrot`.

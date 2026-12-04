@@ -13,7 +13,8 @@ PyTorch 2.13 from the `rocm7.1` wheel index.
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | running | `hd/sfx/**.flac`, `hd/msx/**.flac` |
 | coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | running | `hd/resources/objects/**.glb` |
 | textures, painted 2D | SeedVR2 evaluated and rejected; see below | open | |
-| PBR maps, foliage alpha, skies, video | not started | open | |
+| intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | running | `hd/Movie/*.mkv` |
+| PBR maps, foliage alpha, skies | not started | open | |
 
 The local RX GPUs hung three times under ROCm (SeedVR2 on the 7900 XTX, AudioSR twice on
 the 6900 XT; kernel `GPU Hang`, ring reset). The 7900 XTX drives the desktop. Generative jobs
@@ -118,3 +119,16 @@ framed by the original) and applies `prop_check.py`: outline precision >= 0.95 a
 >= 0.75 within 8 px, and at most 4% of interior cells with a local colour change. Thresholds
 were set from overlays of the first 346 installed props; 91 of them failed and fell back to
 the subdivided model. The check sees one view, so parts invented on the far side still pass.
+
+## Movies
+
+`scripts/video.py`: the five 640x480 MPEG-1 movies (25 fps; ffprobe's 50 is the field rate)
+are cut locally into 250-frame FFV1 segments (lossless, all keyframes), because ComfyUI's
+decoder could not seek inside the MPEG-1 files (second slice failed with `InvalidDataError`)
+and its in-graph slicing returned 237 frames for a 250-frame span. Each segment is restored
+2x (1280x960) with Comfy-Org's SeedVR2 3B int8 video graph, temporal chunking on, colour
+matched in CIELAB, H.264 CRF 12. `assemble` joins a movie only when every restored segment kept
+its frame count, then muxes the original MP2 audio unchanged. On the JoWooD logo the
+restoration sharpens the film's own crosshatched grain and cloud detail; about 4.5 min per
+10 s segment while sharing the GPU with the prop retries. Segments are restored independently,
+so grain can jump slightly every 10 s.

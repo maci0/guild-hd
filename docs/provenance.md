@@ -240,3 +240,9 @@ Append only. A reversal is a new entry.
   audio, 30.02 s (source 29.96 s); all 4 segments kept their frame counts (250, 250, 250, 150).
   A frame at 15 s compared by eye against Lanczos 2x: sharper wood, hand and book embossing,
   title lettering intact. The other four movies are running.
+
+## 2026-12-04: Marigold V2 rejected for PBR normal maps
+
+- **Evidence:** docs/regen.md "PBR maps": four test textures came back nearly flat (median tilt
+  2.7-4.9 degrees). Model files stay on the Spark (~22 GB, `qwen_image_edit_2509_int8_convrot`
+  and Marigold LoRAs/VAEs) until a decision on PBR is made.

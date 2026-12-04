@@ -132,3 +132,12 @@ its frame count, then muxes the original MP2 audio unchanged. On the JoWooD logo
 restoration sharpens the film's own crosshatched grain and cloud detail; about 4.5 min per
 10 s segment while sharing the GPU with the prop retries. Segments are restored independently,
 so grain can jump slightly every 10 s.
+
+## PBR maps: Marigold V2 rejected
+
+Marigold V2 normals (Apache-2.0; ComfyUI native nodes, Comfy-Org template graph) on four
+tiling HD textures (shingles, stone wall, planks, rock face; 1024 px with 64 px wrap padding):
+median surface tilt 2.7 to 4.9 degrees, p95 at most 11 degrees (shingles), i.e. almost flat.
+Marigold estimates scene geometry, and a texture photographed head-on is a flat wall to it, so
+it does not recover the material relief a normal map needs. About 5 min per texture on the
+shared Spark. Not used; the graph is kept in `.scratch/eval/marigold.py`.

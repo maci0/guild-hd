@@ -39,6 +39,7 @@ from pathlib import Path
 from comfy import Comfy
 from comfy_workflow import ui_to_api
 from qwen_edit import PROP_PROMPT, edit
+from qwen_edit import SEED as QWEN_SEED
 
 # Results fitting worse than this (mean surface distance / largest extent) are not installed;
 # good fits measured 0.01-0.06, failed edits (dirt mound turned into panelled metal) 0.16-0.17.
@@ -123,7 +124,7 @@ def stage_remote(args: argparse.Namespace) -> None:
         if pending:
             png = pending[0]
             try:
-                process(comfy, template, png, args.out, comfy_in, comfy_out)
+                process(comfy, template, png, args.out, comfy_in, comfy_out, args.seed_offset)
             except (RuntimeError, TimeoutError, OSError) as exc:  # one prop's failure must not stop the run
                 if isinstance(exc, urllib.error.URLError) and not isinstance(exc, urllib.error.HTTPError):
                     raise  # server unreachable, not a bad prop: exit so the service restarts and waits
@@ -136,14 +137,23 @@ def stage_remote(args: argparse.Namespace) -> None:
 
 
 def process(
-    comfy: Comfy, template: dict[str, dict[str, object]], png: Path, out: Path, comfy_in: Path, comfy_out: Path
+    comfy: Comfy,
+    template: dict[str, dict[str, object]],
+    png: Path,
+    out: Path,
+    comfy_in: Path,
+    comfy_out: Path,
+    seed_offset: int = 0,
 ) -> None:
     dest = out / f"{png.stem}.glb"
     t0 = time.monotonic()
     edited = out / f"{png.stem}.edit.png"
     if not edited.exists():
-        edited.write_bytes(edit(comfy, png, PROP_PROMPT))
+        edited.write_bytes(edit(comfy, png, PROP_PROMPT, QWEN_SEED + seed_offset))
     graph = json.loads(json.dumps(template))
+    for node in graph.values():  # a retry draws new samples in every stage
+        if node["class_type"] == "KSampler":
+            node["inputs"]["seed"] += seed_offset
     graph[NODE_LOAD]["inputs"]["image"] = comfy.upload(edited)
     graph[NODE_DECIMATE]["inputs"]["target_face_count"] = DECIMATE_FACES
     graph[NODE_SAVE]["inputs"]["filename_prefix"] = f"3d/{png.stem}"
@@ -261,6 +271,7 @@ def main() -> None:
     r.add_argument("--comfy", type=Path, default=Path("comfyui"), help="ComfyUI checkout (output/ and input/)")
     r.add_argument("--object-info", type=Path, required=True, help="saved /object_info JSON of that server")
     r.add_argument("--url", default="http://127.0.0.1:8188")
+    r.add_argument("--seed-offset", type=int, default=0, help="added to every sampler seed (retry rejects)")
     r.add_argument("--follow", action="store_true", help=f"keep polling for new inputs until {COMPLETE_MARKER} exists")
     for name in ("install", "sync"):
         i = sub.add_parser(name)

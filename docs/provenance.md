@@ -214,3 +214,13 @@ Append only. A reversal is a new entry.
 - **Why:** the Spark rebooted at about 09:50 on 2026-12-03 (uptime 4:53 at 14:43) and the
   detached processes did not come back; props stopped for about 5 hours at p0349. No output lost.
 - **Verified:** both units active and enabled; p0350 finished under the service (241 s), 0 failed.
+
+## 2026-12-04: first prop pass complete; rejects retried with new seeds
+
+- **Result of pass 1:** all 651 props generated on the Spark, 0 failed; latest status per prop
+  in reports/props3d.tsv: 450 installed, 201 rejected by the gates (subdivided model kept).
+- **What:** `props3d.py remote --seed-offset N` adds N to every sampler seed (Qwen edit and the
+  TRELLIS.2 template's KSamplers). The 201 rejects were requeued with offset 1
+  (`.scratch/props/retry1.txt`); install gates them as before and the last report row wins.
+- **Why:** the invented parts come from the 3D step's random draw (2026-12-03 entry), so a new
+  draw can pass where the first did not.

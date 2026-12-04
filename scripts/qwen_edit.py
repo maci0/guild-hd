@@ -28,7 +28,7 @@ PROP_PROMPT = (
 )
 
 
-def graph(image_name: str, prompt: str) -> dict[str, dict[str, object]]:
+def graph(image_name: str, prompt: str, seed: int = SEED) -> dict[str, dict[str, object]]:
     enc = {"clip": ["clip", 0], "vae": ["vae", 0], "image1": ["scale", 0]}
     return {
         "unet": {"class_type": "UNETLoader", "inputs": {"unet_name": UNET, "weight_dtype": "default"}},
@@ -60,7 +60,7 @@ def graph(image_name: str, prompt: str) -> dict[str, dict[str, object]]:
                 "positive": ["posr", 0],
                 "negative": ["negr", 0],
                 "latent_image": ["lat", 0],
-                "seed": SEED,
+                "seed": seed,
                 "steps": STEPS,
                 "cfg": CFG,
                 "sampler_name": "euler",
@@ -73,5 +73,5 @@ def graph(image_name: str, prompt: str) -> dict[str, dict[str, object]]:
     }
 
 
-def edit(comfy: Comfy, src: Path, prompt: str) -> bytes:
-    return comfy.run(graph(comfy.upload(src), prompt), "save")
+def edit(comfy: Comfy, src: Path, prompt: str, seed: int = SEED) -> bytes:
+    return comfy.run(graph(comfy.upload(src), prompt, seed), "save")

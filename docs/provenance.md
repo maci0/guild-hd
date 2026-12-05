@@ -255,3 +255,10 @@ Append only. A reversal is a new entry.
   ("you decide"); chosen because it is deterministic, local and reviewable, after Marigold failed.
 - **Evidence:** calibration in docs/regen.md; tests/test_pbr_maps.py (normal sign convention on a
   synthetic bump, a lighting ramp is not read as relief).
+
+## 2026-12-05: props, movies and derived PBR maps finished
+
+- **Props:** seed-offset retry of the 201 rejects finished (651/651 on the Spark, 0 failed).
+  Final latest-row status in reports/props3d.tsv: 496 installed, 155 keep the subdivided model.
+- **Movies:** all five in hd/Movie, each assembled only after every segment kept its frame count.
+- **PBR:** reports/pbr_maps.log "1458 written of 1458"; 1458 `_normal.png` and `_height.png`.

@@ -8,8 +8,8 @@ high-pass of HIGHPASS_SIGMA px, done by FFT so it wraps like the tiling texture)
 gradients and large colour patches are not relief. The normal map is the height's wrapped
 central-difference gradient, tangent space, OpenGL / glTF convention (green = up).
 
-Assumes darker means deeper. Dark stains and painted patterns become false dents; that is the
-known limit of this method (docs/regen.md). Writes hd/<path>_height.png (16-bit grey) and
+Assumes darker means deeper. Known limit (docs/regen.md): dark stains and painted patterns
+become false dents. Writes hd/<path>_height.png (16-bit grey) and
 hd/<path>_normal.png (8-bit RGB) at WORK_PX; existing outputs are skipped.
 """
 

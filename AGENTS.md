@@ -1,35 +1,40 @@
 # AGENTS.md: guild-hd
 
-Extracts every Europa 1400: The Guild Gold asset into `original/` (game VFS layout)
-and rebuilds images and 3D models in HD under `hd/`. Global rules in the user's
-AGENTS.md apply; this file narrows them.
+Extracts every Europa 1400: The Guild Gold asset into `original/` (game VFS layout) and
+rebuilds images, audio, video and 3D models in HD under `hd/`. Narrows the user's global
+AGENTS.md.
 
 ## Layout
 
-- `scripts/extract.py`: game install -> `original/`. Uses the pinned
-  `europa-1400-tools` decoders per file; failures to `reports/extract-failures.tsv`.
+- `scripts/extract.py`: game install -> `original/`, pinned `europa-1400-tools` decoders per
+  file; failures -> `reports/extract-failures.tsv`.
 - `scripts/upscale.py`: every `.bmp`/`.png` in `original/` -> lossless PNG in `hd/`.
-- `scripts/models.py` + `scripts/blender_subdivide.py`: every `.bgf` -> subdivided `.glb` in `hd/`.
+- `scripts/models.py` + `blender_subdivide.py`: every `.bgf` -> subdivided `.glb` in `hd/`.
 - `scripts/materials.py`: BGF material tag parser (colour key flag), shared by both HD passes.
-- `scripts/bgf_gltf.py`: BGF -> glTF writer used for `original/**.glb` and the HD model prep.
-- `scripts/fonts.py`, `scripts/vectorize.py`: bitmap fonts -> OTF, flat UI art -> SVG.
-- `scripts/enhance_speech.py`, `scripts/enhance_audio.py`: self-contained uv scripts (own ROCm
-  torch); voice (LavaSR) and effects/music (AudioSR) -> 48 kHz FLAC. Model choices: `docs/regen.md`.
-- `scripts/props3d.py` (+ `blender_render_input.py`, `blender_align.py`, `qwen_edit.py`,
-  `comfy.py`, `comfy_workflow.py`, `workflows/`): coarse props -> image edit -> TRELLIS.2 ->
-  aligned HD glb, generated on a remote ComfyUI (DGX Spark). See `docs/regen.md`.
-- `scripts/catalog.py`: indexes every file in `original/`, recommends a next step per asset;
-  writes `reports/catalog.{sqlite,csv}`, `docs/catalog-summary.md` and
-  `docs/catalog-decisions.tsv`. Rules: `docs/catalog.md`.
-- `docs/provenance.md`: provenance ledger. Every change to a deliverable gets an entry.
-- `original/`, `hd/`, `reports/`, `.scratch/`, `.venv/`: generated, gitignored.
+- `scripts/bgf_gltf.py`: BGF -> glTF for `original/**.glb` and the HD model prep.
+- `scripts/fonts.py`, `vectorize.py`: bitmap fonts -> OTF; flat UI art -> SVG.
+- `scripts/enhance_speech.py` (LavaSR, ROCm torch), `enhance_audio.py` (AudioSR, torch index
+  per host): self-contained uv scripts -> 48 kHz FLAC.
+- `scripts/props3d.py` (+ `blender_render_input.py`, `blender_align.py`, `prop_check.py`,
+  `qwen_edit.py`, `comfy.py`, `comfy_workflow.py`, `workflows/`): coarse props -> image edit ->
+  TRELLIS.2 -> aligned, gated HD glb.
+- `scripts/video.py`: movies -> SeedVR2 -> `hd/Movie/*.mkv`.
+- `scripts/pbr_maps.py`: derived height/normal maps; `scripts/chord.py`: CHORD PBR maps
+  (research-only licence).
+- props3d, video, chord and enhance_audio run on a remote ComfyUI/uv GPU host (DGX Spark).
+  Model choices and status: `docs/regen.md`.
+- `scripts/catalog.py`: indexes every file in `original/`, recommends a next step per asset ->
+  `reports/catalog.{sqlite,csv}`, `docs/catalog-summary.md`, `docs/catalog-decisions.tsv`.
+  Rules: `docs/catalog.md`.
+- `docs/provenance.md`: provenance ledger; every change to a deliverable gets an entry.
+- Generated, gitignored: `original/`, `hd/`, `reports/`, `.scratch/`, `.venv/`.
 
 ## Rules
 
-- `original/` is byte-exact game data plus decoded siblings; never edit it by hand.
-  Re-extract by deleting it and rerunning `extract.py`.
-- Path layout follows the engine VFS: `resources/<Archive>.bin` mounts as
-  `resources/<archive>/` (guild-rebrew `src/Develop/Units/vfs/vfs.c`, `vfs_ScanArchive`).
-- Format facts come from the guild-rebrew decomp or the pinned community parsers;
-  cite the function or file in code comments.
-- Blender must run with a PATH free of home-directory interpreters (`models.py` does this).
+- `original/` is byte-exact game data plus decoded siblings. Never hand-edit it; re-extract by
+  deleting it and rerunning `extract.py`.
+- Paths follow the engine VFS: `resources/<Archive>.bin` mounts as `resources/<archive>/`
+  (guild-rebrew `src/Develop/Units/vfs/vfs.c`, `vfs_ScanArchive`).
+- Format facts come from the guild-rebrew decomp or the pinned community parsers; cite the
+  function or file in a code comment.
+- Run Blender with a PATH free of home-directory interpreters (`models.py` does this).

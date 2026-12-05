@@ -1,10 +1,10 @@
 """Blender batch step of scripts/models.py: raise polygon count, keep hard edges.
 
 Run: blender -b --factory-startup -P scripts/blender_subdivide.py -- MANIFEST.json
-MANIFEST is [[in_glb, out_glb], ...]. Each mesh gets vertices merged, edges sharper
-than SHARP_ANGLE creased, Catmull-Clark subdivision applied, smooth-by-angle
-shading, and is exported as GLB with materials but no images (models.py links
-the shared HD textures). Failures print as "FAIL<TAB>in<TAB>error"; done files as "OK<TAB>in".
+MANIFEST is [[in_glb, out_glb], ...]. Per mesh: merge vertices, crease edges sharper
+than SHARP_ANGLE, apply Catmull-Clark, shade smooth by angle; export GLB with
+materials, no images (models.py links the shared HD textures). Prints
+"OK<TAB>in" per done file, "FAIL<TAB>in<TAB>error" per failure.
 """
 
 import json

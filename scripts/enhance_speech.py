@@ -15,12 +15,12 @@
 
 Usage: HIP_VISIBLE_DEVICES=0 uv run scripts/enhance_speech.py [--limit N]   (needs reports/catalog.sqlite)
 
-Inputs are the catalog rows whose tool is speech enhancement (22050 Hz, 4-bit IMA ADPCM).
-LavaSR v2 takes 16 kHz input, so on its own it would replace the real 8-11 kHz band of
-these files with generated sound. Its output therefore keeps only the band above
-KEEP_BELOW of the source Nyquist; everything below comes from the source, resampled.
-Writes 48 kHz 24-bit FLAC and reports/speech.tsv with, per file, the share of output
-energy above the source Nyquist (generated) and the low-band correlation with the source.
+Inputs: catalog rows whose tool is speech enhancement (22050 Hz, 4-bit IMA ADPCM).
+LavaSR v2 takes 16 kHz input, so alone it would replace these files' real 8-11 kHz band
+with generated sound; only its band above KEEP_BELOW of the source Nyquist is kept, the
+rest is the resampled source. Writes 48 kHz 24-bit FLAC and reports/speech.tsv: per file,
+the share of output energy above the source Nyquist (generated) and the low-band
+correlation with the source.
 """
 
 import argparse
@@ -48,8 +48,8 @@ LOWBAND_OF_NYQUIST = 0.8  # lowband_corr covers the source band up to this fract
 def lowband_corr(a: torch.Tensor, b: torch.Tensor, top_bin: int) -> float:
     """Correlation of two signals' band 1..top_bin from their rfft spectra (Parseval).
 
-    Equals the time-domain correlation of the band-limited, zero-mean signals; one FFT each
-    instead of an IIR filter, which runs sample by sample and dominated the run time.
+    Equals the time-domain correlation of the band-limited, zero-mean signals; replaces an
+    IIR filter, which ran sample by sample and dominated the run time.
     """
     x, y = a[1:top_bin], b[1:top_bin]
     den = torch.sqrt((x.abs() ** 2).sum() * (y.abs() ** 2).sum())

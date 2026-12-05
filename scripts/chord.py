@@ -96,7 +96,7 @@ def stage_remote(args: argparse.Namespace) -> None:
 
 def stage_install(root: Path, args: argparse.Namespace) -> None:
     work = root / ".scratch/chord"
-    # rsync is the transport to the GPU host; no in-process equivalent is installed
+    # rsync: no in-process transport to the GPU host is installed
     subprocess.run(["rsync", "-a", "--exclude=*.part", f"{args.host}:{args.remote_out}/", f"{work}/out/"], check=True)
     ids = dict(line.split("\t") for line in (work / "manifest.tsv").read_text().splitlines())
     placed = 0

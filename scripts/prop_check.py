@@ -11,8 +11,8 @@ render is framed by the original model), so their alpha masks are directly compa
              COLOUR_STEP beyond the median shift; high when something was painted on (a wax seal
              on a certificate, a black object in a bowl)
 
-Thresholds were set from overlays of 346 installed props (docs/regen.md). The check sees one
-view; parts invented on the hidden side pass.
+Thresholds come from overlays of 346 installed props (docs/regen.md). Known limit: the check
+sees one view, so parts invented on the hidden side pass.
 """
 
 from pathlib import Path

@@ -3,10 +3,10 @@
 Usage: uv run scripts/fonts.py
 
 Glyph i of a bank is Windows-1252 code i (A=65, Ä=196, ß=223; checked on glyph sheets of
-_FONT, _FONT+1 and _FONT+4). Indices the game reuses for icons (coins, AP badge, arrows,
-building badges) stay sprites and are left out. Outlines are traced from the alpha of the
-4x HD sprites (hd/gfx/...), which is smoother than the 10-19 px originals, with potrace.
-Writes hd/gfx/fonts/<bank>.otf (CFF outlines, monochrome: the gold fill is not kept).
+_FONT, _FONT+1, _FONT+4). Indices reused for icons (coins, AP badge, arrows, building
+badges) stay sprites and are left out. potrace traces outlines from the alpha of the 4x HD
+sprites (hd/gfx/...), smoother than the 10-19 px originals. Writes hd/gfx/fonts/<bank>.otf
+(CFF outlines, monochrome: gold fill dropped).
 """
 
 import re
@@ -32,8 +32,8 @@ FAMILY = "Gilde HD"
 HD_SCALE = 4  # hd/ sprites are 4x the originals (upscale.UI_SCALE)
 # Engine text spacing is not decoded yet; these are visual defaults, not game values.
 GLYPH_GAP_SOURCE_PX = 1  # letter gap added to each bitmap width, in original pixels
-# Edge-touch ratio gap between the light and dark classes: rimmed banks 0.15-0.18, rimless
-# small fonts 0.04-0.10 (measured on the HD sprites)
+# Light vs dark edge-touch ratio gap, measured on HD sprites: rimmed banks 0.15-0.18,
+# rimless small fonts 0.04-0.10
 RIM_MIN_CONTRAST = 0.12
 SPACE_OF_N = 0.5  # space glyphs ship empty and ~0 wide; advance = this x width of 'n'
 
@@ -55,7 +55,7 @@ def trace(
     with tempfile.TemporaryDirectory(dir=project_root() / ".scratch") as tmp:
         pbm, svg = Path(tmp) / "g.pbm", Path(tmp) / "g.svg"
         Image.fromarray(mask.astype(np.uint8) * 255).convert("1").save(pbm)
-        # potrace is GPL; run as a separate process rather than linking it. -i: PBM black = ink
+        # potrace is GPL: run as a process, not linked. -i: PBM black = ink
         subprocess.run(["potrace", "-i", "-b", "svg", "-a", "1.0", "-O", "0.4", "-o", str(svg), str(pbm)], check=True)
         root = ET.parse(svg).getroot()
     for g in root.iter(f"{SVG_NS}g"):
@@ -92,8 +92,8 @@ def ink_masks(images: list[npt.NDArray[np.uint8]]) -> list[npt.NDArray[np.bool_]
 
     Banks draw text differently (_FONT: gold body, dark rim; _FONT+1: dark letters on an opaque
     light cell; _FONT+4: black body, gold highlights). Opaque pixels split into light and dark
-    at the bank's Otsu threshold; the rim is the class that touches transparency or the cell
-    edge more, so ink is the other one. Classes closer than RIM_MIN_CONTRAST mean no rim.
+    at the bank's Otsu threshold; the class touching transparency or the cell edge more is the
+    rim, the other is ink. Classes closer than RIM_MIN_CONTRAST mean no rim.
     """
     lums, opaques = [], []
     for im in images:

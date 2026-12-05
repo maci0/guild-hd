@@ -39,8 +39,8 @@ from europa_1400_tools.models import CommonOptions
 
 from bgf_gltf import build_glb, png_data_uri, resolve_texture, slots
 
-# Install subtrees holding game assets. Executables, DLLs, codecs, logs, the
-# uninstaller, GOG launcher files and user saves are not assets.
+# Install subtrees with game assets; executables, DLLs, codecs, logs, the
+# uninstaller, GOG launcher files and user saves are excluded.
 ASSET_DIRS = ("Data", "gfx", "Movie", "msx", "sfx", "resources")
 ROOT_ASSET_SUFFIXES = (".ini", ".def")
 NON_ASSET_ROOT_FILES = ("game.ini",)  # per-install user settings
@@ -171,7 +171,7 @@ def convert_model(bgf_path: Path, textures: dict[str, Path]) -> None:
 
 
 def convert_table(converter: BaseConverter, src: Path, tmp: Path) -> None:
-    """These converters write a fixed file name into a directory; move it next to the source."""
+    """The converter writes a fixed file name into tmp; move it next to src."""
     for out in converter.convert_file(src, tmp, tmp, TargetFormat.JSON):
         out.replace(src.with_suffix(".json"))
 

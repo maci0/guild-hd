@@ -1,9 +1,9 @@
 # Asset catalog: method
 
-`scripts/catalog.py` indexes every file in `original/` and gives each asset one next
-step. Counts: [catalog-summary.md](catalog-summary.md). Every asset with its action, tool and
-the rule that fired: [catalog-decisions.tsv](catalog-decisions.tsv). The same rows with all
-measurements stay local: `reports/catalog.sqlite` (table `assets`), `reports/catalog.csv`.
+`scripts/catalog.py` indexes every file in `original/` and gives each asset one next step.
+Counts: [catalog-summary.md](catalog-summary.md). Every asset with its action, tool and firing
+rule: [catalog-decisions.tsv](catalog-decisions.tsv); the same rows with all measurements stay
+local in `reports/catalog.sqlite` (table `assets`) and `reports/catalog.csv`.
 
 ```bash
 uv run scripts/catalog.py        # ~2 min, rewrites reports/catalog.*
@@ -21,8 +21,8 @@ sqlite3 reports/catalog.sqlite "select path, reason, tool from assets where acti
 | `font` | bitmap font glyphs; rebuild as an outline font |
 | `data` | scripts, tables, containers, decoded siblings, editor markers |
 
-Rules run in the order below; the first match wins and is recorded in `reason`.
-Thresholds are named constants at the top of `scripts/catalog.py`.
+Rules run in the order below; the first match wins and is recorded in `reason`. Thresholds
+are named constants at the top of `scripts/catalog.py`.
 
 ## Textures (`resources/textures`)
 
@@ -71,7 +71,7 @@ Each threshold was set from contact sheets of the bucket it defines (`.scratch/v
 for images, Blender renders for models), not from the numbers alone:
 
 - A colour count alone put a parchment, a wagon and a stone square into `svg`; the
-  exact-neighbour measure removed them. A whole-image version still passed a stained-glass
+  exact-neighbour measure removed them. Its whole-image version still passed a stained-glass
   picture on black, hence foreground only.
 - Creased-edge share sent floors, banners and a coffin to "organic"; replaced by bbox shape and size.
 - Seam ratio alone cannot separate layouts from materials (doors and facades tile too);

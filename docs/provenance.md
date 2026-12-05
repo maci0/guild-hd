@@ -4,16 +4,16 @@ Append only. A reversal is a new entry.
 
 ## 2026-12-01: source install and extraction method
 
-- **What:** `original/` extracted from a GOG Gold 2.06 English install inside a Wine prefix
-  [local path redacted] (the only full data install found; the other local copies hold
-  executables only). Read-only use.
+- **What:** `original/` extracted from a GOG Gold 2.06 English install in a Wine prefix
+  [local path redacted] (the only full data install found; other local copies hold only
+  executables). Read-only use.
 - **Why:** user asked for every asset, organised as the game sees it.
-- **Evidence:** `resources/*.bin` are ZIP (`PK\x03\x04` at offset 0). The engine mounts
-  each as a directory named after the archive stem, lowercased:
+- **Evidence:** `resources/*.bin` are ZIP (`PK\x03\x04` at offset 0). The engine mounts each
+  as a directory named after the lowercased archive stem:
   guild-rebrew `src/Develop/Units/vfs/vfs.c` `vfs_ScanArchive` and `vfs_MountPath`.
 - **Decoders:** europa1400-community/europa1400-tools at `f394fca` (MIT), pinned in
-  `pyproject.toml`, called per file by `scripts/extract.py`. Its own batch CLI aborts on
-  the first unknown file (`.bak` in animations.bin, OGR element type 127), so it is not used.
+  `pyproject.toml`, called per file by `scripts/extract.py`. Its batch CLI aborts on the
+  first unknown file (`.bak` in animations.bin, OGR element type 127), so it is unused.
   `click<8.2` pinned: typer 0.9.4 fails to register options on click 8.5.1.
 - **Who:** user request; method chosen in session.
 - **Verified:** run log: 8 archives expanded (Groups 440, OBJECTS 3862, Scenes 160,
@@ -23,15 +23,15 @@ Append only. A reversal is a new entry.
 
 ## 2026-12-01: one model missed, glob widened
 
-- **What:** `extract.py` converted only `resources/objects`; `resources/scenes/AddOn/Domizil/Kontor_test.bgf`
-  was skipped. Glob widened to `resources/**`; that file converted with the same converter
-  settings via a one-off call instead of a full re-extract.
+- **What:** `extract.py` converted only `resources/objects`, skipping
+  `resources/scenes/AddOn/Domizil/Kontor_test.bgf`. Glob widened to `resources/**`; that file
+  converted with the same converter settings by a one-off call, not a full re-extract.
 - **Verified:** `fd -e bgf original | wc -l` = 3024 = `fd -e glb original | wc -l`.
 
 ## 2026-12-01: texture colour key comes from the material, not the pixels
 
-- **What:** HD textures cut out pure black only for textures used by a colour-keyed BGF
-  material (161 of 3002 textures), not for every texture containing black (1609).
+- **What:** HD textures cut out pure black only when used by a colour-keyed BGF material
+  (161 of 3002 textures), not whenever they contain black (1609).
 - **Why:** first test cut holes into an unkeyed wall texture (`dc_AO_Mauerw_Aa`).
 - **Evidence:** GoldTL chunk table at file offset `0x27b66c`, entries `{u32 tag, handler, 0}`:
   tag `0x0b` -> `0x0044da90` `d3_ReadMatProperties`, bit 0 -> material `+0xc2`, the field
@@ -42,42 +42,42 @@ Append only. A reversal is a new entry.
 ## 2026-12-01: near-black key tolerance for keyed textures
 
 - **What:** keyed textures also drop pixels whose brightest channel is <= 24 (`KEY_TOLERANCE`).
-- **Why:** foliage was painted over black; the near-black rim became a thick dark outline at 32x.
+- **Why:** foliage was painted over black; at 32x the near-black rim became a thick dark outline.
 - **Verified:** side-by-side render of `VG_nm_Gras_A_T03` before and after.
 
 ## 2026-12-01: shipped data defects
 
 - `resources/textures/_DYNAMIC/Boden/Erde_high_2.bmp` is truncated by 26 bytes in the shipped
   TEXTURES.bin (Pillow: "image file is truncated"); HD decodes it with the missing tail black.
-- `Flowers4.bmp` is referenced by `Grab_Blumen.bgf` but absent from TEXTURES.bin.
+- `Flowers4.bmp` is referenced by `Grab_Blumen.bgf`, absent from TEXTURES.bin.
 - `h_AO_wood_Aa.bmp` exists twice (`_Addon/Holz`, `Matti/Holz`), byte-identical (sha256 prefix `1eaa4c0261ba`).
 
 ## 2026-12-01: models built by our own BGF -> glTF writer (scripts/bgf_gltf.py)
 
 - **What:** `original/**.glb` and the HD prep come from `bgf_gltf.build_glb`, not
   europa1400-tools' `BgfGltfConverter`.
-- **Why:** upstream drops faces whose texture index is past its footer name list:
-  40194 of 468576 shipped faces in 95 models (index 255, plus 59 other indices), and wrote
-  four models with no geometry at all (`_Addon/Domizil/Geheimkabinett/{BALKONWAND_GEHEIM_Ae,
+- **Why:** upstream drops faces whose texture index is past its footer name list
+  (40194 of 468576 shipped faces in 95 models; index 255 plus 59 other indices) and wrote
+  four models with no geometry (`_Addon/Domizil/Geheimkabinett/{BALKONWAND_GEHEIM_Ae,
   WAND_GEHEIM_Aa,WAND_GEHEIM_Ab}`, `_Addon/Schneiderei/DECKE_SCHNEIDEREI_F`). Those faces are
   now kept with material `untextured`.
 - **Material order:** a first version ordered materials by texture record (record ids are 0..n-1
   in all models). That was wrong and is reversed: in `Granit_Stapel_Gross`/`_Klein` the upward
-  faces use index 0, which is footer[0] `Granit_Oben` (top) but record[0] `Granit_Vorn`; over all
-  models with differing orders, footer order resolves 8510 of 8733 used indices to shipped
-  textures vs 8452 for record order (`.scratch/probe/mapping_test.py`). Footer order kept.
+  faces use index 0, footer[0] `Granit_Oben` (top) but record[0] `Granit_Vorn`; over all models
+  whose orders differ, footer order resolves 8510 of 8733 used indices to shipped textures,
+  record order 8452 (`.scratch/probe/mapping_test.py`). Footer order kept.
 - **Texture name fallbacks (observed naming, engine rule not recovered):** `<name>_s` summer set
   for seasonal names (`vg_nm_big_laub_a_t01` -> `..._t01_s`), and the `_<d>n_` variant digit
   (`st_tap_01b_1n_*` -> `st_tap_01b_0n_*`). Character part names (`bauer_hose`, `abt`, ...)
   are composited at runtime and stay untextured; listed in `reports/models-missing-textures.tsv`.
-- **Verified:** tests/test_bgf_gltf.py; 3024/3024 originals rebuilt with 0 failures; F3D 3.4.1
+- **Verified:** tests/test_bgf_gltf.py; 3024/3024 originals rebuilt, 0 failures; F3D 3.4.1
   (Exhibit's engine) loads and renders a rebuilt original.
 
 ## 2026-12-01: HD models reference shared textures
 
 - **What:** HD `.glb` files reference `hd/resources/textures/**.png` by relative URI instead of
   embedding them (~75 GB shared vs ~250 GB embedded; 10429 texture references over 3024 models).
-- **Who:** user chose this after Exhibit failed to open HD models. Exhibit (Flatpak) has no
+- **Who:** user chose this after Exhibit failed to open HD models. Exhibit (Flatpak) lacks
   filesystem permission and VTK's glTF importer fails the whole model on a missing image
   (`vtkURILoader: Failed to open file`), so Exhibit needs
   `flatpak override --user --filesystem=~/Projects/guild-hd:ro io.github.nokse22.Exhibit`.
@@ -85,7 +85,7 @@ Append only. A reversal is a new entry.
 ## 2026-12-01: HD model build and texture size, measured
 
 - **Models:** `scripts/models.py --workers 8` built 3024/3024 HD models, 0 failures. 161 material
-  slots have no texture (`reports/models-missing-textures.tsv`): 117 in
+  slots lack a texture (`reports/models-missing-textures.tsv`): 117 in
   `_DYNAMIC/Low_Poly_Character` (runtime-composited character parts), the rest names absent from
   the shipped TEXTURES.bin (`flowers4`, `bd_hz_01..06`, `boden_schmiede_g01`, ...).
   Triangles grow 24x (`Baumstamm_01`: 176 -> 4224). Textured Blender and F3D renders of
@@ -93,23 +93,23 @@ Append only. A reversal is a new entry.
 - **Texture size:** first 267 HD textures average ~11 MB (2.9 GB), so ~33 GB for all 3002; the
   earlier ~75 GB figure assumed 25 MB each.
 - **Run:** the image pass runs as `systemd-run --user --unit=guild-hd-upscale` (log
-  `reports/upscale.log`) so it outlives the session; it resumes on restart.
+  `reports/upscale.log`) to outlive the session; it resumes on restart.
 
 ## 2026-12-01: HD models embed their textures (reverses "HD models reference shared textures")
 
 - **What:** `models.py` link step stores each HD PNG as a buffer view inside the `.glb`
-  (one copy per texture per model) instead of a relative URI.
+  (one copy per texture per model), not a relative URI.
 - **Why:** Exhibit still failed on every HD model after the filesystem override. Its log
   (`~/.var/app/io.github.nokse22.Exhibit/data/log.txt`) shows the file arrives as
   `/run/user/1000/doc/<id>/KUGEL.glb`: double-click goes through Flatpak file forwarding, which
   exports only that file, so `../../textures/...` cannot resolve and VTK fails the scene.
-  Reproduced by loading a lone copy with Exhibit's F3D: original `KUGEL.glb` renders, HD fails
+  Reproduced with a lone copy in Exhibit's F3D: original `KUGEL.glb` renders, HD fails
   (`vtkURILoader: Failed to open file`).
 - **Who:** user chose embedding (estimated +115 GB: ~11 MB per texture x 10429 references).
 - **Verified:** lone copy of rebuilt HD `bau_KKA_sockel_14.glb` (13.9 MB) renders in Exhibit's F3D.
 - **Run:** `guild-hd-models` user unit (`.scratch/after-upscale.sh`) waits for `guild-hd-upscale`,
-  then deletes `hd/resources/objects` and rebuilds all models. The Exhibit filesystem override
-  is no longer needed for these files; it remains set.
+  then deletes `hd/resources/objects` and rebuilds all models. These files no longer need the
+  Exhibit filesystem override; it remains set.
 
 ## 2026-12-02: full HD run complete
 
@@ -123,7 +123,7 @@ Append only. A reversal is a new entry.
 
 ## 2026-12-02: asset catalog
 
-- **What:** `scripts/catalog.py` indexes all 24573 files of `original/` (24714 rows with 141
+- **What:** `scripts/catalog.py` indexes all 24573 files of `original/` (24714 rows including 141
   missing-texture rows) into `reports/catalog.{sqlite,csv,md}` with a recommended action per asset.
 - **Who:** user asked which assets to recreate, regenerate with other AI models, or make SVG,
   and for an index of everything.
@@ -132,11 +132,11 @@ Append only. A reversal is a new entry.
   shapebanks (`shapebanks.json`).
 - **Calibration:** rules revised three times against contact sheets and renders; see
   docs/catalog.md "Calibration". tests/test_catalog.py covers the WAV/MP3/MPEG-1 header parsers
-  and the rule order.
+  and rule order.
 
 ## 2026-12-02: ledger redaction for publication
 
-- **What:** the local path of the source install in the 2026-12-01 "source install" entry was
+- **What:** the source install's local path in the 2026-12-01 "source install" entry was
   replaced by "[local path redacted]".
 - **Why:** user asked to publish the non-copyrighted parts on GitHub; the path describes a private
   directory layout. No other entry changed.
@@ -145,7 +145,7 @@ Append only. A reversal is a new entry.
 
 - **What:** fonts (`scripts/fonts.py`), SVG (`scripts/vectorize.py`), speech
   (`scripts/enhance_speech.py`), sound effects and music (`scripts/enhance_audio.py`, running).
-  SeedVR2 evaluated for textures and painted UI and rejected.
+  SeedVR2 evaluated and rejected for textures and painted UI.
 - **Who:** user asked to regenerate with the best model per category.
 - **Evidence and verification:** docs/regen.md; per-file checks in reports/vectorize.tsv,
   reports/speech.tsv, reports/audio-*.tsv. A SeedVR2 run hung the 7900 XTX (kernel log
@@ -156,27 +156,27 @@ Append only. A reversal is a new entry.
 - **What:** `scripts/props3d.py` and helpers regenerate the 651 coarse props on a DGX Spark
   (user: "Do what you can on maci@192.168.0.211"); AudioSR moved there after hanging the
   6900 XT twice (systemd journal guild-hd-audio 2026-12-02 13:02:16, status 134, `GPU Hang`).
-- **Evidence:** docs/regen.md "Props"; reports/props3d.tsv per prop. Two grave mounds made
-  with the first prompt were rejected (fit 0.16, 0.17) and their subdivided models restored.
+- **Evidence:** docs/regen.md "Props"; reports/props3d.tsv per prop. Two grave mounds from the
+  first prompt were rejected (fit 0.16, 0.17) and their subdivided models restored.
 - **Incident:** a partial `models.py` run (2 models) overwrote reports/models-failures.tsv and
   reports/models-missing-textures.tsv. Failures restored from a copy; the missing-textures list
   was lost (the same names are in the catalog's texture_missing rows). models.py now appends.
 - **Spark disk:** about 35 GB of model files under ~/guild-hd-work; the disk was 98% used
-  before this work, nothing outside ~/guild-hd-work was changed. ~/.triton/cache there is
-  root-owned, so ComfyUI runs with TRITON_CACHE_DIR=~/guild-hd-work/triton-cache.
+  beforehand; nothing outside ~/guild-hd-work changed. ~/.triton/cache there is root-owned,
+  so ComfyUI runs with TRITON_CACHE_DIR=~/guild-hd-work/triton-cache.
 
 ## 2026-12-02: publication, model licences, Spark independence
 
-- **Public repository:** https://github.com/maci0/guild-hd, created public on the user's request
+- **Public repository:** https://github.com/maci0/guild-hd, created public at the user's request
   to "upload what can be uploaded without copyright infringement". It holds only scripts, tests
   and docs; `original/`, `hd/`, `reports/` and every game-derived file are gitignored.
-- **Model licences:** the user did not choose a licence policy, so permissive weights are used:
+- **Model licences:** the user chose no licence policy, so permissive weights are used:
   LavaSR (Apache-2.0), AudioSR (MIT), Qwen-Image-Edit-2511 (Apache-2.0), TRELLIS.2/Pixal3D (MIT),
   SeedVR2 (Apache-2.0, evaluated). Avoided: FLUX.1-dev (non-commercial) and Qwen-Image 2.1
   (reported research-only). Marigold (OpenRAIL++, use-based restrictions) is the PBR candidate,
   not yet run.
 - **Spark independence:** user asked that the Spark run unattended while the local host
-  restarts. Prop inputs still render locally: no official Blender build exists for Linux ARM64
+  restarts. Prop inputs still render locally: Blender has no official Linux ARM64 build
   (download.blender.org/release/Blender5.0 lists linux-x64 only) and the distro package would
   need a system install there. Generation, audio and result storage run on the Spark; the
   enabled user timer `guild-hd-props-sync.timer` (linger on) renders missing inputs and
@@ -186,9 +186,9 @@ Append only. A reversal is a new entry.
 
 - **What:** `catalog.py` now writes `docs/catalog-summary.md` (counts by kind and action, and by
   folder and tool) and `docs/catalog-decisions.tsv` (path, kind, action, tool, reason for all
-  24714 rows) into the repository; measurements and hashes stay in `reports/` (local).
-- **Who:** user asked for the overview table and the full decision list in the GitHub repo.
-- **Why publishable:** both hold file paths and verdicts derived by our rules, no game content.
+  24714 rows) into the repository; measurements and hashes stay in local `reports/`.
+- **Who:** user asked for the overview table and full decision list in the GitHub repo.
+- **Why publishable:** both hold file paths and verdicts from our rules, no game content.
 - **Verified:** regenerated from the current extraction; action counts match
   `reports/catalog.sqlite` (ai_regen 9221, keep_hd 4454, recreate 864, svg 60, font 1530, data 8585).
 
@@ -196,23 +196,23 @@ Append only. A reversal is a new entry.
 
 - **What:** `scripts/prop_check.py` gate in `props3d.py install`; applied once to the 346
   props already installed (`reports/props3d.tsv` rewritten with precision, recall, colour columns).
-- **Who:** user approved adding a hallucination check and re-checking installed props after
-  spot checks showed invented parts (`ob_GROSSES_VORRATSFASS` lantern, `ub_URKUNDE_A` seal).
+- **Who:** user approved a hallucination check and re-checking installed props after spot
+  checks showed invented parts (`ob_GROSSES_VORRATSFASS` lantern, `ub_URKUNDE_A` seal).
 - **Evidence:** the edited input images held no invented parts (overlays of edit vs render), so
   they come from TRELLIS.2/Pixal3D. Overlays from the input camera also showed collapsed fits
   (p0323, p0148, p0174, p0257: recall 0.09 to 0.30) and rotated thin props (p0201, p0142).
-- **Result:** 91 of 346 rejected, `models.py` rebuilt their subdivided models (91 built, 0
+- **Result:** 91 of 346 rejected; `models.py` rebuilt their subdivided models (91 built, 0
   failures); 255 remain. Rejected glbs are in `.scratch/props/rejected/<id>.glb`.
 - **Verified:** tests/test_prop_check.py (offset with tone shift passes; invented part,
   collapsed fit and painted patch fail).
 
 ## 2026-12-03: Spark jobs as persistent services
 
-- **What:** ComfyUI and the prop driver on the Spark now run as enabled systemd user services
+- **What:** ComfyUI and the prop driver on the Spark run as enabled systemd user services
   (`guild-hd-comfyui.service`, `guild-hd-props.service`; linger on). An unreachable ComfyUI
-  makes the driver exit for a restart instead of marking the prop failed.
+  makes the driver exit for a restart rather than mark the prop failed.
 - **Why:** the Spark rebooted at about 09:50 on 2026-12-03 (uptime 4:53 at 14:43) and the
-  detached processes did not come back; props stopped for about 5 hours at p0349. No output lost.
+  detached processes did not return; props stopped for about 5 hours at p0349. No output lost.
 - **Verified:** both units active and enabled; p0350 finished under the service (241 s), 0 failed.
 
 ## 2026-12-04: first prop pass complete; rejects retried with new seeds
@@ -222,13 +222,13 @@ Append only. A reversal is a new entry.
 - **What:** `props3d.py remote --seed-offset N` adds N to every sampler seed (Qwen edit and the
   TRELLIS.2 template's KSamplers). The 201 rejects were requeued with offset 1
   (`.scratch/props/retry1.txt`); install gates them as before and the last report row wins.
-- **Why:** the invented parts come from the 3D step's random draw (2026-12-03 entry), so a new
-  draw can pass where the first did not.
+- **Why:** invented parts come from the 3D step's random draw (2026-12-03 entry), so a new
+  draw can pass where the first failed.
 
 ## 2026-12-04: movies restored with SeedVR2 on the Spark
 
 - **What:** `scripts/video.py` (split, remote, assemble); `guild-hd-video.service` on the Spark;
-  the local sync unit now also runs `video.py assemble` (log reports/video.log).
+  the local sync unit also runs `video.py assemble` (log reports/video.log).
 - **Evidence:** docs/regen.md "Movies": in-graph slicing failed (`InvalidDataError` on the
   second slice, 237 frames for a 250-frame span), so segments are cut locally; JoWooD segments
   250+250+221 = 721 frames, the source's count (ffprobe -count_frames).
@@ -245,16 +245,16 @@ Append only. A reversal is a new entry.
 
 - **Evidence:** docs/regen.md "PBR maps": four test textures came back nearly flat (median tilt
   2.7-4.9 degrees). Model files stay on the Spark (~22 GB, `qwen_image_edit_2509_int8_convrot`
-  and Marigold LoRAs/VAEs) until a decision on PBR is made.
+  and Marigold LoRAs/VAEs) until PBR is decided.
 
 ## 2026-12-04: derived height and normal maps for tiling textures
 
-- **What:** `scripts/pbr_maps.py` writes `_height.png` and `_normal.png` next to each of the 1458
+- **What:** `scripts/pbr_maps.py` writes `_height.png` and `_normal.png` beside each of the 1458
   tiling HD textures (catalog tool "PBR material generator").
 - **Who:** user left the choice between this and researching an unreleased AI material model
-  ("you decide"); chosen because it is deterministic, local and reviewable, after Marigold failed.
+  ("you decide"); chosen as deterministic, local and reviewable, after Marigold failed.
 - **Evidence:** calibration in docs/regen.md; tests/test_pbr_maps.py (normal sign convention on a
-  synthetic bump, a lighting ramp is not read as relief).
+  synthetic bump; a lighting ramp is not read as relief).
 
 ## 2026-12-05: props, movies and derived PBR maps finished
 
@@ -275,6 +275,22 @@ Append only. A reversal is a new entry.
 - **Who:** user: "use CHORDS", "we are doing research here only"; accepts the licence on Hugging
   Face personally (account maci0).
 - **What:** `scripts/chord.py` (prep, remote, install); `Comfy.run_many` for multi-output graphs.
-  Reverses the "no AI material model adopted" entry of the same day for CHORD only.
+  Reverses the same day's "no AI material model adopted" entry for CHORD only.
 - **Licence:** Ubisoft Machine Learning License (Research-Only - Copyleft) for code and weights;
   the derived maps and outputs stay out of the public repository, like all game-derived files.
+
+## 2026-12-05: ledger wording condensed
+
+- **What:** wording of all earlier entries condensed on user request; no entry, date, number, path,
+  decision or evidence removed or changed in meaning.
+- **Who:** user asked to condense every .md file in the tree.
+
+## 2026-12-05: stale statuses corrected during the condensation
+
+- **What:** docs/regen.md table: sound effects/music, props (496 installed, 155 subdivided),
+  movies, derived maps and CHORD maps set to done; README status lists the regenerated assets.
+  Docstrings corrected to match code: `upscale.py` (near-black key, `KEY_TOLERANCE`),
+  `vectorize.py` (polygon mode, `wrong_pixels` column), `enhance_audio.py` (music rows use the
+  codec-artefact tool). AGENTS.md layout gained `video.py`, `pbr_maps.py`, `chord.py`,
+  `prop_check.py`; `enhance_audio.py` no longer described as ROCm-only.
+- **Evidence:** reports/chord.log "1458/1458 textures have CHORD maps"; 2026-12-05 completion entry.

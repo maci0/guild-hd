@@ -2,10 +2,10 @@
 
 Usage: uv run scripts/vectorize.py      (needs reports/catalog.sqlite from scripts/catalog.py)
 
-Each source PNG/BMP is traced with vtracer (colour, stacked layers, splines), then the SVG
-is rasterised back at the source size with CairoSVG and compared with the source. Where the
-trace gets any pixel wrong, the file is written as exact pixel runs instead. Method and
-`mean_abs_diff` (0-255, over RGBA) per file go to reports/vectorize.tsv.
+Each source PNG/BMP is traced with vtracer (colour, stacked layers, polygons); the SVG is
+rasterised back at source size with CairoSVG and compared with the source. If any pixel is
+wrong, exact pixel runs are written instead. Per-file method, `mean_abs_diff` (0-255,
+over RGBA) and `wrong_pixels` go to reports/vectorize.tsv.
 """
 
 import io
@@ -43,8 +43,8 @@ def project_root() -> Path:
 def fidelity(svg: str, rgba: Image.Image) -> tuple[float, int]:
     """(mean |diff|, wrong pixels) of the SVG rasterised at source size vs the source, premultiplied.
 
-    The mean hides small losses (a dropped marker dot moves it by < 0.1), so acceptance uses
-    the count of pixels with any channel off by more than WRONG_PIXEL_DIFF.
+    The mean hides small losses (a dropped marker dot moves it by < 0.1), so acceptance counts
+    pixels with any channel off by more than WRONG_PIXEL_DIFF.
     """
     png = cairosvg.svg2png(bytestring=svg.encode(), output_width=rgba.width, output_height=rgba.height)
     with Image.open(io.BytesIO(png)) as back:

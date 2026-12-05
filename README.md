@@ -1,13 +1,12 @@
 # guild-hd
 
-Every asset of *Europa 1400: The Guild Gold*, extracted into the folder layout the
-engine itself resolves, plus an HD rebuild: 4K lossless PNG textures, 4x UI art and
-higher-poly models.
+Every asset of *Europa 1400: The Guild Gold*, extracted into the engine's own folder
+layout, plus an HD rebuild: 4K lossless PNG textures, 4x UI art and higher-poly models.
 
-The game keeps its data in ZIP archives renamed `.bin`, a custom sprite bank (`.GFX`),
-sound banks (`.sbf`) and its own mesh format (`.bgf`). `scripts/extract.py` unpacks all
-of it next to decoded, standard-format copies; `scripts/upscale.py` and
-`scripts/models.py` rebuild the images and models from that tree.
+The game stores data in ZIP archives renamed `.bin`, a custom sprite bank (`.GFX`), sound
+banks (`.sbf`) and its own mesh format (`.bgf`). `scripts/extract.py` unpacks it all beside
+decoded standard-format copies; `scripts/upscale.py` and `scripts/models.py` rebuild images
+and models from that tree.
 
 ## Layout
 
@@ -27,13 +26,13 @@ hd/                            same relative paths
   gfx/**.png                     4x, alpha kept
 ```
 
-`resources/X.bin` becomes `resources/x/` because that is how the engine mounts it
+`resources/X.bin` becomes `resources/x/` because the engine mounts it there
 (guild-rebrew `src/Develop/Units/vfs/vfs.c`, `vfs_ScanArchive`).
 
 ## Run
 
-This repository contains only the tooling. It ships no game files, extracted assets or HD
-derivatives; you need your own copy of *Europa 1400: The Guild Gold*.
+The repository holds only tooling: no game files, extracted assets or HD derivatives. You
+need your own copy of *Europa 1400: The Guild Gold*.
 
 ```bash
 uv sync
@@ -47,8 +46,7 @@ uv run pytest
 ```
 
 `upscale.py` and `models.py` resume (existing outputs are skipped); `extract.py` refuses to
-run over an existing `original/`. Failures and gaps land in
-`reports/*.tsv`.
+run over an existing `original/`. Failures and gaps go to `reports/*.tsv`.
 
 ## How the HD pass works
 
@@ -56,30 +54,31 @@ run over an existing `original/`. Failures and gaps land in
   Lanczos to exactly 4096 on the long side. Wrap padding keeps tiling textures seamless.
 - **Colour key:** the engine draws pure black as transparent only on materials with the
   colour-key flag (BGF material tag `0x0b`, bit 0; decoded in `scripts/materials.py` from
-  the GoldTL handler table). Those 161 textures get a hard alpha cutout; the others stay
-  opaque even where they contain black.
-- **Models:** built from the `.bgf` by `scripts/bgf_gltf.py` (keeps the faces the community
-  converter drops), then Blender merges seams, creases edges sharper than 35 degrees,
+  the GoldTL handler table). Those 161 textures get a hard alpha cutout; the rest stay
+  opaque even where black.
+- **Models:** `scripts/bgf_gltf.py` builds them from the `.bgf`, keeping faces the community
+  converter drops; Blender then merges seams, creases edges sharper than 35 degrees,
   subdivides twice (about 24x the triangles) and shades smooth by angle.
 
 ## Viewing
 
-Every `.glb` embeds its textures, so it opens standalone, including in Flatpak viewers
-such as Exhibit, which receive only the opened file through the document portal. HD models
-are large (a model carries a 4K PNG per texture it uses; ~115 GB for all of them).
-`models.py` embeds the PNGs from `hd/resources/textures`, so run it after `upscale.py`.
+Every `.glb` embeds its textures, so it opens standalone, including in Flatpak viewers such
+as Exhibit, which get only the opened file through the document portal. HD models are large
+(a 4K PNG per texture used; ~115 GB in total). `models.py` embeds the PNGs from
+`hd/resources/textures`, so run it after `upscale.py`.
 
 ## Status
 
 Done: extraction of all archives, sprites, sounds, models (glTF), groups/scenes/tables (JSON);
-HD textures, sprites, UI bitmaps; HD models.
+HD textures, sprites, UI bitmaps and models; AI-restored speech, effects, music and movies,
+regenerated props, OTF fonts, SVG UI art and PBR maps ([docs/regen.md](docs/regen.md)).
 
 Not done:
-- Animations: `.baf` files are extracted raw. They animate original vertex indices, which
-  the subdivided HD meshes no longer have.
+- Animations: `.baf` files are extracted raw; they animate original vertex indices, which
+  the subdivided HD meshes lack.
 - Character skins are composited by the engine at runtime from part names (`bauer_hose`, ...);
   those material slots stay untextured.
-- Audio and video are extracted, not remastered.
+- Foliage alpha, skies and repainted textures/painted 2D: open ([docs/regen.md](docs/regen.md)).
 - `textbin_english/*.res`, `forms/*.form`, `scripts/*.esc` are extracted raw, not decoded.
 - 4 of 440 group files (`.ogr`) use an element type the community parser does not know.
 
@@ -87,10 +86,10 @@ Provenance of every decision: [docs/provenance.md](docs/provenance.md).
 
 ## Catalog
 
-`uv run scripts/catalog.py` indexes all 24,573 files in `original/` with measurements
-(size, colours, flatness, tiling, triangle count, sample rate, ...) and one recommended
-next step each: keep the HD result, regenerate with a named class of AI model, recreate,
-vectorise to SVG, or rebuild as a font. Overview:
-[docs/catalog-summary.md](docs/catalog-summary.md); every asset with its decision:
-[docs/catalog-decisions.tsv](docs/catalog-decisions.tsv); method: [docs/catalog.md](docs/catalog.md);
-model per category and status: [docs/regen.md](docs/regen.md).
+`uv run scripts/catalog.py` indexes all 24,573 files in `original/` with measurements (size,
+colours, flatness, tiling, triangle count, sample rate, ...) and one recommended next step
+each: keep the HD result, regenerate with a named class of AI model, recreate, vectorise to
+SVG, or rebuild as a font. Overview: [docs/catalog-summary.md](docs/catalog-summary.md);
+every asset with its decision: [docs/catalog-decisions.tsv](docs/catalog-decisions.tsv);
+method: [docs/catalog.md](docs/catalog.md); model per category and status:
+[docs/regen.md](docs/regen.md).

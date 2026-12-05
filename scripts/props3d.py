@@ -1,6 +1,6 @@
 """Regenerate the catalog's coarse props as HD models: render -> Qwen edit -> TRELLIS.2 -> align.
 
-Stages (run in order; each resumes, skipping finished items):
+Stages (in order; each skips finished items):
 
   render   local: uv run scripts/props3d.py render
            renders every catalog prop marked for image-to-3D (original glb, Blender EEVEE)
@@ -13,15 +13,14 @@ Stages (run in order; each resumes, skipping finished items):
            a textured mesh, decimated to DECIMATE_FACES with 4096 px PBR maps baked from the
            full remesh.
            Writes <out>/<id>.glb, <out>/<id>.edit.png and a <id>.done marker (or
-           <id>.failed with the error); removes the files it made in ComfyUI's output and
-           input dirs. --follow keeps polling for new inputs until <inputs>/.complete exists.
+           <id>.failed with the error); deletes its files from ComfyUI's output and input
+           dirs. --follow keeps polling for new inputs until <inputs>/.complete exists.
   install  local: uv run scripts/props3d.py install --host maci@192.168.0.211 --remote-out DIR
            rsyncs finished glbs back (removing them remotely), aligns each onto its original
-           (blender_align.py) and writes hd/<path>.glb, replacing the subdivided version,
-           unless the fit is worse than MAX_ALIGN_DISTANCE or fails prop_check's outline and
-           colour gate on a render from the input's camera (rejects kept in
-           .scratch/props/rejected; hd/ keeps the subdivided model).
-           Alignment distance per model goes to reports/props3d.tsv.
+           (blender_align.py) and writes it over the subdivided hd/<path>.glb, unless the fit
+           is worse than MAX_ALIGN_DISTANCE or fails prop_check's outline and colour gate on a
+           render from the input's camera (rejects go to .scratch/props/rejected; hd/ keeps
+           the subdivided model). Per-model alignment distance goes to reports/props3d.tsv.
   sync     local: install, after pushing new renders to --remote-in and creating its
            .complete marker once every prop is rendered (run from a timer).
 """
@@ -41,10 +40,10 @@ from comfy_workflow import ui_to_api
 from qwen_edit import PROP_PROMPT, edit
 from qwen_edit import SEED as QWEN_SEED
 
-# Results fitting worse than this (mean surface distance / largest extent) are not installed;
-# good fits measured 0.01-0.06, failed edits (dirt mound turned into panelled metal) 0.16-0.17.
+# Fits worse than this (mean surface distance / largest extent) are not installed. Measured:
+# good fits 0.01-0.06, failed edits (dirt mound turned into panelled metal) 0.16-0.17.
 MAX_ALIGN_DISTANCE = 0.10
-# then the outline/colour gate of prop_check.py, measured on a render from the input's camera
+# then prop_check.py's outline/colour gate, on a render from the input's camera
 REPORT_HEADER = "id\tpath\tstatus\tdistance_of_extent\textent\tprecision\trecall\tcolour\n"
 DECIMATE_FACES = 50000  # final face count; 4096 px normal/AO maps carry the remeshed detail
 WORKFLOW = "workflows/trellis2_pixal3d.json"  # Comfy-Org 3d_pixal3d_trellis2_image_to_model
@@ -175,7 +174,7 @@ def stage_install(root: Path, args: argparse.Namespace) -> None:
     work = root / ".scratch/props"
     gen = work / "gen"
     gen.mkdir(parents=True, exist_ok=True)
-    # rsync is the transport to the GPU host; no in-process equivalent is installed
+    # rsync: no in-process transport to the GPU host is installed
     subprocess.run(
         [
             "rsync",
@@ -202,7 +201,7 @@ def stage_install(root: Path, args: argparse.Namespace) -> None:
     fitted = [t for t in todo if by_gen.get(t[0], ["FAIL"])[0] == "OK" and float(by_gen[t[0]][2]) <= MAX_ALIGN_DISTANCE]
     check = work / "check"
     check.mkdir(exist_ok=True)
-    # each fit rendered from the camera of its input render (framed by the original model)
+    # render each fit from its input render's camera (framed by the original model)
     rendered = (
         run_blender(
             "blender_render_input.py",
@@ -249,7 +248,7 @@ def stage_install(root: Path, args: argparse.Namespace) -> None:
 def stage_sync(root: Path, args: argparse.Namespace) -> None:
     """Push new renders, mark inputs complete once every prop is rendered, then install."""
     work = root / ".scratch/props"
-    # rsync/ssh are the transport to the GPU host; no in-process equivalent is installed
+    # rsync/ssh: no in-process transport to the GPU host is installed
     subprocess.run(["rsync", "-a", f"{work / 'in'}/", f"{args.host}:{args.remote_in}/"], check=True)
     ids = [line.split("\t")[0] for line in (work / "manifest.tsv").read_text().splitlines()]
     if all((work / "in" / f"{k}.png").exists() for k in ids):

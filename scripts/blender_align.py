@@ -1,13 +1,13 @@
 """Blender batch step of scripts/props3d.py: place a generated model where the game's model is.
 
 Run: blender -b --factory-startup -P scripts/blender_align.py -- MANIFEST.json
-MANIFEST is [[generated_glb, original_glb, out_glb], ...]. Image-to-3D output comes back
-normalised and in its own orientation; the game needs the original's size, position and
-orientation. Both surfaces are sampled; the generated one is centred and scaled to the
-original's RMS radius; every PCA frame alignment through the 48 signed axis permutations that is a rotation is
-refined briefly with ICP (Umeyama: rotation, translation, uniform scale); the best few are
-refined further; the lowest symmetric mean surface distance wins. The transform is applied
-and the model exported with its textures. Prints "OK\tgen\tdistance\textent" (distance as a
+MANIFEST is [[generated_glb, original_glb, out_glb], ...]. Image-to-3D output is normalised
+and in its own orientation; the game needs the original's size, position and orientation.
+Both surfaces are sampled; the generated one is centred and scaled to the original's RMS
+radius. Each PCA frame alignment (48 signed axis permutations, rotations only) gets
+COARSE_ITERS of ICP (Umeyama: rotation, translation, uniform scale), the best KEEP get
+FINE_ITERS more, and the lowest symmetric mean surface distance wins. The transform is
+applied and the model exported with its textures. Prints "OK\tgen\tdistance\textent" (distance as a
 fraction of the original's largest extent) or "FAIL\tgen\terror".
 """
 

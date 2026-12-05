@@ -1,10 +1,10 @@
-"""Index and analyse every file in original/; recommend what each asset needs next.
+"""Index every file in original/ and recommend each asset's next step.
 
 Usage: uv run scripts/catalog.py
 
 Writes reports/catalog.sqlite (table assets) and reports/catalog.csv (local), plus the
 committed docs/catalog-summary.md (counts) and docs/catalog-decisions.tsv (path, kind,
-action, tool and reason for every asset). Each asset gets measured properties and one action:
+action, tool, reason per asset). Each asset gets measured properties and one action:
 
   keep_hd      current hd/ output is the right method (ESRGAN image, subdivided model)
   ai_regen     regenerate with a generative model; column `tool` names the model class
@@ -13,10 +13,9 @@ action, tool and reason for every asset). Each asset gets measured properties an
   font         bitmap font; rebuild as an outline font
   data         no visual or audio content (scripts, tables, containers, decoded siblings)
 
-Rules are explicit heuristics over the measurements (see `decide_*`), with every
-threshold a named constant below; `reason` records which rule fired. They rank
-work, they do not grade quality: no measurement here compares HD output to a
-ground truth.
+Rules are heuristics over the measurements (`decide_*`), thresholds are named
+constants below, and `reason` records the rule that fired. They rank work, not
+quality: nothing here compares HD output to a ground truth.
 """
 
 import csv
@@ -43,14 +42,14 @@ COVERAGE = 0.90  # colours needed to cover this share of opaque pixels
 EDGE_STEP = 48  # channel step counted as an edge
 # Image rules
 SVG_MAX_COLORS = 12  # flat art: this few quantised colours cover COVERAGE of pixels
-SVG_MIN_FLAT = 0.6  # share of neighbouring foreground pixels with identical RGB; painted art has noise
+SVG_MIN_FLAT = 0.6  # share of adjacent foreground pixels with identical RGB; painted art is noisy
 SVG_MIN_SIDE = 16  # below this a sprite is a pixel glyph, not worth vectorising
 TILE_SEAM_MAX = 1.6  # wrap seam no rougher than this x the interior neighbour step: tileable
 RECREATE_MAX_SIDE = 32  # textures this small hold too little to upscale 128x
 PAINTED_MIN_SIDE = 256  # painted UI art at least this big: diffusion repaint pays off
 ESRGAN_MAX_FACTOR = 16  # beyond this upscale factor ESRGAN invents most of the detail
 SOLID_COLOUR = -1.0  # tile_seam marker: no pixel differs from its neighbour
-# Texture classes by folder (artists sorted textures into these) or name prefix
+# Texture classes by artist-sorted folder or name prefix
 CHARACTER_DIRS = ("character",)  # _DYNAMIC/Character: head/body skin atlases
 EFFECT_DIRS = ("partikel", "feuer_rauch", "effekte")
 EFFECT_PREFIXES = ("fx_", "ef_")
@@ -388,7 +387,7 @@ def main() -> None:
         kind, group = classify(rel)
         a = Asset(rel.as_posix(), kind, group, rel.suffix.lower(), path.stat().st_size)
         a.sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
-        # decoded siblings and containers are indexed as data; the asset row is the source
+        # decoded siblings and containers are data; the source is the asset row
         if rel.suffix.lower() in (".glb", ".json") or kind == "data":
             a.reason = "container, table, script or decoded sibling"
         try:

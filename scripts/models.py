@@ -64,10 +64,10 @@ def prep(bgf_path: Path, out: Path) -> dict[str, bool]:
 def link(
     src: Path, dest: Path, keyed: dict[str, bool], textures: dict[str, Path], hd: Path, missing: list[tuple[Path, str]]
 ) -> None:
-    """Attach HD textures as embedded PNG buffer views and write dest atomically.
+    """Embed HD textures as PNG buffer views and write dest atomically.
 
-    Viewers opened through the Flatpak document portal see only the .glb itself,
-    so textures live inside it. Raises if a resolved HD texture is not built yet.
+    Flatpak document-portal viewers see only the .glb, so textures live inside it.
+    Raises if a resolved HD texture is not built yet.
     """
     gltf = GLTF2().load(str(src))
     gltf.images, gltf.textures = [], []

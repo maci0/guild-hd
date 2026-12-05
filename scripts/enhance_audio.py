@@ -8,12 +8,12 @@ Usage: uv run --index TORCH_INDEX scripts/enhance_audio.py [--kind sound|music] 
   TORCH_INDEX: https://download.pytorch.org/whl/cu130 (NVIDIA; used, see docs/regen.md) or
   .../whl/rocm7.1 (AMD; hung both local GPUs, kernel "GPU Hang").
 
-Inputs: catalog rows marked ai_regen with an audio super-resolution tool (not speech).
-Each file is cut into WINDOW_S windows overlapping by FADE_S, super-resolved, and joined
-with linear crossfades. AudioSR regenerates the whole spectrum, so the output keeps only
-its band above the source's measured cutoff (highest frequency within CUTOFF_DB of the
-spectrum peak; MP3s are band-limited below their nominal rate); everything below is the
-source. Writes 48 kHz 24-bit FLAC and reports/audio-<kind>.tsv. Existing outputs are skipped.
+Inputs: ai_regen catalog rows, sound: audio super-resolution tool; music: codec-artefact tool.
+Super-resolves WINDOW_S windows overlapping by FADE_S, joined with linear crossfades.
+AudioSR regenerates the whole spectrum, so only its band above the source's measured
+cutoff is kept (highest frequency within CUTOFF_DB of the spectrum peak; MP3s are
+band-limited below their nominal rate); below it is the source. Writes 48 kHz 24-bit
+FLAC and reports/audio-<kind>.tsv; skips existing outputs.
 """
 
 import argparse
@@ -35,17 +35,17 @@ def _load_with_soundfile(path: str, *_: object, **__: object) -> tuple[torch.Ten
     return torch.from_numpy(data.T.copy()), sr
 
 
-# audiosr reads its input with torchaudio.load, which now needs torchcodec; the torchcodec
-# wheel is built for CUDA torch and does not load against the ROCm build. Only WAV is read.
+# audiosr reads input via torchaudio.load, which now needs torchcodec, whose wheel is built
+# for CUDA torch and fails to load on the ROCm build. Only WAV is read.
 torchaudio.load = _load_with_soundfile
 
 OUT_SR = 48000
 WINDOW_S = 10.24  # AudioSR segment length
 FADE_S = 1.0
-DDIM_STEPS = 50  # 200 is the library default; 50 is the setting its README demo uses for speed
+DDIM_STEPS = 50  # library default 200; its README demo uses 50 for speed
 GUIDANCE = 3.5
 SEED = 42
-CUTOFF_DB = -80.0  # source cutoff: highest frequency whose mean power is within this of the peak
+CUTOFF_DB = -80.0  # see source_cutoff
 KEEP_MARGIN = 0.97  # keep source content up to this fraction of its cutoff
 TRANSITION_HZ = 500.0
 TOOL_FILTER = {"sound": "audio super-resolution%", "music": "codec-artefact%"}

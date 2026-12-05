@@ -1,8 +1,8 @@
 """Convert a ComfyUI UI workflow (the JSON the editor saves) to the HTTP API prompt format.
 
 The UI stores each node's widget values as a positional list; the API wants named inputs.
-Names and order come from the server's /object_info for the same ComfyUI build, so the
-mapping is exact for that build:
+Names and order come from the server's /object_info, so the mapping is exact for that
+ComfyUI build:
 
   - widget inputs are consumed in `input_order` (required, then optional);
   - an input fed by a link still consumes its widget slot (converted widgets keep a value);

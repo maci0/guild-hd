@@ -5,11 +5,13 @@ Usage: uv run scripts/upscale.py ESRGAN_BIN [--gpus 0,1] [--only PREFIX] [--limi
 ESRGAN_BIN is realesrgan-ncnn-vulkan (models/ next to it). Image classes:
 
   resources/textures/**.bmp  3D textures. Long side becomes TEXTURE_LONG_SIDE.
-                             For textures of colour-keyed materials (materials.py)
-                             pure black is transparent: those pixels are filled from their neighbours before
-                             upscaling, the key mask is scaled on its own, and a
-                             texture with keyed pixels is written RGBA with a
-                             binary alpha. Wrap padding keeps tiling textures seamless.
+                             In textures of colour-keyed materials (materials.py)
+                             pixels whose brightest channel is <= KEY_TOLERANCE
+                             are transparent (the engine keys pure black only):
+                             they are filled from neighbours before upscaling, the key mask is
+                             scaled separately, and a texture with keyed pixels
+                             is written RGBA with binary alpha. Wrap padding
+                             keeps tiling textures seamless.
   gfx/<GFX>/**.png           Decoded 2D sprites (RGBA). Scaled by UI_SCALE with alpha.
   everything else *.bmp/png  UI bitmaps, maps, portraits. Scaled by UI_SCALE.
 
@@ -37,7 +39,7 @@ UI_SCALE = 4
 # shortcut: no ESRGAN pass on inputs above this, Lanczos finishes the scale; a 3rd pass on
 # 2048px inputs costs hours for invented detail. Raise it if 32x textures look soft.
 MAX_ESRGAN_INPUT = 1024
-# ncnn OpenMP threads spin on the CPU while the GPU works; inference needs few. Shared host.
+# ncnn OpenMP threads spin on the CPU during GPU work; inference needs few (shared host).
 ESRGAN_CPU_THREADS = 2
 FINISH_THREADS = 8
 KEY_THRESHOLD = 128  # upscaled key mask >= this is opaque
@@ -71,7 +73,7 @@ def project_root() -> Path:
 
 
 def fill_transparent(rgb: U8, opaque: npt.NDArray[np.bool_], wrap: bool) -> U8:
-    """Spread opaque colours into transparent pixels so upscaling does not bleed the key colour."""
+    """Fill transparent pixels from opaque neighbours so upscaling does not bleed the key colour."""
     if opaque.all() or not opaque.any():
         return rgb
     filled = np.where(opaque[..., None], rgb, 0).astype(np.float64)
@@ -134,7 +136,7 @@ def pad_for(job: Job) -> int:
 
 
 def esrgan_pass(jobs: list[Job], esrgan: Path, gpus: str, work: Path) -> None:
-    """One x4 pass over all jobs, batched through one process so the model loads once."""
+    """One x4 pass over all jobs in a single process, so the model loads once."""
     src_dir, dst_dir = work / "in", work / "out"
     for d in (src_dir, dst_dir):
         shutil.rmtree(d, ignore_errors=True)

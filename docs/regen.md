@@ -1,65 +1,65 @@
 # Regeneration: model per category
 
-Which model handles each `ai_regen`/`svg`/`font` category of the catalog (`docs/catalog.md`),
-why, and how the output is checked. Research date 2026-12-02; licences as stated by the
-projects. GPUs: RX 7900 XTX (24 GB, drives the desktop) and RX 6900 XT (16 GB), ROCm,
-PyTorch 2.13 from the `rocm7.1` wheel index.
+The model for each `ai_regen`/`svg`/`font` catalog category (`docs/catalog.md`), why, and how
+the output is checked. Research date 2026-12-02; licences as the projects state them. GPUs:
+RX 7900 XTX (24 GB) and RX 6900 XT (16 GB), ROCm, PyTorch 2.13 from the `rocm7.1` wheel index.
 
 | category | tool | status | output |
 |---|---|---|---|
 | fonts (6 banks) | potrace + fontTools (`scripts/fonts.py`) | done | `hd/gfx/fonts/*.otf` |
 | flat UI art (60) | vtracer, exact pixel-run fallback (`scripts/vectorize.py`) | done | `hd/**.svg` |
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
-| sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | running | `hd/sfx/**.flac`, `hd/msx/**.flac` |
-| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | running | `hd/resources/objects/**.glb` |
+| sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
+| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | done: 496 installed, 155 keep the subdivided model | `hd/resources/objects/**.glb` |
 | textures, painted 2D | SeedVR2 evaluated and rejected; see below | open | |
-| intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | running | `hd/Movie/*.mkv` |
-| height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | running | `hd/**_height.png`, `_normal.png` |
-| foliage alpha, skies, roughness | not started | open | |
+| intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | done | `hd/Movie/*.mkv` |
+| height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | done | `hd/**_height.png`, `_normal.png` |
+| PBR maps, research use only (1458 tiling textures) | CHORD (`scripts/chord.py`), on the DGX Spark | done | `hd/**_chord_*.png` |
+| foliage alpha, skies, roughness (other than CHORD's) | not started | open | |
 
-The local RX GPUs hung three times under ROCm (SeedVR2 on the 7900 XTX, AudioSR twice on
-the 6900 XT; kernel `GPU Hang`, ring reset). The 7900 XTX drives the desktop. Generative jobs
-therefore run on a DGX Spark (GB10, 128 GB unified memory, CUDA 13, aarch64, PyTorch
-`cu130` wheels) with a pinned ComfyUI 0.45.0 in `~/guild-hd-work/comfyui`.
+The local RX GPUs hung three times under ROCm (SeedVR2 on the 7900 XTX, AudioSR twice on the
+6900 XT; kernel `GPU Hang`, ring reset) and the 7900 XTX drives the desktop, so generative jobs
+run on a DGX Spark (GB10, 128 GB unified memory, CUDA 13, aarch64, PyTorch `cu130` wheels)
+with a pinned ComfyUI 0.45.0 in `~/guild-hd-work/comfyui`.
 
 ## Fonts
 
 Glyph index i is Windows-1252 code i; icon slots (17-20, 64, 91-95, 123, 128-170) stay
-sprites. Outlines are traced from the 4x HD sprite alpha. Ink is chosen per bank: the banks
-draw letters as a gold body with a dark rim (`_FONT`), a black body with gold highlights
-(`_FONT+4`) or pale letters without a rim (small fonts), so the rim class (the one touching
-transparency more by at least 0.12) is dropped. Letter gap and space width are visual
-defaults; the engine's spacing is not decoded.
+sprites. Outlines are traced from the 4x HD sprite alpha. Ink is chosen per bank: letters are
+a gold body with a dark rim (`_FONT`), a black body with gold highlights (`_FONT+4`) or pale
+without a rim (small fonts), so the rim class (the one touching transparency more by at least
+0.12) is dropped. Letter gap and space width are visual defaults; the engine's spacing is not
+decoded.
 
 ## SVG
 
-vtracer polygon mode with no speckle filter. Every SVG is rasterised back with CairoSVG at
-source size and compared premultiplied; a trace with any pixel off by more than 64 is
-replaced by exact pixel runs. Splines dropped single-pixel ground-plan markers and rounded
-1-px notches, which a mean-error check missed. Result: 20 traced, 40 pixel runs, 0 wrong
-pixels (`reports/vectorize.tsv`).
+vtracer polygon mode, no speckle filter. Each SVG is rasterised back with CairoSVG at source
+size and compared premultiplied; a trace with any pixel off by more than 64 is replaced by
+exact pixel runs, because splines dropped single-pixel ground-plan markers and rounded 1-px
+notches that a mean-error check missed. Result: 20 traced, 40 pixel runs, 0 wrong pixels
+(`reports/vectorize.tsv`).
 
 ## Speech
 
 LavaSR v2 (code `33ac040`, weights `YatharthS/LavaSR@b98dc8b`) leads AP-BWE, AudioSR and
 NU-Wave2 on log-spectral distance in its own VCTK table and runs at thousands of times
-realtime. It works at 16 kHz input, so its output keeps only the band above 0.95 of the
-source Nyquist (10.5 kHz); below is the source. Checks per file (`reports/speech.tsv`): all
-5520 have low-band correlation >= 0.99 with the source; generated energy above 11 kHz averages
+realtime. It takes 16 kHz input, so its output keeps only the band above 0.95 of the source
+Nyquist (10.5 kHz); below that is the source. Per-file checks (`reports/speech.tsv`): all 5520
+have low-band correlation >= 0.99 with the source; generated energy above 11 kHz averages
 0.02% of the total. Spectrograms show harmonic extension at -60 to -80 dB, no invented loud
 content.
 
 The GPU run aborted twice with glibc heap corruption after about 4000 and 22 files (same file
-fine alone); the CPU run of the remaining 1424 finished cleanly, which points at the ROCm
-path. Not root-caused.
+fine alone); the CPU run of the remaining 1424 finished cleanly, pointing at the ROCm path.
+Not root-caused.
 
 ## Sound effects and music
 
 AudioSR basic (`haoheliu/audiosr_basic`): general audio (music, effects, speech) to 48 kHz;
 the most established open model, slow (diffusion, 50 DDIM steps, about realtime on the
 6900 XT after a 3.5 min first-run kernel compile). Files run in 10.24 s windows with 1 s
-crossfades. The source band below its measured cutoff (highest frequency within -80 dB of
-the spectrum peak; 128 kbps MP3s are band-limited) is kept. `torchaudio.load` is routed to
+crossfades. The source band below its measured cutoff (highest frequency within -80 dB of the
+spectrum peak; 128 kbps MP3s are band-limited) is kept. `torchaudio.load` is routed to
 soundfile because the torchcodec wheel does not load against ROCm torch.
 
 ## Textures and painted 2D: SeedVR2 rejected
@@ -73,116 +73,118 @@ SeedVR2 (ByteDance, Apache-2.0; native ComfyUI 0.45 nodes, 3B fp16 and 7B sharp 
 - Refining the ESRGAN result stays faithful and adds slight grain, about 30 s per texture.
 
 The ESRGAN result was the best faithful option. At 2048x1536 (7B, painted 1024x768 screen)
-the 7900 XTX hung during tiled VAE decode (`HW Exception ... GPU Hang`); the kernel reset the
-ring and the desktop shell on that GPU was affected, and the reset also killed the audio job
-on the other GPU. Real gains need a model told what the surface is (prompted diffusion
-repaint, prompts from texture names), which is not chosen yet.
+the 7900 XTX hung during tiled VAE decode (`HW Exception ... GPU Hang`), affecting the desktop
+shell on that GPU; the ring reset also killed the audio job on the other GPU. Real gains need
+a model told what the surface is (prompted diffusion repaint, prompts from texture names),
+not chosen yet.
 
 ## Props: image edit, then image-to-3D
 
 Per prop (`scripts/props3d.py`): render the original glb (Blender EEVEE, three-quarter view,
-1024 px), re-render it with Qwen-Image-Edit-2511 (Apache-2.0; Comfy-Org `fp8mixed` weights,
-lightx2v Lightning 8-step LoRA, CFG 1) asking for realistic material detail with the shape
-kept, then Comfy-Org's `3d_pixal3d_trellis2_image_to_model` template (TRELLIS.2 + Pixal3D,
-MIT; BiRefNet, MoGe) converted to API form by `comfy_workflow.py`, decimated to 50k faces
-with 4096 px PBR maps baked from the full remesh. The result is registered onto the original
-(`blender_align.py`: PCA frames over the 48 signed axis permutations, ICP with uniform
-scale) so size, position and orientation match the game.
+1024 px); re-render it with Qwen-Image-Edit-2511 (Apache-2.0; Comfy-Org `fp8mixed` weights,
+lightx2v Lightning 8-step LoRA, CFG 1), asking for realistic material detail with the shape
+kept; run Comfy-Org's `3d_pixal3d_trellis2_image_to_model` template (TRELLIS.2 + Pixal3D, MIT;
+BiRefNet, MoGe), converted to API form by `comfy_workflow.py`; decimate to 50k faces with
+4096 px PBR maps baked from the full remesh. `blender_align.py` registers the result onto the
+original (PCA frames over the 48 signed axis permutations, ICP with uniform scale) so size,
+position and orientation match the game.
 
 Evidence: from the raw low-poly render, TRELLIS.2 rebuilds the low-poly look (faceted mug,
 same blotchy texture); from the edited render it builds stave construction and fittings.
 lightx2v's "scaled" FP8 file loads in ComfyUI without its `weight_scale` tensors and outputs
-noise; Comfy-Org's `fp8mixed` works. A first prompt naming "metal wear, carvings, seams"
-turned dirt grave mounds into panelled metal; the prompt now asks for detail that fits each
-material and no new parts, and `install` rejects fits worse than 0.10 of the object's extent
-(good fits 0.01-0.06, the failed mounds 0.16-0.17). About 2.5 min per prop on the GB10.
+noise, hence `fp8mixed`. A first prompt naming "metal wear, carvings, seams" turned dirt grave
+mounds into panelled metal; the prompt now asks for detail that fits each material and no new
+parts, and `install` rejects fits worse than 0.10 of the object's extent (good fits 0.01-0.06,
+the failed mounds 0.16-0.17). About 2.5 min per prop on the GB10.
 
-Running it: on the Spark, enabled user services (linger on) run ComfyUI
+Running it (linger on at both hosts): on the Spark, enabled user services run ComfyUI
 (`guild-hd-comfyui.service`, restarts always) and `props3d.py remote --follow`
 (`guild-hd-props.service`, waits for ComfyUI, restarts on failure; an unreachable server ends
 the run instead of marking props failed), so they survive a reboot of either host. The audio
 jobs ran as detached processes and are finished. Locally, the enabled user timer
-`guild-hd-props-sync.timer` (`~/.config/systemd/user/`, 10 min after boot, then every 20 min;
-linger is on) runs `render` (skips finished inputs) and `sync`, then pulls the Spark's audio
-outputs (`hd/`) and reports (`reports/spark/`), so a local reboot only delays
-installation; results wait in `~/guild-hd-work/props-out` on the Spark. Disable the timer once
-reports/props3d.tsv covers all props.
+`guild-hd-props-sync.timer` (`~/.config/systemd/user/`, 10 min after boot, then every 20 min)
+runs `render` (skips finished inputs) and `sync`, then pulls the Spark's audio outputs (`hd/`)
+and reports (`reports/spark/`); a local reboot only delays installation, since results wait in
+`~/guild-hd-work/props-out` on the Spark. Disable the timer once `reports/props3d.tsv` covers
+all props.
 
 ### Outline and colour gate (added 2026-12-03)
 
 Spot checks found invented parts (a lantern stuck to a barrel, a wax seal on a certificate)
-although the edited input images were clean: they come from the image-to-3D step guessing
-unseen sides, so a check on the edited image cannot catch them. Rendering each aligned
-result from its input's camera and comparing outlines also exposed fits that collapsed onto
-part of a flat object, or rotated thin objects such as ropes, which the surface-distance gate
-had passed. `install` now renders every fit from the input's camera (`blender_render_input.py`
-framed by the original) and applies `prop_check.py`: outline precision >= 0.95 and recall
->= 0.75 within 8 px, and at most 4% of interior cells with a local colour change. Thresholds
-were set from overlays of the first 346 installed props; 91 of them failed and fell back to
-the subdivided model. The check sees one view, so parts invented on the far side still pass.
+although the edited input images were clean: the image-to-3D step guesses unseen sides, so a
+check on the edited image cannot catch them. Rendering each aligned result from its input's
+camera and comparing outlines also exposed fits the surface-distance gate had passed: collapsed
+onto part of a flat object, or rotated thin objects such as ropes. `install` now renders every
+fit from the input's camera (`blender_render_input.py`, framed by the original) and applies
+`prop_check.py`: outline precision >= 0.95 and recall >= 0.75 within 8 px, and at most 4% of
+interior cells with a local colour change. Thresholds were set from overlays of the first 346
+installed props; 91 failed and fell back to the subdivided model. The check sees one view, so
+parts invented on the far side still pass.
 
 ## Movies
 
-`scripts/video.py`: the five 640x480 MPEG-1 movies (25 fps, 4head 30 fps; ffprobe reports field rates)
-are cut locally into 250-frame FFV1 segments (lossless, all keyframes), because ComfyUI's
+`scripts/video.py` cuts the five 640x480 MPEG-1 movies (25 fps, 4head 30 fps; ffprobe reports
+field rates) locally into 250-frame FFV1 segments (lossless, all keyframes), because ComfyUI's
 decoder could not seek inside the MPEG-1 files (second slice failed with `InvalidDataError`)
-and its in-graph slicing returned 237 frames for a 250-frame span. Each segment is restored
-2x (1280x960) with Comfy-Org's SeedVR2 3B int8 video graph, temporal chunking on, colour
-matched in CIELAB, H.264 CRF 12. `assemble` joins a movie only when every restored segment kept
-its frame count, then muxes the original MP2 audio unchanged. On the JoWooD logo the
-restoration sharpens the film's own crosshatched grain and cloud detail; about 4.5 min per
-10 s segment while sharing the GPU with the prop retries. Segments are restored independently,
-so grain can jump slightly every 10 s.
+and its in-graph slicing returned 237 frames for a 250-frame span. Each segment is restored 2x
+(1280x960) with Comfy-Org's SeedVR2 3B int8 video graph, temporal chunking on, colour matched
+in CIELAB, H.264 CRF 12. `assemble` joins a movie only when every restored segment kept its
+frame count, then muxes the original MP2 audio unchanged. On the JoWooD logo the restoration
+sharpens the film's own crosshatched grain and cloud detail; about 4.5 min per 10 s segment
+while sharing the GPU with the prop retries. Segments are restored independently, so grain can
+jump slightly every 10 s.
 
-## PBR maps: Marigold V2 rejected
+## PBR maps
 
-Marigold V2 normals (Apache-2.0; ComfyUI native nodes, Comfy-Org template graph) on four
-tiling HD textures (shingles, stone wall, planks, rock face; 1024 px with 64 px wrap padding):
-median surface tilt 2.7 to 4.9 degrees, p95 at most 11 degrees (shingles), i.e. almost flat.
-Marigold estimates scene geometry, and a texture photographed head-on is a flat wall to it, so
-it does not recover the material relief a normal map needs. About 5 min per texture on the
-shared Spark. Not used; the graph is kept in `.scratch/eval/marigold.py`.
+Current decision: CHORD maps for research use, beside the derived height and normal maps,
+which stay for comparison.
 
-## PBR maps: derived height and normal maps
+### CHORD (adopted for research use only)
 
-After Marigold, height and normal maps for the tiling textures come from the HD colour
-itself (`scripts/pbr_maps.py`, the classic Materialize-style method): luminance high-passed
-at 48 px (FFT, wrapping like the tile) so shading and colour patches drop out, then a wrapped
-gradient into a tangent-space normal map, OpenGL/glTF convention, 2048 px. Strength 6 was set
-on the same four test materials (median tilt 19/7/0/12 degrees, p95 53/34/14/44 for shingles,
-stone wall, planks, rock); previews show shingle cracks and gaps, stone crevices, plank seams
-and rock fissures. Known limit: darker is read as deeper, so dark stains, knots and painted
-patterns become false dents. Not done: roughness (no reliable signal in a colour photo), and
-linking the maps into the HD models (that means rebuilding the embedded-texture models).
+CHORD (Ubisoft La Forge, SIGGRAPH Asia 2025) is the one open model built to decompose a given
+texture into base colour, normal, height, roughness and metalness, with official ComfyUI nodes.
+Weights `Ubisoft/ubisoft-laforge-chord` are gated under the "Ubisoft Machine Learning License,
+research-only, copyleft" (Hugging Face model card, checked 2026-12-05).
 
-## PBR maps: AI material models evaluated (option 2)
+Superseded (option 2 evaluation, same day): no AI material model, derived maps only, revisit
+if CHORD's licence changes or an aligned, permissively licensed decomposition model appears.
+CHORD was rejected for conflicting with this project's permissive-weights policy and needing
+the user to accept its licence personally. The user then chose CHORD and stated the project is
+research-only, which the licence permits.
 
-- **CHORD** (Ubisoft La Forge, SIGGRAPH Asia 2025): the one open model built to decompose a
-  given texture into base colour, normal, height, roughness and metalness, with official
-  ComfyUI nodes. Weights `Ubisoft/ubisoft-laforge-chord` are gated under the "Ubisoft Machine
-  Learning License, research-only, copyleft" (Hugging Face model card, checked 2026-12-05). Not
-  used: it conflicts with this project's permissive-weights policy and needs the user to
-  accept the licence personally.
-- **StableMaterials** (OpenRAIL) and **MatFuse** (MIT): image input is a global CLIP embedding
-  only (StableMaterials `pipeline.py` at `4d45273`, `__encode_image` returns `image_embeds`; the
-  input is never VAE-encoded), so they generate a new material resembling the input, not maps
-  aligned with it. Not used.
+`scripts/chord.py` runs ubisoft/ComfyUI-Chord (`bd1b1c7`, installed in the Spark's ComfyUI) at
+1024 px and writes `hd/<path>_chord_{basecolor,normal,roughness,metalness,height}.png`. The
+node loads weights with `weights_only=True` and makes no network calls (audited at that
+commit). CHORD outputs and anything built on them fall under that licence: research use only,
+no redistribution outside its terms. Runs as `guild-hd-chord.service`; the local sync unit runs
+`chord.py install`.
 
-Decision: the derived height and normal maps stay. Revisit if CHORD's licence changes or an
-aligned, permissively licensed decomposition model appears.
+Test (shingles, planks, rock face; 1024 px): on shingles it recovers each row's overlap (a lip
+along the lower edge) and a roughness map separating gaps from faces, which the derived maps
+cannot; on planks and rock its normals are flatter than the derived ones, whose extra relief
+comes partly from colour stains read as dents. About 5 s per texture on the Spark once loaded.
 
-## PBR maps: CHORD adopted for research use (reverses "no AI material model adopted")
+### Derived height and normal maps
 
-The user chose CHORD and stated the project is research-only, which the Ubisoft Machine Learning
-License (Research-Only - Copyleft) permits. `scripts/chord.py` runs ubisoft/ComfyUI-Chord
-(`bd1b1c7`, installed in the Spark's ComfyUI) on the 1458 tiling textures at 1024 px and writes
-`hd/<path>_chord_{basecolor,normal,roughness,metalness,height}.png` beside the derived maps,
-which stay for comparison. The node loads weights with `weights_only=True` and makes no network
-calls (audited at that commit). CHORD outputs and anything built on them fall under that
-licence: research use only, no redistribution outside its terms.
+Built after Marigold's rejection, from the HD colour itself (`scripts/pbr_maps.py`, the classic
+Materialize-style method): luminance high-passed at 48 px (FFT, wrapping like the tile) so
+shading and colour patches drop out, then a wrapped gradient into a tangent-space normal map,
+OpenGL/glTF convention, 2048 px. Strength 6 was set on the four Marigold test materials
+(median tilt 19/7/0/12 degrees, p95 53/34/14/44 for shingles, stone wall, planks, rock);
+previews show shingle cracks and gaps, stone crevices, plank seams and rock fissures. Known
+limit: darker reads as deeper, so dark stains, knots and painted patterns become false dents.
+Not done: roughness (no reliable signal in a colour photo), and linking the maps into the HD
+models (that means rebuilding the embedded-texture models).
 
-CHORD test (shingles, planks, rock face; 1024 px): on shingles it recovers the overlap of each
-row (a lip along the lower edge) and a roughness map separating gaps from faces, which the
-derived maps cannot; on planks and rock its normals are flatter than the derived ones, whose
-extra relief comes partly from colour stains read as dents. About 5 s per texture on the Spark
-once loaded. Running as `guild-hd-chord.service`; the local sync unit runs `chord.py install`.
+### Rejected
+
+- **Marigold V2** normals (Apache-2.0; ComfyUI native nodes, Comfy-Org template graph) on four
+  tiling HD textures (shingles, stone wall, planks, rock face; 1024 px with 64 px wrap
+  padding): median surface tilt 2.7 to 4.9 degrees, p95 at most 11 degrees (shingles), i.e.
+  almost flat. Marigold estimates scene geometry, and a texture photographed head-on is a flat
+  wall to it, so it does not recover the material relief a normal map needs. About 5 min per
+  texture on the shared Spark. Graph kept in `.scratch/eval/marigold.py`.
+- **StableMaterials** (OpenRAIL) and **MatFuse** (MIT): image input is only a global CLIP
+  embedding (StableMaterials `pipeline.py` at `4d45273`, `__encode_image` returns
+  `image_embeds`; the input is never VAE-encoded), so they generate a new material resembling
+  the input, not maps aligned with it.

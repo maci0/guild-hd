@@ -1,9 +1,9 @@
 """Qwen-Image-Edit-2511 (Apache-2.0) instruction edit graph for a ComfyUI server.
 
-Graph follows Comfy-Org's blueprints/image_edit_qwen_2511.json, with Comfy-Org's fp8mixed weights and the
-Lightning 8-step LoRA from lightx2v/Qwen-Image-Edit-2511-Lightning (8 steps, CFG 1.0, as the
-blueprint's own settings table gives for the Lightning LoRA). The input is scaled to the
-model's ~1 MP working size by FluxKontextImageScale.
+Graph follows Comfy-Org's blueprints/image_edit_qwen_2511.json, with Comfy-Org's fp8mixed
+weights and the Lightning 8-step LoRA from lightx2v/Qwen-Image-Edit-2511-Lightning (8 steps,
+CFG 1.0, per the blueprint's settings table for that LoRA). FluxKontextImageScale scales the
+input to the model's ~1 MP working size.
 """
 
 from pathlib import Path

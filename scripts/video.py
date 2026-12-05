@@ -4,9 +4,9 @@ Stages:
 
   split     local: uv run scripts/video.py split
             cuts each original/Movie/*.mpg into SEGMENT_FRAMES-frame FFV1 segments (lossless,
-            every frame a keyframe) in .scratch/video/in/<stem>/<index>.mkv. A whole movie's
-            frames do not fit in memory, and ComfyUI's decoder cannot seek inside these MPEG-1
-            files, so segments are cut here. Push the directory to the GPU host.
+            every frame a keyframe) in .scratch/video/in/<stem>/<index>.mkv, because a whole
+            movie's frames do not fit in memory and ComfyUI's decoder cannot seek inside these
+            MPEG-1 files. Push the directory to the GPU host.
   remote    on the GPU host, stdlib python3, from the ComfyUI checkout's parent dir:
             python3 scripts/video.py remote --inputs movies-in --out movies-out
             restores every segment SCALE x with SeedVR2 3B int8 (Comfy-Org
@@ -14,12 +14,12 @@ Stages:
             the input in CIELAB) into <out>/<stem>/<index>.mp4 (H.264 CRF CRF, no audio).
             Finished segments are skipped.
   assemble  local: uv run scripts/video.py assemble --host H --remote-out DIR
-            pulls the segments; once a movie's are all present and each kept its frame count,
-            concatenates them without re-encoding and muxes the original audio stream unchanged
-            into hd/Movie/<stem>.mkv.
+            pulls the segments; once all of a movie's are present with unchanged frame counts,
+            concatenates them without re-encoding and muxes in the original audio stream as is
+            to hd/Movie/<stem>.mkv.
 
-Segments are restored independently, so a cut between two can show a small jump in grain
-or detail every SEGMENT_FRAMES frames.
+Known limit: segments are restored independently, so grain or detail can jump slightly at
+each cut (every SEGMENT_FRAMES frames).
 """
 
 import argparse

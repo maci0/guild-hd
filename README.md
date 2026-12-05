@@ -67,6 +67,23 @@ as Exhibit, which get only the opened file through the document portal. HD model
 (a 4K PNG per texture used; ~115 GB in total). `models.py` embeds the PNGs from
 `hd/resources/textures`, so run it after `upscale.py`.
 
+`browser/` is a static page for browsing every catalogued asset: filters by kind, action, repaint or
+prop status and folder; a thumbnail per asset (image, model render, waveform, movie poster); per
+asset the original beside every HD output (images, derived and CHORD maps, original and HD glb in
+`<model-viewer>`, audio, video, fonts; text or hex dump for data files). "Sync views" (on by
+default) gives every view the same camera, image zoom/pan and video position.
+
+```bash
+uv run scripts/browser_media.py      # thumbnails + browser-playable copies in reports/browser/ (3 GB)
+uv run scripts/browser_index.py      # reports/browser-index.json; rerun when outputs change
+bun scripts/serve.ts                 # 127.0.0.1:8000 with HTTP Range (http.server has none: no video seeking)
+# open http://127.0.0.1:8000/browser/
+```
+
+Browsers decode neither MPEG-1, MP2 nor IMA ADPCM (6,045 of the 6,080 original WAVs), so those play
+from copies in `reports/browser/` whose decoded frames and samples match the source: original
+movies as lossless VP9 + FLAC MP4, HD mkv with the H.264 stream copied + FLAC MP4, WAVs as FLAC.
+
 ## Status
 
 Done: extraction of all archives, sprites, sounds, models (glTF), groups/scenes/tables (JSON);

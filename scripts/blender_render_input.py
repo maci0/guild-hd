@@ -1,9 +1,9 @@
-"""Blender batch step of scripts/props3d.py: render each model as an image-to-3D input.
+"""Blender batch step of scripts/props3d.py (image-to-3D inputs) and browser_media.py (thumbnails).
 
-Run: blender -b --factory-startup -P scripts/blender_render_input.py -- MANIFEST.json
+Run: blender -b --factory-startup -P scripts/blender_render_input.py -- MANIFEST.json [PX]
 MANIFEST is [[in_glb, out_png], ...] or [[in_glb, out_png, frame_glb], ...]. Each model is
 rendered textured with EEVEE, three-quarter view from above (the view image-to-3D models are
-trained on), RENDER_PX square, transparent background, framed to the bounding sphere of
+trained on), PX (default RENDER_PX) square, transparent background, framed to the bounding sphere of
 frame_glb if given (so an aligned regeneration renders in the original's exact view), else
 its own. Prints "OK\tin" or "FAIL\tin\terror".
 """
@@ -31,7 +31,7 @@ def mesh_corners(path: str) -> list[mathutils.Vector]:
     return [o.matrix_world @ mathutils.Vector(c) for o in meshes for c in o.bound_box]
 
 
-def render(src: str, dst: str, frame: str | None = None) -> None:
+def render(src: str, dst: str, frame: str | None = None, *, px: int = RENDER_PX) -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if frame is not None:
         pts = mesh_corners(frame)
@@ -67,7 +67,7 @@ def render(src: str, dst: str, frame: str | None = None) -> None:
     except TypeError:
         scene.render.engine = "BLENDER_EEVEE_NEXT"
     scene.render.film_transparent = True
-    scene.render.resolution_x = scene.render.resolution_y = RENDER_PX
+    scene.render.resolution_x = scene.render.resolution_y = px
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.filepath = dst
@@ -75,12 +75,14 @@ def render(src: str, dst: str, frame: str | None = None) -> None:
 
 
 def main() -> None:
-    with open(sys.argv[sys.argv.index("--") + 1]) as fh:
+    args = sys.argv[sys.argv.index("--") + 1 :]
+    with open(args[0]) as fh:
         manifest = json.load(fh)
+    px = int(args[1]) if len(args) > 1 else RENDER_PX
     for entry in manifest:
         src = entry[0]
         try:
-            render(*entry)
+            render(*entry, px=px)
             print(f"OK\t{src}", flush=True)
         except Exception as exc:  # noqa: BLE001 - one bad model must not stop the batch; reported
             print(f"FAIL\t{src}\t{type(exc).__name__}: {exc}".replace("\n", " "), flush=True)

@@ -68,7 +68,7 @@ def clean_env() -> dict[str, str]:
     return env
 
 
-def run_blender(script: str, manifest: list[list[str]], work: Path) -> list[list[str]]:
+def run_blender(script: str, manifest: list[list[str]], work: Path, *script_args: str) -> list[list[str]]:
     blender = shutil.which("blender")
     if blender is None:
         raise SystemExit("blender not on PATH")
@@ -76,7 +76,7 @@ def run_blender(script: str, manifest: list[list[str]], work: Path) -> list[list
     mf = work / f"{script}.json"
     mf.write_text(json.dumps(manifest))
     proc = subprocess.run(
-        [blender, "-b", "--factory-startup", "-P", str(Path(__file__).with_name(script)), "--", str(mf)],
+        [blender, "-b", "--factory-startup", "-P", str(Path(__file__).with_name(script)), "--", str(mf), *script_args],
         capture_output=True,
         text=True,
         env=clean_env(),

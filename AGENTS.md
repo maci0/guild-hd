@@ -27,6 +27,10 @@ AGENTS.md.
 - `scripts/catalog.py`: indexes every file in `original/`, recommends a next step per asset ->
   `reports/catalog.{sqlite,csv}`, `docs/catalog-summary.md`, `docs/catalog-decisions.tsv`.
   Rules: `docs/catalog.md`.
+- `browser/` (static HTML/CSS/JS): asset browser over `reports/browser-index.json`
+  (`scripts/browser_index.py`); thumbnails and lossless browser-playable copies in
+  `reports/browser/` (`scripts/browser_media.py`); served by `scripts/serve.ts` (Bun, 127.0.0.1,
+  HTTP Range). HTML and CSS pass `vnu` (`--css` for the stylesheet).
 - `docs/provenance.md`: provenance ledger; every change to a deliverable gets an entry.
 - Generated, gitignored: `original/`, `hd/`, `reports/`, `.scratch/`, `.venv/`.
 

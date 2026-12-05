@@ -311,3 +311,36 @@ Append only. A reversal is a new entry.
 - **Evidence:** docs/regen.md "Repaint" (gate calibration), CHORD normal convention measurement;
   tests/test_repaint.py, tests/test_chord_maps.py. A preview command first targeted `original/`
   for temporary files; it failed before writing and `original/` was verified unchanged (0 temp files).
+
+## 2026-12-05: asset browser
+
+- **Who:** user: "create a html page to browse all the asset and models etc"; "make sure the mpg in
+  browser palyback works. or convert lossless to a format browser can play"; "theres proper
+  previews missing for a lot of assets"; "need a sync button to show before and after asset at same
+  angle/postition etc also".
+- **What:** `browser/` (index.html, app.js, style.css; no build step) over
+  `reports/browser-index.json` (`scripts/browser_index.py`): 24,714 catalog rows with repaint/props
+  status, thumbnail and every existing original, HD and browser-copy path. Filters by kind, action,
+  status, folder, text, "has HD output"; detail view puts the original beside each output; data
+  files show as text (windows-1252, first 256 KB) or a 1 KB hex dump. `<model-viewer>` 4.4.0
+  (Apache-2.0) loads from jsDelivr pinned with an SRI hash. "Sync views" (default on) copies camera
+  orbit/target/FOV between 3D views, shares image zoom/pan (fractions of the frame width) and
+  mirrors video play/pause/seek (followers muted).
+- **Media** (`scripts/browser_media.py` -> `reports/browser/`, 3.0 GB): browsers decode neither
+  MPEG-1, MP2 (originals: mpeg1video + mp2; HD mkv: h264 + mp2, `ffprobe`) nor IMA ADPCM (6,045 of
+  6,080 original WAVs, `file`). Copies: original movies -> VP9 `-lossless 1` + FLAC MP4; HD mkv ->
+  H.264 stream copy + FLAC MP4; WAV -> FLAC. ffmpeg's default MP2/ADPCM decoders output s16, which
+  FLAC stores exactly. Thumbnails: 256 px EEVEE render of each original glb
+  (`blender_render_input.py`, new optional PX argument; `props3d.run_blender` passes script args),
+  `showwavespic` waveform per sound/music file, movie poster at 3 s. 12,237 ffmpeg jobs + 3,024
+  renders, 0 failures (`reports/browser-media-failures.tsv`), 3 min 43 s after the movies.
+- **Server:** `scripts/serve.ts` (Bun) replaces `python -m http.server`, which answers Range
+  requests with 200 and no `Accept-Ranges`, so Chromium could not seek (seeks snapped to 0). Bun
+  answers 206; paths resolving outside the project root get 403 (`..%2F` probes).
+- **Verified:** `vnu` 0 errors/warnings (index.html; style.css with `--css`). Decoded-stream md5
+  of all 10 movie copies equals the source for video and audio (`.scratch/verify_movies.sh`);
+  tests/test_browser_media.py does the same for synthetic MPEG-1/MP2 and ADPCM inputs. Playwright
+  Chromium: texture images and maps load; both glbs `loaded` and share one camera orbit after a
+  mouse drag; a 6-step wheel zoom gives all 9 texture images the same transform; original WAV
+  FLAC copy has a duration; HD video seek/play/pause followed within 0.04 s; 200 model thumbnails
+  on one grid page, 0 broken images; 6 OTF fonts reach `loaded`.

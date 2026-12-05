@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>guild-hd asset browser</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"
+  integrity="sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p" crossorigin="anonymous"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>guild-hd assets</h1>
+  <form id="filters">
+    <label>Search <input id="q" type="search" placeholder="path, tool, reason"></label>
+    <label>Kind <select id="kind"><option value="">all</option></select></label>
+    <label>Action <select id="action"><option value="">all</option></select></label>
+    <label>Status <select id="status"><option value="">all</option></select></label>
+    <label>Folder <select id="folder"><option value="">all</option></select></label>
+    <label><input id="hasHd" type="checkbox"> has HD output</label>
+    <button id="fontsBtn" type="button">Fonts</button>
+  </form>
+  <p id="count" aria-live="polite"></p>
+</header>
+<main>
+  <ul id="grid"></ul>
+  <nav id="pager" aria-label="pages">
+    <button id="prev" type="button">Previous</button>
+    <span id="page"></span>
+    <button id="next" type="button">Next</button>
+  </nav>
+</main>
+<dialog id="detail">
+  <form method="dialog" class="bar">
+    <label title="same camera, zoom, pan and playback position in every view"><input id="sync" type="checkbox" checked> Sync views</label>
+    <button type="submit">Close</button>
+  </form>
+  <div id="detailBody"></div>
+</dialog>
+<dialog id="fonts">
+  <form method="dialog" class="bar"><button type="submit">Close</button></form>
+  <div id="fontsBody"></div>
+</dialog>
+</body>
+</html>

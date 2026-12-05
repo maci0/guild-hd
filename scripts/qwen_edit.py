@@ -27,6 +27,13 @@ PROP_PROMPT = (
     "Plain neutral grey background, soft even studio light, no shadows on the ground, no text."
 )
 
+# Layout-locked repaint of 2D art and textures (repaint.py); its gate rejects drift.
+REPAINT_PROMPT = (
+    "Repaint this image at high resolution with fine, sharp, realistic detail in the same painting style. "
+    "Keep exactly the same composition, shapes, edges, colours, lighting and any text. "
+    "Do not add, remove, move or rename anything."
+)
+
 
 def graph(image_name: str, prompt: str, seed: int = SEED) -> dict[str, dict[str, object]]:
     enc = {"clip": ["clip", 0], "vae": ["vae", 0], "image1": ["scale", 0]}

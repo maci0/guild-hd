@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from europa_1400_tools.construct.bgf import Bgf
-from pygltflib import GLTF2, MASK, OPAQUE, BufferView, Image, Texture, TextureInfo
+from pygltflib import GLTF2, MASK, OPAQUE, BufferView, Image, NormalMaterialTexture, Texture, TextureInfo
 
 from bgf_gltf import ALPHA_CUTOFF, UNTEXTURED, build_glb, resolve_texture, slots
 
@@ -61,6 +61,35 @@ def prep(bgf_path: Path, out: Path) -> dict[str, bool]:
     return keyed
 
 
+def chord_maps(hd_tex: Path) -> tuple[bytes, bytes] | None:
+    """(normal PNG, metallic-roughness PNG) for glTF from CHORD's maps beside hd_tex, if present.
+
+    CHORD writes DirectX normals (green down; green correlates -0.50 to -0.55 with the OpenGL
+    derived maps on shingles and rock, docs/regen.md): green is flipped for glTF. glTF reads
+    roughness from green and metalness from blue of one image.
+    """
+    base = hd_tex.with_suffix("")
+    paths = [base.with_name(f"{base.name}_chord_{m}.png") for m in ("normal", "roughness", "metalness")]
+    if not all(p.exists() for p in paths):
+        return None
+    import io
+
+    import numpy as np
+    from PIL import Image as PilImage
+
+    with PilImage.open(paths[0]) as n, PilImage.open(paths[1]) as r, PilImage.open(paths[2]) as m:
+        normal = np.asarray(n.convert("RGB")).copy()
+        rough, metal = np.asarray(r.convert("L")), np.asarray(m.convert("L"))
+    normal[..., 1] = 255 - normal[..., 1]
+    mr = np.dstack([np.zeros_like(rough), rough, metal])
+    out = []
+    for px in (normal, mr):
+        buf = io.BytesIO()
+        PilImage.fromarray(px, "RGB").save(buf, format="PNG")
+        out.append(buf.getvalue())
+    return out[0], out[1]
+
+
 def link(
     src: Path, dest: Path, keyed: dict[str, bool], textures: dict[str, Path], hd: Path, missing: list[tuple[Path, str]]
 ) -> None:
@@ -72,7 +101,18 @@ def link(
     gltf = GLTF2().load(str(src))
     gltf.images, gltf.textures = [], []
     blob = bytearray(gltf.binary_blob() or b"")
-    texture_of: dict[Path, int] = {}  # one embedded copy per texture per model
+    texture_of: dict[str, int] = {}  # one embedded copy per image per model
+
+    def embed(key: str, png: bytes) -> int:
+        if key not in texture_of:
+            blob.extend(b"\0" * (-len(blob) % 4))
+            gltf.bufferViews.append(BufferView(buffer=0, byteOffset=len(blob), byteLength=len(png)))
+            blob.extend(png)
+            gltf.images.append(Image(bufferView=len(gltf.bufferViews) - 1, mimeType="image/png", name=key))
+            gltf.textures.append(Texture(source=len(gltf.images) - 1))
+            texture_of[key] = len(gltf.textures) - 1
+        return texture_of[key]
+
     for material in gltf.materials:
         stem = BLENDER_DUP_SUFFIX.sub("", material.name or UNTEXTURED).lower()
         material.doubleSided = True  # as bgf_gltf; per-material cull flag is not decoded yet
@@ -85,15 +125,14 @@ def link(
             missing.append((dest, stem))
             continue
         hd_tex = hd / tex.with_suffix(".png")
-        if hd_tex not in texture_of:
-            png = hd_tex.read_bytes()  # FileNotFoundError until upscale.py has built it
-            blob.extend(b"\0" * (-len(blob) % 4))
-            gltf.bufferViews.append(BufferView(buffer=0, byteOffset=len(blob), byteLength=len(png)))
-            blob.extend(png)
-            gltf.images.append(Image(bufferView=len(gltf.bufferViews) - 1, mimeType="image/png", name=stem))
-            gltf.textures.append(Texture(source=len(gltf.images) - 1))
-            texture_of[hd_tex] = len(gltf.textures) - 1
-        material.pbrMetallicRoughness.baseColorTexture = TextureInfo(index=texture_of[hd_tex])
+        # read_bytes raises FileNotFoundError until upscale.py has built the texture
+        pbr = material.pbrMetallicRoughness
+        pbr.baseColorTexture = TextureInfo(index=embed(stem, hd_tex.read_bytes()))
+        maps = chord_maps(hd_tex)
+        if maps is not None:
+            material.normalTexture = NormalMaterialTexture(index=embed(f"{stem}_normal", maps[0]))
+            pbr.metallicRoughnessTexture = TextureInfo(index=embed(f"{stem}_mr", maps[1]))
+            pbr.metallicFactor = pbr.roughnessFactor = 1.0  # the texture carries the values
     gltf.buffers[0].byteLength = len(blob)
     gltf.set_binary_blob(bytes(blob))
     dest.parent.mkdir(parents=True, exist_ok=True)

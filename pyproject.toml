@@ -33,7 +33,7 @@ line-length = 120
 line-length = 120
 
 [tool.ruff.lint.isort]
-known-first-party = ["materials", "upscale", "bgf_gltf", "catalog", "fonts", "vectorize", "comfy_workflow", "comfy", "qwen_edit", "prop_check", "pbr_maps"]
+known-first-party = ["materials", "upscale", "bgf_gltf", "catalog", "fonts", "vectorize", "comfy_workflow", "comfy", "qwen_edit", "prop_check", "pbr_maps", "repaint", "models"]
 
 [tool.mypy]
 strict = true

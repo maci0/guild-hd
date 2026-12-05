@@ -294,3 +294,20 @@ Append only. A reversal is a new entry.
   codec-artefact tool). AGENTS.md layout gained `video.py`, `pbr_maps.py`, `chord.py`,
   `prop_check.py`; `enhance_audio.py` no longer described as ROCm-only.
 - **Evidence:** reports/chord.log "1458/1458 textures have CHORD maps"; 2026-12-05 completion entry.
+
+## 2026-12-05: remaining work scheduled and started
+
+- **Who:** user: "schedule the rest of the work and do it"; spark2 (192.168.0.212) taken into use.
+- **Running:** repaint of 977 images on spark2 (`guild-hd-repaint.service`, ComfyUI 0.45.0 +
+  Qwen-Image-Edit-2511 fp8mixed, Lightning LoRA); third prop draw on spark1 (`--seed-offset 2`,
+  155 props); local sync timer installs both (repaint via ESRGAN on the RX 6900 XT, Vulkan device 1,
+  OMP_NUM_THREADS=2 after a first run held 16 cores for 150 s).
+- **Scheduled:** `guild-hd-models-rebuild.service` (enabled, one-shot) rebuilds the 2528 subdivided
+  HD models once reports/repaint.tsv covers the manifest, keeping the 496 installed props, so
+  models embed the repainted colour and CHORD normal/MR maps.
+- **Decided:** skies keep ESRGAN (tiling cloud bands, not panoramas); foliage goes through the
+  repaint with its HD alpha; characters, vegetation, effects, missing/tiny textures and animations
+  are not automated (need authored rigs, skins or simulations).
+- **Evidence:** docs/regen.md "Repaint" (gate calibration), CHORD normal convention measurement;
+  tests/test_repaint.py, tests/test_chord_maps.py. A preview command first targeted `original/`
+  for temporary files; it failed before writing and `original/` was verified unchanged (0 temp files).

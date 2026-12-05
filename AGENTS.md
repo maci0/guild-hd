@@ -19,9 +19,10 @@ AGENTS.md.
   `qwen_edit.py`, `comfy.py`, `comfy_workflow.py`, `workflows/`): coarse props -> image edit ->
   TRELLIS.2 -> aligned, gated HD glb.
 - `scripts/video.py`: movies -> SeedVR2 -> `hd/Movie/*.mkv`.
+- `scripts/repaint.py`: unique-layout textures, painted 2D, foliage -> Qwen repaint + ESRGAN, gated.
 - `scripts/pbr_maps.py`: derived height/normal maps; `scripts/chord.py`: CHORD PBR maps
   (research-only licence).
-- props3d, video, chord and enhance_audio run on a remote ComfyUI/uv GPU host (DGX Spark).
+- props3d, video, chord, repaint and enhance_audio run on remote ComfyUI/uv GPU hosts (DGX Sparks).
   Model choices and status: `docs/regen.md`.
 - `scripts/catalog.py`: indexes every file in `original/`, recommends a next step per asset ->
   `reports/catalog.{sqlite,csv}`, `docs/catalog-summary.md`, `docs/catalog-decisions.tsv`.

@@ -11,11 +11,14 @@ RX 7900 XTX (24 GB) and RX 6900 XT (16 GB), ROCm, PyTorch 2.13 from the `rocm7.1
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
 | coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | done: 496 installed, 155 keep the subdivided model | `hd/resources/objects/**.glb` |
-| textures, painted 2D | SeedVR2 evaluated and rejected; see below | open | |
+| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + ESRGAN (`scripts/repaint.py`), on spark2; SeedVR2 rejected | running | `hd/**.png` in place |
 | intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | done | `hd/Movie/*.mkv` |
 | height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | done | `hd/**_height.png`, `_normal.png` |
 | PBR maps, research use only (1458 tiling textures) | CHORD (`scripts/chord.py`), on the DGX Spark | done | `hd/**_chord_*.png` |
-| foliage alpha, skies, roughness (other than CHORD's) | not started | open | |
+| CHORD normal + metal/roughness in the subdivided HD models | `models.py` embeds them; rebuild waits for the repaint (`guild-hd-models-rebuild`) | scheduled | `hd/resources/**.glb` |
+| rejected props, third draw (155) | `props3d.py --seed-offset 2`, on spark1 | running | `hd/resources/objects/**.glb` |
+| skies (10) | kept as ESRGAN HD: horizontally tiling cloud bands, not panoramas | decided | |
+| characters (162) + skins (353 + 113 missing parts), vegetation (80), effects (119), tiny (9) and missing (28) textures, animations | need authored rigs, skins, procedural vegetation or simulations; no automatic pass meets the bar | not scheduled | |
 
 The local RX GPUs hung three times under ROCm (SeedVR2 on the 7900 XTX, AudioSR twice on the
 6900 XT; kernel `GPU Hang`, ring reset) and the 7900 XTX drives the desktop, so generative jobs
@@ -188,3 +191,19 @@ models (that means rebuilding the embedded-texture models).
   embedding (StableMaterials `pipeline.py` at `4d45273`, `__encode_image` returns
   `image_embeds`; the input is never VAE-encoded), so they generate a new material resembling
   the input, not maps aligned with it.
+
+## Repaint (textures, painted 2D, foliage)
+
+`scripts/repaint.py`: Qwen-Image-Edit-2511 repaints the current HD image at ~1 MP with
+`qwen_edit.REPAINT_PROMPT` (layout, colours and text kept), then Real-ESRGAN x4 + Lanczos to the
+hd/ size; the HD alpha is kept (foliage cutouts, sprites). About 30 s per image on spark2. Gate
+against the original game image, both composited onto black through their alphas and box-
+downscaled to 16 px: luminance correlation >= 0.80 and <= 1% of cells recoloured (chroma move
+> 30 beyond the median). Set on an 8-image pilot of facades and doors: faithful repaints 0.83 to
+0.97 and 0 to 0.4% recoloured; a repaint that turned cream infill green had 2.3% and is
+rejected. A full-resolution gate failed: added detail alone dropped correlation to 0.78 to 0.90.
+Previous ESRGAN versions are kept in `.scratch/repaint/esrgan/`; results in reports/repaint.tsv.
+
+CHORD normals are DirectX convention (green down): against the OpenGL derived maps the green
+channel correlates -0.50 and -0.55 on shingles and rock while red agrees (0.54, 0.27).
+`models.chord_maps` flips green and packs roughness (G) and metalness (B) for glTF.

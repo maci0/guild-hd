@@ -344,3 +344,15 @@ Append only. A reversal is a new entry.
   mouse drag; a 6-step wheel zoom gives all 9 texture images the same transform; original WAV
   FLAC copy has a duration; HD video seek/play/pause followed within 0.04 s; 200 model thumbnails
   on one grid page, 0 broken images; 6 OTF fonts reach `loaded`.
+
+## 2026-12-06: repaint, third prop draw and model rebuild finished
+
+- **Who:** scheduled 2026-12-05 ("schedule the rest of the work and do it"); outcomes read on the
+  user's "Status?".
+- **Results:** repaint 977 of 977 judged: 691 installed, 286 rejected by the gate, which keep their
+  ESRGAN HD (reports/repaint.tsv, latest row per path). Third prop draw: 512 of 651 props now ok
+  (496 before), 139 rejected keep the subdivided original (reports/props3d.tsv). Model rebuild
+  (`guild-hd-models-rebuild`, exited 0 at 05:44): "2512 models to build, 0 failed in prep",
+  "built 2512, 0 failures, 156 material slots without a texture" (reports/models-rebuild.log); the
+  512 installed props were kept.
+- **Changed:** docs/regen.md status for the three rows.

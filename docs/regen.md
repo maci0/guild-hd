@@ -11,12 +11,12 @@ RX 7900 XTX (24 GB) and RX 6900 XT (16 GB), ROCm, PyTorch 2.13 from the `rocm7.1
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
 | coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | done: 496 installed, 155 keep the subdivided model | `hd/resources/objects/**.glb` |
-| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + ESRGAN (`scripts/repaint.py`), on spark2; SeedVR2 rejected | running | `hd/**.png` in place |
+| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + ESRGAN (`scripts/repaint.py`), on spark2; SeedVR2 rejected | done: 691 installed, 286 rejected by the gate (old ESRGAN HD kept) | `hd/**.png` in place |
 | intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | done | `hd/Movie/*.mkv` |
 | height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | done | `hd/**_height.png`, `_normal.png` |
 | PBR maps, research use only (1458 tiling textures) | CHORD (`scripts/chord.py`), on the DGX Spark | done | `hd/**_chord_*.png` |
-| CHORD normal + metal/roughness in the subdivided HD models | `models.py` embeds them; rebuild waits for the repaint (`guild-hd-models-rebuild`) | scheduled | `hd/resources/**.glb` |
-| rejected props, third draw (155) | `props3d.py --seed-offset 2`, on spark1 | running | `hd/resources/objects/**.glb` |
+| CHORD normal + metal/roughness in the subdivided HD models | `models.py` embeds them; rebuild waits for the repaint (`guild-hd-models-rebuild`) | done: 2512 rebuilt, 0 failures, 156 material slots without a texture | `hd/resources/**.glb` |
+| rejected props, third draw (155) | `props3d.py --seed-offset 2`, on spark1 | done: 16 more passed; 512 of 651 props installed, 139 keep the subdivided original | `hd/resources/objects/**.glb` |
 | skies (10) | kept as ESRGAN HD: horizontally tiling cloud bands, not panoramas | decided | |
 | characters (162) + skins (353 + 113 missing parts), vegetation (80), effects (119), tiny (9) and missing (28) textures, animations | need authored rigs, skins, procedural vegetation or simulations; no automatic pass meets the bar | not scheduled | |
 

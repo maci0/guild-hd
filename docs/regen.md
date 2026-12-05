@@ -180,3 +180,9 @@ License (Research-Only - Copyleft) permits. `scripts/chord.py` runs ubisoft/Comf
 which stay for comparison. The node loads weights with `weights_only=True` and makes no network
 calls (audited at that commit). CHORD outputs and anything built on them fall under that
 licence: research use only, no redistribution outside its terms.
+
+CHORD test (shingles, planks, rock face; 1024 px): on shingles it recovers the overlap of each
+row (a lip along the lower edge) and a roughness map separating gaps from faces, which the
+derived maps cannot; on planks and rock its normals are flatter than the derived ones, whose
+extra relief comes partly from colour stains read as dents. About 5 s per texture on the Spark
+once loaded. Running as `guild-hd-chord.service`; the local sync unit runs `chord.py install`.

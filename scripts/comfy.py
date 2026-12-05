@@ -46,6 +46,12 @@ class Comfy:
 
     def run(self, graph: dict[str, dict[str, object]], output_node: str, output_key: str = "images") -> bytes:
         """Queue graph, wait for it, return the first file output_node saved under output_key."""
+        return self.run_many(graph, [output_node], output_key)[output_node]
+
+    def run_many(
+        self, graph: dict[str, dict[str, object]], output_nodes: list[str], output_key: str = "images"
+    ) -> dict[str, bytes]:
+        """Queue graph, wait for it, return the first file each of output_nodes saved under output_key."""
         req = urllib.request.Request(
             f"{self.url}/prompt",
             data=json.dumps({"prompt": graph, "client_id": self.client_id}).encode(),
@@ -61,10 +67,13 @@ class Comfy:
                 status = entry.get("status", {})
                 if status.get("status_str") == "error":
                     raise RuntimeError(f"ComfyUI error: {json.dumps(status.get('messages', []))[:2000]}")
-                files = entry.get("outputs", {}).get(output_node, {}).get(output_key, [])
-                if not files:
-                    raise RuntimeError(f"node {output_node} produced no {output_key}")
-                q = urllib.parse.urlencode({k: files[0][k] for k in ("filename", "subfolder", "type")})
-                return self._get(f"/view?{q}")
+                out = {}
+                for node in output_nodes:
+                    files = entry.get("outputs", {}).get(node, {}).get(output_key, [])
+                    if not files:
+                        raise RuntimeError(f"node {node} produced no {output_key}")
+                    q = urllib.parse.urlencode({k: files[0][k] for k in ("filename", "subfolder", "type")})
+                    out[node] = self._get(f"/view?{q}")
+                return out
             time.sleep(POLL_S)
         raise TimeoutError(f"prompt {prompt_id} did not finish in {TIMEOUT_S}s")

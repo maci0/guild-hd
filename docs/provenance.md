@@ -269,3 +269,12 @@ Append only. A reversal is a new entry.
 - **Decision:** keep the derived maps. Evidence in docs/regen.md "AI material models evaluated":
   CHORD is research-only copyleft and gated; StableMaterials and MatFuse condition on a global
   CLIP image embedding, so their maps would not align with the existing textures.
+
+## 2026-12-05: CHORD adopted for PBR maps, research use only
+
+- **Who:** user: "use CHORDS", "we are doing research here only"; accepts the licence on Hugging
+  Face personally (account maci0).
+- **What:** `scripts/chord.py` (prep, remote, install); `Comfy.run_many` for multi-output graphs.
+  Reverses the "no AI material model adopted" entry of the same day for CHORD only.
+- **Licence:** Ubisoft Machine Learning License (Research-Only - Copyleft) for code and weights;
+  the derived maps and outputs stay out of the public repository, like all game-derived files.

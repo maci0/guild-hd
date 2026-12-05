@@ -170,3 +170,13 @@ linking the maps into the HD models (that means rebuilding the embedded-texture 
 
 Decision: the derived height and normal maps stay. Revisit if CHORD's licence changes or an
 aligned, permissively licensed decomposition model appears.
+
+## PBR maps: CHORD adopted for research use (reverses "no AI material model adopted")
+
+The user chose CHORD and stated the project is research-only, which the Ubisoft Machine Learning
+License (Research-Only - Copyleft) permits. `scripts/chord.py` runs ubisoft/ComfyUI-Chord
+(`bd1b1c7`, installed in the Spark's ComfyUI) on the 1458 tiling textures at 1024 px and writes
+`hd/<path>_chord_{basecolor,normal,roughness,metalness,height}.png` beside the derived maps,
+which stay for comparison. The node loads weights with `weights_only=True` and makes no network
+calls (audited at that commit). CHORD outputs and anything built on them fall under that
+licence: research use only, no redistribution outside its terms.

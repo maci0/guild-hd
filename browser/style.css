@@ -129,6 +129,7 @@ button:focus-visible {
 }
 
 dialog {
+  padding: 1rem 1.25rem;
   width: min(1400px, 96vw);
   max-height: 92vh;
   background: var(--panel);

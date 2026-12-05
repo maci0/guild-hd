@@ -262,3 +262,10 @@ Append only. A reversal is a new entry.
   Final latest-row status in reports/props3d.tsv: 496 installed, 155 keep the subdivided model.
 - **Movies:** all five in hd/Movie, each assembled only after every segment kept its frame count.
 - **PBR:** reports/pbr_maps.log "1458 written of 1458"; 1458 `_normal.png` and `_height.png`.
+
+## 2026-12-05: no AI material model adopted
+
+- **Who:** user chose option 2 (research an AI material model), then left the decision ("you decide").
+- **Decision:** keep the derived maps. Evidence in docs/regen.md "AI material models evaluated":
+  CHORD is research-only copyleft and gated; StableMaterials and MatFuse condition on a global
+  CLIP image embedding, so their maps would not align with the existing textures.

@@ -154,3 +154,19 @@ stone wall, planks, rock); previews show shingle cracks and gaps, stone crevices
 and rock fissures. Known limit: darker is read as deeper, so dark stains, knots and painted
 patterns become false dents. Not done: roughness (no reliable signal in a colour photo), and
 linking the maps into the HD models (that means rebuilding the embedded-texture models).
+
+## PBR maps: AI material models evaluated (option 2)
+
+- **CHORD** (Ubisoft La Forge, SIGGRAPH Asia 2025): the one open model built to decompose a
+  given texture into base colour, normal, height, roughness and metalness, with official
+  ComfyUI nodes. Weights `Ubisoft/ubisoft-laforge-chord` are gated under the "Ubisoft Machine
+  Learning License, research-only, copyleft" (Hugging Face model card, checked 2026-12-05). Not
+  used: it conflicts with this project's permissive-weights policy and needs the user to
+  accept the licence personally.
+- **StableMaterials** (OpenRAIL) and **MatFuse** (MIT): image input is a global CLIP embedding
+  only (StableMaterials `pipeline.py` at `4d45273`, `__encode_image` returns `image_embeds`; the
+  input is never VAE-encoded), so they generate a new material resembling the input, not maps
+  aligned with it. Not used.
+
+Decision: the derived height and normal maps stay. Revisit if CHORD's licence changes or an
+aligned, permissively licensed decomposition model appears.

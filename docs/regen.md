@@ -13,7 +13,7 @@ now the Ryzen iGPU, which loses the device on 4096 px ESRGAN jobs, so local ESRG
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
 | coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | done: 496 installed, 155 keep the subdivided model | `hd/resources/objects/**.glb` |
-| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + ESRGAN (`scripts/repaint.py`), on spark2; SeedVR2 rejected | reinstalling (`guild-hd-repaint-repair`): the first install wrote 691 black textures, now restored; 286 rejected keep ESRGAN HD | `hd/**.png` in place |
+| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + Real-ESRGAN x4 in ComfyUI (`scripts/repaint.py`), on spark2 (spark1 upscales half of the reinstall); SeedVR2 rejected | reinstalling (`guild-hd-repaint-repair`): the first install wrote 691 black textures, now restored; 286 rejected keep ESRGAN HD | `hd/**.png` in place |
 | intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | done | `hd/Movie/*.mkv` |
 | height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | done | `hd/**_height.png`, `_normal.png` |
 | PBR maps, research use only (1458 tiling textures) | CHORD (`scripts/chord.py`), on the DGX Spark | done | `hd/**_chord_*.png` |

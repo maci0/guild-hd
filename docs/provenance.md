@@ -378,3 +378,25 @@ Append only. A reversal is a new entry.
   disabled (remote jobs done); transient unit `guild-hd-repaint-repair` re-gates and reinstalls all
   977 on device 0, then reruns `.scratch/after-repaint.sh` (model rebuild; old log moved to
   `.scratch/models-rebuild.black-textures.log`).
+
+## 2026-12-06: repaint upscales move to the DGX Sparks
+
+- **Who:** user: "you can run those models on the spark systems".
+- **What:** `repaint.py remote` gains a second pass: Real-ESRGAN x4 of every repaint through
+  ComfyUI (`UpscaleModelLoader` + `ImageUpscaleWithModel`, `RealESRGAN_x4plus.pth` from
+  xinntao/Real-ESRGAN v0.1.0, BSD-3-Clause, sha256
+  4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1 on both Sparks; ComfyUI loads
+  it with `torch.load(weights_only=True)`). `repaint.py install` no longer runs ESRGAN: it pulls
+  `--remote-up`, gates, runs `upscale.check_upscale` and installs. The HD model rebuild stays
+  local (Blender on CPU; its output is ~115 GB).
+- **Running:** spark2 `guild-hd-repaint` (ExecStart gains `--up repaint-up`) upscales from r0000;
+  spark1 transient `guild-hd-upscale-b` upscales r0489-r0976; local `guild-hd-upscale-b-merge`
+  copies spark1's results into `.scratch/repaint/up/` and spark2's `repaint-up/` when it ends;
+  local `guild-hd-repaint-install` installs as upscales arrive, then runs `.scratch/after-repaint.sh`.
+  The stopped local `guild-hd-repaint-repair` had installed r0000-r0053 with checked device-0
+  upscales.
+- **Evidence:** spark2 trial of r0163: 1024 -> 4096, passes `check_upscale`, mean 108.4 vs the
+  repaint's 109; ~10.5 s per image at 96 % GPU on each Spark (repaint-remote.log, upscale-b.log).
+  Re-gating reproduces the first install's verdicts: 323 of 323 ids equal
+  (`.scratch/probe/verdicts.sh`). One stale local upscale (r0054, truncated when the first local
+  run was stopped at 09:37) was rejected by `check_upscale` and removed.

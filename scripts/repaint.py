@@ -11,25 +11,31 @@ Stages:
            bitmaps whose tool is the diffusion repaint (148), colour-keyed foliage (97; the RGB is
            repainted, the HD cutout alpha kept). Writes .scratch/repaint/in/<id>.png
            (RGB of the hd/ PNG, long side WORK_PX) and manifest.tsv (id, path). Push in/.
-  remote   GPU host, stdlib python3: python3 scripts/repaint.py remote --inputs repaint-in --out repaint-out
-  install  local: uv run scripts/repaint.py install --host H --remote-out DIR ESRGAN_BIN
-           gates each repaint against the original game image (see GATE_PX), upscales passes into
-           hd/<path>.png (previous version kept in .scratch/repaint/esrgan/), logs
-           reports/repaint.tsv. Failures keep the ESRGAN version.
+  remote   GPU host, stdlib python3:
+           python3 scripts/repaint.py remote --inputs repaint-in --out repaint-out --up repaint-up
+           repaints every input, then Real-ESRGAN x4 (UPSCALE_MODEL) of every repaint, via ComfyUI.
+  install  local: uv run scripts/repaint.py install --host H --remote-out DIR --remote-up DIR
+           gates each repaint against the original game image (see GATE_PX), checks its upscale
+           (upscale.check_upscale) and installs passes into hd/<path>.png (previous version kept
+           in .scratch/repaint/esrgan/), logs reports/repaint.tsv. Failures keep the ESRGAN version.
 """
 
 import argparse
-import os
 import shutil
 import sqlite3
 import subprocess
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 from comfy import Comfy
 from qwen_edit import REPAINT_PROMPT, edit
 
 WORK_PX = 1024
+# xinntao/Real-ESRGAN release v0.1.0 (BSD-3-Clause; sha256
+# 4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1), the model
+# realesrgan-ncnn-vulkan ships as realesrgan-x4plus; in ComfyUI models/upscale_models/.
+UPSCALE_MODEL = "RealESRGAN_x4plus.pth"
 # Gate, both images box-downscaled to GATE_PX (layout, not added detail): luminance correlation
 # >= MIN_CORR (moved, added or dropped content), and at most MAX_RECOLOURED of cells whose chroma
 # (rgb minus luminance, median shift removed) moved > CHROMA_STEP. Set on an 8-image pilot:
@@ -78,21 +84,36 @@ def stage_prep(root: Path) -> None:
     print(f"{len(ids)} inputs")
 
 
-def stage_remote(args: argparse.Namespace) -> None:
-    comfy = Comfy(args.url)
-    args.out.mkdir(parents=True, exist_ok=True)
-    for png in sorted(args.inputs.glob("*.png")):
-        dest = args.out / png.name
+def upscale_graph(image_name: str) -> dict[str, dict[str, object]]:
+    return {
+        "model": {"class_type": "UpscaleModelLoader", "inputs": {"model_name": UPSCALE_MODEL}},
+        "img": {"class_type": "LoadImage", "inputs": {"image": image_name}},
+        "up": {"class_type": "ImageUpscaleWithModel", "inputs": {"upscale_model": ["model", 0], "image": ["img", 0]}},
+        "save": {"class_type": "SaveImage", "inputs": {"images": ["up", 0], "filename_prefix": "esrgan"}},
+    }
+
+
+def run_each(inputs: Path, out: Path, comfy_dir: Path, prefix: str, make: Callable[[Path], bytes]) -> None:
+    """out/<name> = make(inputs/<name>) for each PNG not yet done; clears what ComfyUI kept."""
+    out.mkdir(parents=True, exist_ok=True)
+    for png in sorted(inputs.glob("*.png")):
+        dest = out / png.name
         if dest.exists():
             continue
         t0 = time.monotonic()
         tmp = dest.with_name(dest.name + ".part")
-        tmp.write_bytes(edit(comfy, png, REPAINT_PROMPT))
+        tmp.write_bytes(make(png))
         tmp.replace(dest)
-        (args.comfy / "input" / png.name).unlink(missing_ok=True)
-        for made in (args.comfy / "output").glob("qwen_edit_*.png"):
+        (comfy_dir / "input" / png.name).unlink(missing_ok=True)
+        for made in (comfy_dir / "output").glob(f"{prefix}_*.png"):
             made.unlink()
-        print(f"{png.stem}\t{time.monotonic() - t0:.0f}s", flush=True)
+        print(f"{prefix} {png.stem}\t{time.monotonic() - t0:.0f}s", flush=True)
+
+
+def stage_remote(args: argparse.Namespace) -> None:
+    comfy = Comfy(args.url)
+    run_each(args.inputs, args.out, args.comfy, "qwen_edit", lambda png: edit(comfy, png, REPAINT_PROMPT))
+    run_each(args.out, args.up, args.comfy, "esrgan", lambda png: comfy.run(upscale_graph(comfy.upload(png)), "save"))
 
 
 def gate(original: Path, repaint: Path, alpha: Path | None = None) -> tuple[float, float]:
@@ -131,11 +152,12 @@ def stage_install(root: Path, args: argparse.Namespace) -> None:
     import numpy as np
     from PIL import Image
 
-    from upscale import ESRGAN_CPU_THREADS, check_upscale  # local only: pulls numpy/PIL
+    from upscale import check_upscale  # local only: pulls numpy/PIL
 
     work = root / ".scratch/repaint"
-    # rsync and realesrgan-ncnn-vulkan: transport and upscaler binaries, no in-process equivalent
-    subprocess.run(["rsync", "-a", "--exclude=*.part", f"{args.host}:{args.remote_out}/", f"{work}/out/"], check=True)
+    for remote, local in ((args.remote_out, "out"), (args.remote_up, "up")):
+        # rsync: transport, no in-process equivalent
+        subprocess.run(["rsync", "-a", "--exclude=*.part", f"{args.host}:{remote}/", f"{work}/{local}/"], check=True)
     ids = dict(line.split("\t") for line in (work / "manifest.tsv").read_text().splitlines())
     report = root / "reports/repaint.tsv"
     done = {line.split("\t")[0] for line in report.read_text().splitlines()[1:]} if report.exists() else set()
@@ -149,34 +171,14 @@ def stage_install(root: Path, args: argparse.Namespace) -> None:
             corr, recoloured = gate(root / "original" / rel, rep, root / "hd" / Path(rel).with_suffix(".png"))
             ok = corr >= MIN_CORR and recoloured <= MAX_RECOLOURED
             if ok:
+                up = work / "up" / f"{pid}.png"
+                if not up.exists():
+                    continue  # remote upscale pending; a later run installs it
                 hd = root / "hd" / Path(rel).with_suffix(".png")
                 keep = work / "esrgan" / Path(rel).with_suffix(".png")
                 keep.parent.mkdir(parents=True, exist_ok=True)
                 if not keep.exists():
                     shutil.copy2(hd, keep)
-                up = work / "up" / f"{pid}.png"
-                up.parent.mkdir(exist_ok=True)
-                subprocess.run(
-                    [
-                        str(args.esrgan),
-                        "-i",
-                        str(rep),
-                        "-o",
-                        str(up),
-                        "-n",
-                        "realesrgan-x4plus",
-                        "-m",
-                        str(args.esrgan.parent / "models"),
-                        "-s",
-                        "4",
-                        "-g",
-                        args.gpu,
-                    ],
-                    check=True,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    env={**os.environ, "OMP_NUM_THREADS": str(ESRGAN_CPU_THREADS)},
-                )
                 with Image.open(keep) as prev, Image.open(up) as big, Image.open(rep) as small:
                     check_upscale(np.asarray(small.convert("RGB")), np.asarray(big.convert("RGB")), rel)
                     out = big.convert("RGB").resize(prev.size, Image.Resampling.LANCZOS)
@@ -196,17 +198,13 @@ def main() -> None:
     r = sub.add_parser("remote")
     r.add_argument("--inputs", type=Path, required=True)
     r.add_argument("--out", type=Path, required=True)
+    r.add_argument("--up", type=Path, required=True, help="x4 upscales of --out")
     r.add_argument("--comfy", type=Path, default=Path("comfyui"))
     r.add_argument("--url", default="http://127.0.0.1:8188")
     i = sub.add_parser("install")
     i.add_argument("--host", required=True)
     i.add_argument("--remote-out", required=True)
-    i.add_argument("esrgan", type=Path, help="realesrgan-ncnn-vulkan binary")
-    i.add_argument(
-        "--gpu",
-        default="0",
-        help="Vulkan device id (default 0; ids follow enumeration order, see vulkaninfo --summary)",
-    )
+    i.add_argument("--remote-up", required=True)
     args = ap.parse_args()
     if args.stage == "prep":
         stage_prep(project_root())

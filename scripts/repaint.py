@@ -128,9 +128,10 @@ def gate(original: Path, repaint: Path, alpha: Path | None = None) -> tuple[floa
 
 
 def stage_install(root: Path, args: argparse.Namespace) -> None:
+    import numpy as np
     from PIL import Image
 
-    from upscale import ESRGAN_CPU_THREADS  # local only: pulls numpy/PIL
+    from upscale import ESRGAN_CPU_THREADS, check_upscale  # local only: pulls numpy/PIL
 
     work = root / ".scratch/repaint"
     # rsync and realesrgan-ncnn-vulkan: transport and upscaler binaries, no in-process equivalent
@@ -176,7 +177,8 @@ def stage_install(root: Path, args: argparse.Namespace) -> None:
                     stderr=subprocess.DEVNULL,
                     env={**os.environ, "OMP_NUM_THREADS": str(ESRGAN_CPU_THREADS)},
                 )
-                with Image.open(keep) as prev, Image.open(up) as big:
+                with Image.open(keep) as prev, Image.open(up) as big, Image.open(rep) as small:
+                    check_upscale(np.asarray(small.convert("RGB")), np.asarray(big.convert("RGB")), rel)
                     out = big.convert("RGB").resize(prev.size, Image.Resampling.LANCZOS)
                     if prev.mode == "RGBA":
                         out.putalpha(prev.getchannel("A"))
@@ -200,7 +202,11 @@ def main() -> None:
     i.add_argument("--host", required=True)
     i.add_argument("--remote-out", required=True)
     i.add_argument("esrgan", type=Path, help="realesrgan-ncnn-vulkan binary")
-    i.add_argument("--gpu", default="1", help="Vulkan device id (default 1: the RX 6900 XT, not the desktop GPU)")
+    i.add_argument(
+        "--gpu",
+        default="0",
+        help="Vulkan device id (default 0; ids follow enumeration order, see vulkaninfo --summary)",
+    )
     args = ap.parse_args()
     if args.stage == "prep":
         stage_prep(project_root())

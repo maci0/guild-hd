@@ -356,3 +356,25 @@ Append only. A reversal is a new entry.
   "built 2512, 0 failures, 156 material slots without a texture" (reports/models-rebuild.log); the
   512 installed props were kept.
 - **Changed:** docs/regen.md status for the three rows.
+
+## 2026-12-06: repaint install wrote black textures; restored and reinstalling
+
+- **Who:** found while spot-checking rebuilt models after the user's "Continue".
+- **Found:** `hd/resources/objects/VERWALTUNGSHAUS___.glb` rendered its half-timbered walls black.
+  All 691 ESRGAN x4 upscales in `.scratch/repaint/up/` were RGB mean 0
+  (`.scratch/probe/up_check.py`), while the repaints they came from were not (r0163: out mean
+  109, up mean 0). `repaint.py install` ran `realesrgan-ncnn-vulkan -g 1`. Since the reboots of
+  2026-12-05 16:57-17:02 the RX 6900 XT is absent from `lspci`, so Vulkan device 1 is the Ryzen
+  iGPU (`vulkaninfo --summary`); it logs `vkQueueSubmit failed -4` (device lost), writes black and
+  exits 0. Device 0 (RX 7900 XTX) gives the correct image (mean 109). The 2026-12-06 entry above
+  counted these 691 as installed and the 2512 rebuilt models embedded them.
+- **Fixed:** `upscale.check_upscale` raises unless an ESRGAN output shrunk back correlates
+  >= 0.95 in luminance with its input (good outputs 0.994-0.999 on 6 repaints; black has no
+  variance), or for flat inputs matches mean luminance within 4; `upscale.esrgan_pass` and
+  `repaint.py install` call it. `repaint.py install --gpu` defaults to 0. tests/test_upscale.py.
+- **Repair:** the 691 pre-repaint ESRGAN backups (`.scratch/repaint/esrgan/`, each checked
+  present and not flat) were copied back over the black files (`.scratch/probe/restore_black.py`);
+  the bad report moved to `.scratch/repaint/repaint.tsv.black-install`; `guild-hd-props-sync.timer`
+  disabled (remote jobs done); transient unit `guild-hd-repaint-repair` re-gates and reinstalls all
+  977 on device 0, then reruns `.scratch/after-repaint.sh` (model rebuild; old log moved to
+  `.scratch/models-rebuild.black-textures.log`).

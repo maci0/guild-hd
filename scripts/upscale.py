@@ -47,6 +47,12 @@ KEY_THRESHOLD = 128  # upscaled key mask >= this is opaque
 # 32x, so keyed textures also drop pixels whose brightest channel is <= this.
 KEY_TOLERANCE = 24
 IMAGE_SUFFIXES = {".bmp", ".png"}
+# realesrgan-ncnn-vulkan writes black and exits 0 when its Vulkan device is lost, so every output
+# is checked against its input: good x4 outputs shrunk back correlate 0.994-0.999 in luminance
+# (6 repaints, 2026-12-06); flat inputs (no correlation) compare mean luminance instead.
+UPSCALE_MIN_CORR = 0.95
+FLAT_STD = 1.0
+FLAT_MAX_DIFF = 4.0
 # Shipped TEXTURES.bin has one truncated BMP (_DYNAMIC/Boden/Erde_high_2.bmp, 26 bytes
 # short); its missing tail decodes as black. See docs/provenance.md.
 ImageFile.LOAD_TRUNCATED_IMAGES = True
@@ -135,6 +141,20 @@ def pad_for(job: Job) -> int:
     return max(4, max(job.rgb.shape[:2]) // 16) if job.kind == "texture" else 0
 
 
+def check_upscale(src: npt.NDArray[np.uint8], out: npt.NDArray[np.uint8], name: str) -> None:
+    """Raise unless out (an ESRGAN upscale of src, both RGB) shrunk back to src's size matches src."""
+    weights = np.array([0.299, 0.587, 0.114])
+    a = src.astype(np.float64) @ weights
+    small = Image.fromarray(out).resize((src.shape[1], src.shape[0]), Image.Resampling.BOX)
+    b = np.asarray(small).astype(np.float64) @ weights
+    if a.std() < FLAT_STD:
+        ok = abs(a.mean() - b.mean()) <= FLAT_MAX_DIFF
+    else:
+        ok = b.std() > 0 and np.corrcoef(a.ravel(), b.ravel())[0, 1] >= UPSCALE_MIN_CORR
+    if not ok:
+        raise RuntimeError(f"ESRGAN output for {name} does not match its input (lost Vulkan device? check -g)")
+
+
 def esrgan_pass(jobs: list[Job], esrgan: Path, gpus: str, work: Path) -> None:
     """One x4 pass over all jobs in a single process, so the model loads once."""
     src_dir, dst_dir = work / "in", work / "out"
@@ -172,7 +192,9 @@ def esrgan_pass(jobs: list[Job], esrgan: Path, gpus: str, work: Path) -> None:
     for i, job in enumerate(jobs):
         out = np.asarray(Image.open(dst_dir / f"{i}.png").convert("RGB"))
         p = pad_for(job) * ESRGAN_FACTOR
-        job.rgb = out[p : out.shape[0] - p, p : out.shape[1] - p] if p else out
+        out = out[p : out.shape[0] - p, p : out.shape[1] - p] if p else out
+        check_upscale(job.rgb, out, str(job.dest))
+        job.rgb = out
         job.passes += 1
 
 

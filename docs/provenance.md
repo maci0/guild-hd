@@ -415,3 +415,17 @@ Append only. A reversal is a new entry.
   `check_upscale`.
 - **Decision:** keep x4plus (visual crop sheets r0026, r0149, r0163, r0975; 2.2-3.6x faster). The
   candidate weights and outputs were deleted from spark2.
+
+## 2026-12-06: upscale check recalibrated for low-contrast images
+
+- **Found:** `guild-hd-repaint-install` stopped twice on r0054 (`_PANEL_KARTE_BIG`, luminance std
+  4.6); the second time with spark2's ComfyUI upscale. The upscale is correct (mean 195.4 -> 195.0,
+  std ratio 0.92) but its shrink-back correlation is 0.944 < 0.95: at low contrast, the repaint's
+  fine grid that x4plus removes dominates. The earlier entry's "truncated local upscale" for r0054
+  was a misdiagnosis.
+- **Changed:** `upscale.check_upscale` now requires mean shift <= 8 and std ratio 0.5-2 (input std
+  >= 1), and correlation >= 0.90 only for input std >= 10. On 59 good x4plus upscales: mean shift
+  <= 2.4, std ratio 0.92-1.05, correlation >= 0.97 for std >= 16. tests/test_upscale.py gains the
+  r0054 case (failed before the change).
+- **Verified:** `.scratch/probe/recheck_all.py`: 59 of 59 good upscales pass; a black output of
+  each of the 977 repaints is rejected.

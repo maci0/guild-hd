@@ -48,11 +48,16 @@ KEY_THRESHOLD = 128  # upscaled key mask >= this is opaque
 KEY_TOLERANCE = 24
 IMAGE_SUFFIXES = {".bmp", ".png"}
 # realesrgan-ncnn-vulkan writes black and exits 0 when its Vulkan device is lost, so every output
-# is checked against its input: good x4 outputs shrunk back correlate 0.994-0.999 in luminance
-# (6 repaints, 2026-12-06); flat inputs (no correlation) compare mean luminance instead.
-UPSCALE_MIN_CORR = 0.95
+# is checked against its input (luminance of the output shrunk back). On 59 good x4plus repaint
+# upscales (2026-12-06): mean shift <= 2.4, std ratio 0.92-1.05, correlation >= 0.97 for input std
+# >= 16 but 0.944 at std 4.6, where removing the repaint's fine grid dominates. Black output has
+# std ratio 0. Correlation is checked only from CORR_MIN_STD; the std ratio from FLAT_STD.
+MAX_MEAN_SHIFT = 8.0
+MIN_STD_RATIO = 0.5
+MAX_STD_RATIO = 2.0
 FLAT_STD = 1.0
-FLAT_MAX_DIFF = 4.0
+CORR_MIN_STD = 10.0
+UPSCALE_MIN_CORR = 0.90
 # Shipped TEXTURES.bin has one truncated BMP (_DYNAMIC/Boden/Erde_high_2.bmp, 26 bytes
 # short); its missing tail decodes as black. See docs/provenance.md.
 ImageFile.LOAD_TRUNCATED_IMAGES = True
@@ -147,10 +152,11 @@ def check_upscale(src: npt.NDArray[np.uint8], out: npt.NDArray[np.uint8], name: 
     a = src.astype(np.float64) @ weights
     small = Image.fromarray(out).resize((src.shape[1], src.shape[0]), Image.Resampling.BOX)
     b = np.asarray(small).astype(np.float64) @ weights
-    if a.std() < FLAT_STD:
-        ok = abs(a.mean() - b.mean()) <= FLAT_MAX_DIFF
-    else:
-        ok = b.std() > 0 and np.corrcoef(a.ravel(), b.ravel())[0, 1] >= UPSCALE_MIN_CORR
+    ok = abs(a.mean() - b.mean()) <= MAX_MEAN_SHIFT
+    if a.std() >= FLAT_STD:
+        ok = ok and MIN_STD_RATIO <= b.std() / a.std() <= MAX_STD_RATIO
+    if a.std() >= CORR_MIN_STD:
+        ok = ok and np.corrcoef(a.ravel(), b.ravel())[0, 1] >= UPSCALE_MIN_CORR
     if not ok:
         raise RuntimeError(f"ESRGAN output for {name} does not match its input (lost Vulkan device? check -g)")
 

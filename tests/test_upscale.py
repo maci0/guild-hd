@@ -29,3 +29,14 @@ def test_flat_input_compares_means() -> None:
     check_upscale(grey, x4(grey), "t")
     with pytest.raises(RuntimeError):
         check_upscale(grey, np.zeros((128, 128, 3), np.uint8), "t")
+
+
+def test_low_contrast_upscale_that_drops_fine_grid_passes() -> None:
+    # r0054 (parchment panel, luminance std 4.6): x4plus removes the repaint's fine grid, so the
+    # shrink-back correlation is 0.944 though mean and contrast match.
+    y, x = np.mgrid[0:64, 0:64]
+    smooth = 195 + 4 * np.sin(x / 9.0) * np.cos(y / 11.0)
+    grid = 3 * ((x + y) % 2)
+    src = np.repeat((smooth + grid).clip(0, 255).astype(np.uint8)[..., None], 3, axis=2)
+    out = x4(np.repeat(smooth.astype(np.uint8)[..., None], 3, axis=2))
+    check_upscale(src, out, "t")

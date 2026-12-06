@@ -206,6 +206,16 @@ downscaled to 16 px: luminance correlation >= 0.80 and <= 1% of cells recoloured
 rejected. A full-resolution gate failed: added detail alone dropped correlation to 0.78 to 0.90.
 Previous ESRGAN versions are kept in `.scratch/repaint/esrgan/`; results in reports/repaint.tsv.
 
+Upscaler for the x4 step, tested 2026-12-06 on 12 passing repaints (map, painting, UI wood and
+stone, shingles, slate, plaster, tiles, grass, metal, branches) on spark2 against two newer
+clean-input models: 4xNomosUniDAT2_box (DAT2, CC-BY-4.0) and 4xNomos2_hq_atd (ATD, CC-BY-4.0).
+Shrink-back PSNR vs the repaint, mean/worst: x4plus 35.7/24.2 dB, UniDAT2 46.2/41.8, ATD
+44.2/37.3; Laplacian std 19.4, 8.2, 20.3; s per image (sharing the GPU) 19.5, 43.4, 70.4. Crop
+sheets decide it: the Qwen repaints carry a fine regular grid (faint even in bicubic); UniDAT2 and
+ATD reproduce it (their PSNR is fidelity to the artefact, ATD's detail score is the grid), and
+UniDAT2 stays soft. x4plus, trained on degraded input, removes the grid and sharpens soft repaints
+(snowy shingles, 24.2 dB: crisp branches, same layout). Real-ESRGAN x4plus stays.
+
 CHORD normals are DirectX convention (green down): against the OpenGL derived maps the green
 channel correlates -0.50 and -0.55 on shingles and rock while red agrees (0.54, 0.27).
 `models.chord_maps` flips green and packs roughness (G) and metalness (B) for glTF.

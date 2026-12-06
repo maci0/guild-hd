@@ -400,3 +400,18 @@ Append only. A reversal is a new entry.
   Re-gating reproduces the first install's verdicts: 323 of 323 ids equal
   (`.scratch/probe/verdicts.sh`). One stale local upscale (r0054, truncated when the first local
   run was stopped at 09:37) was rejected by `check_upscale` and removed.
+
+## 2026-12-06: upscaler bake-off; Real-ESRGAN x4plus kept
+
+- **Who:** user: "any better/newer models?", then "pick only the best ones".
+- **Candidates** (web survey 2026-12-06; OpenModelDB pages): 4xNomosUniDAT2_box (DAT2,
+  CC-BY-4.0, Google Drive .pth, 140340951 bytes, sha256
+  1b37cf49eb189dc4f2d847fe6e7f06229b13218e2a1138e88b47527692098fb5) and 4xNomos2_hq_atd (ATD,
+  CC-BY-4.0, GitHub release .safetensors, sha256
+  0fc5d114b19d1fe3c444e27e87a742f3584fb9bef412339f0c71474e93df39a6), against Real-ESRGAN x4plus.
+- **Run:** `.scratch/probe/bake.py` on spark2 ComfyUI, 12 repaints x 3 models; scored by
+  `.scratch/probe/bake_score.py` (shrink-back PSNR, Laplacian std, `check_upscale`, 384 px centre
+  crop sheets). Numbers and reading in docs/regen.md "Repaint". All 36 outputs pass
+  `check_upscale`.
+- **Decision:** keep x4plus (visual crop sheets r0026, r0149, r0163, r0975; 2.2-3.6x faster). The
+  candidate weights and outputs were deleted from spark2.

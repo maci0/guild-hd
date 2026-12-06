@@ -12,12 +12,12 @@ now the Ryzen iGPU, which loses the device on 4096 px ESRGAN jobs, so local ESRG
 | flat UI art (60) | vtracer, exact pixel-run fallback (`scripts/vectorize.py`) | done | `hd/**.svg` |
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
-| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | done: 496 installed, 155 keep the subdivided model | `hd/resources/objects/**.glb` |
-| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + Real-ESRGAN x4 in ComfyUI (`scripts/repaint.py`), on spark2 (spark1 upscales half of the reinstall); SeedVR2 rejected | reinstalling (`guild-hd-repaint-repair`): the first install wrote 691 black textures, now restored; 286 rejected keep ESRGAN HD | `hd/**.png` in place |
+| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | done: 512 installed (third draw included), 139 keep the subdivided model | `hd/resources/objects/**.glb` |
+| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + Real-ESRGAN x4 in ComfyUI (`scripts/repaint.py`), on spark2 (spark1 upscales half of the reinstall); SeedVR2 rejected | reinstalling (`guild-hd-repaint-install`; 2026-12-06 11:47: 195 of 691 passes installed, upscales 681 of 977): the first install wrote 691 black textures, now restored; 286 rejected keep ESRGAN HD | `hd/**.png` in place |
 | intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | done | `hd/Movie/*.mkv` |
 | height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | done | `hd/**_height.png`, `_normal.png` |
 | PBR maps, research use only (1458 tiling textures) | CHORD (`scripts/chord.py`), on the DGX Spark | done | `hd/**_chord_*.png` |
-| CHORD normal + metal/roughness in the subdivided HD models | `models.py` embeds them; rebuild waits for the repaint (`guild-hd-models-rebuild`) | rebuilding after the reinstall: the first rebuild embedded the black textures | `hd/resources/**.glb` |
+| CHORD normal + metal/roughness in the subdivided HD models | `models.py` embeds them; rebuild runs when the reinstall ends (`guild-hd-repaint-install` execs `.scratch/after-repaint.sh`) | rebuilding after the reinstall: the first rebuild embedded the black textures | `hd/resources/**.glb` |
 | rejected props, third draw (155) | `props3d.py --seed-offset 2`, on spark1 | done: 16 more passed; 512 of 651 props installed, 139 keep the subdivided original | `hd/resources/objects/**.glb` |
 | skies (10) | kept as ESRGAN HD: horizontally tiling cloud bands, not panoramas | decided | |
 | characters (162) + skins (353 + 113 missing parts), vegetation (80), effects (119), tiny (9) and missing (28) textures, animations | need authored rigs, skins, procedural vegetation or simulations; no automatic pass meets the bar | not scheduled | |
@@ -205,6 +205,10 @@ downscaled to 16 px: luminance correlation >= 0.80 and <= 1% of cells recoloured
 0.97 and 0 to 0.4% recoloured; a repaint that turned cream infill green had 2.3% and is
 rejected. A full-resolution gate failed: added detail alone dropped correlation to 0.78 to 0.90.
 Previous ESRGAN versions are kept in `.scratch/repaint/esrgan/`; results in reports/repaint.tsv.
+Every upscale is checked against its repaint before install (`upscale.check_upscale`, shrunk
+back: mean luminance shift <= 8, std ratio 0.5 to 2, correlation >= 0.90 from input std 10); a
+lost Vulkan device writes black at exit 0, and the first install wrote 691 black textures that
+way. The Sparks also upscale the 286 rejected repaints, about 50 min of wasted GPU time.
 
 Upscaler for the x4 step, tested 2026-12-06 on 12 passing repaints (map, painting, UI wood and
 stone, shingles, slate, plaster, tiles, grass, metal, branches) on spark2 against two newer

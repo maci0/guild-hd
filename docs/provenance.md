@@ -429,3 +429,17 @@ Append only. A reversal is a new entry.
   r0054 case (failed before the change).
 - **Verified:** `.scratch/probe/recheck_all.py`: 59 of 59 good upscales pass; a black output of
   each of the 977 repaints is rejected.
+
+## 2026-12-06: regen.md statuses corrected, reinstall progress
+
+- **Who:** user: "document all findings".
+- **Found:** docs/regen.md named the stopped `guild-hd-repaint-repair` as the reinstall and
+  `guild-hd-models-rebuild` (exited 0 at 05:44, the black-texture rebuild) as the pending rebuild;
+  the coarse props row still said 496 installed after the third draw raised it to 512.
+- **State at 11:47:** reports/repaint.tsv judges 481 of 977 ids: 195 installed, 286 rejected
+  (the full rejected set; the other 496 wait for upscales). Upscales: spark2 296 of 489
+  (r0000-r0488), spark1 385 of 488 (r0489-r0976). `remote` upscales every repaint, including the
+  286 the gate rejects (~50 min at 10.5 s each). `lspci` at 11:47 still lists only the RX 7900
+  XTX and the Radeon 610M.
+- **Changed:** docs/regen.md: repaint, props and HD-model rows; the Repaint section records the
+  upscale check and the wasted rejected-repaint upscales.

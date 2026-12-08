@@ -90,6 +90,27 @@ def chord_maps(hd_tex: Path) -> tuple[bytes, bytes] | None:
     return out[0], out[1]
 
 
+def on_black(png: bytes) -> bytes:
+    """An RGBA PNG flattened onto black, as an opaque material shows it; other PNGs unchanged.
+
+    A texture colour-keyed by one BGF is shared by materials of others that are not (113 in
+    82 BGFs, e.g. ob_FRIEDHOFSTOR's mt_AO_TorFriedhof_Aa): the engine draws those opaque, so the
+    BMP's pure-black key pixels show, not the upscaler's RGB under alpha 0.
+    """
+    import io
+
+    from PIL import Image as PilImage
+
+    with PilImage.open(io.BytesIO(png)) as im:
+        if im.mode != "RGBA":
+            return png
+        flat = PilImage.new("RGB", im.size)
+        flat.paste(im, mask=im.getchannel("A"))
+    buf = io.BytesIO()
+    flat.save(buf, format="PNG")
+    return buf.getvalue()
+
+
 def link(
     src: Path, dest: Path, keyed: dict[str, bool], textures: dict[str, Path], hd: Path, missing: list[tuple[Path, str]]
 ) -> None:
@@ -127,7 +148,8 @@ def link(
         hd_tex = hd / tex.with_suffix(".png")
         # read_bytes raises FileNotFoundError until upscale.py has built the texture
         pbr = material.pbrMetallicRoughness
-        pbr.baseColorTexture = TextureInfo(index=embed(stem, hd_tex.read_bytes()))
+        png = hd_tex.read_bytes() if keyed.get(stem) else on_black(hd_tex.read_bytes())
+        pbr.baseColorTexture = TextureInfo(index=embed(stem, png))
         maps = chord_maps(hd_tex)
         if maps is not None:
             material.normalTexture = NormalMaterialTexture(index=embed(f"{stem}_normal", maps[0]))

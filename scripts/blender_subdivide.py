@@ -2,9 +2,9 @@
 
 Run: blender -b --factory-startup -P scripts/blender_subdivide.py -- MANIFEST.json
 MANIFEST is [[in_glb, out_glb], ...]. Per mesh: merge vertices, crease edges sharper
-than SHARP_ANGLE, apply Catmull-Clark, shade smooth by angle; export GLB with
-materials, no images (models.py links the shared HD textures). Prints
-"OK<TAB>in" per done file, "FAIL<TAB>in<TAB>error" per failure.
+than SHARP_ANGLE and the corners where creases meet or turn, apply Catmull-Clark,
+shade smooth by angle; export GLB with materials, no images (models.py links the
+shared HD textures). Prints "OK<TAB>in" per done file, "FAIL<TAB>in<TAB>error" per failure.
 """
 
 import json
@@ -29,6 +29,17 @@ def refine(obj: bpy.types.Object) -> None:
     for edge in bm.edges:
         sharp = not edge.is_manifold or edge.calc_face_angle(math.pi) > SHARP_ANGLE
         edge[crease] = 1.0 if sharp else 0.0
+    # a creased chain is still smoothed into a spline along its length: without a corner, a
+    # pentagon rim subdivides into an ellipse and a picture frame into a pillow
+    corner = bm.verts.layers.float.get("crease_vert") or bm.verts.layers.float.new("crease_vert")
+    for vert in bm.verts:
+        sharp_edges = [e for e in vert.link_edges if e[crease] > 0]
+        turn = 0.0
+        if len(sharp_edges) == 2:
+            d0 = vert.co - sharp_edges[0].other_vert(vert).co
+            d1 = sharp_edges[1].other_vert(vert).co - vert.co
+            turn = d0.angle(d1, 0.0)  # 0 for a straight run; 0.0 fallback for a zero-length edge
+        vert[corner] = 1.0 if len(sharp_edges) > 2 or turn > SHARP_ANGLE else 0.0
     bm.to_mesh(mesh)
     bm.free()
     mod = obj.modifiers.new("subdiv", "SUBSURF")

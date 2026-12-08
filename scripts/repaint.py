@@ -12,8 +12,10 @@ Stages:
            repainted, the HD cutout alpha kept). Writes .scratch/repaint/in/<id>.png
            (RGB of the hd/ PNG, long side WORK_PX) and manifest.tsv (id, path). Push in/.
   remote   GPU host, stdlib python3:
-           python3 scripts/repaint.py remote --inputs repaint-in --out repaint-out --up repaint-up
+           python3 scripts/repaint.py remote --inputs repaint-in --out repaint-out --up repaint-up [--denoise D]
            repaints every input, then Real-ESRGAN x4 (UPSCALE_MODEL) of every repaint, via ComfyUI.
+           --denoise below 1 samples from the input's own latent, so layout and colours come from
+           its pixels (default 1.0: full regeneration, the input only as reference).
   install  local: uv run scripts/repaint.py install --host H --remote-out DIR --remote-up DIR
            gates each repaint against the original game image (see GATE_PX), checks its upscale
            (upscale.check_upscale) and installs passes into hd/<path>.png (previous version kept
@@ -28,7 +30,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from comfy import Comfy
+from comfy import Comfy, upscale_graph
 from qwen_edit import REPAINT_PROMPT, edit
 
 WORK_PX = 1024
@@ -84,15 +86,6 @@ def stage_prep(root: Path) -> None:
     print(f"{len(ids)} inputs")
 
 
-def upscale_graph(image_name: str) -> dict[str, dict[str, object]]:
-    return {
-        "model": {"class_type": "UpscaleModelLoader", "inputs": {"model_name": UPSCALE_MODEL}},
-        "img": {"class_type": "LoadImage", "inputs": {"image": image_name}},
-        "up": {"class_type": "ImageUpscaleWithModel", "inputs": {"upscale_model": ["model", 0], "image": ["img", 0]}},
-        "save": {"class_type": "SaveImage", "inputs": {"images": ["up", 0], "filename_prefix": "esrgan"}},
-    }
-
-
 def run_each(inputs: Path, out: Path, comfy_dir: Path, prefix: str, make: Callable[[Path], bytes]) -> None:
     """out/<name> = make(inputs/<name>) for each PNG not yet done; clears what ComfyUI kept."""
     out.mkdir(parents=True, exist_ok=True)
@@ -112,8 +105,20 @@ def run_each(inputs: Path, out: Path, comfy_dir: Path, prefix: str, make: Callab
 
 def stage_remote(args: argparse.Namespace) -> None:
     comfy = Comfy(args.url)
-    run_each(args.inputs, args.out, args.comfy, "qwen_edit", lambda png: edit(comfy, png, REPAINT_PROMPT))
-    run_each(args.out, args.up, args.comfy, "esrgan", lambda png: comfy.run(upscale_graph(comfy.upload(png)), "save"))
+    run_each(
+        args.inputs,
+        args.out,
+        args.comfy,
+        "qwen_edit",
+        lambda png: edit(comfy, png, REPAINT_PROMPT, denoise=args.denoise),
+    )
+    run_each(
+        args.out,
+        args.up,
+        args.comfy,
+        "esrgan",
+        lambda png: comfy.run(upscale_graph(comfy.upload(png), UPSCALE_MODEL), "out"),
+    )
 
 
 def gate(original: Path, repaint: Path, alpha: Path | None = None) -> tuple[float, float]:
@@ -200,6 +205,12 @@ def main() -> None:
     r.add_argument("--out", type=Path, required=True)
     r.add_argument("--up", type=Path, required=True, help="x4 upscales of --out")
     r.add_argument("--comfy", type=Path, default=Path("comfyui"))
+    r.add_argument(
+        "--denoise",
+        type=float,
+        default=1.0,
+        help="share of the sampling schedule run from the input latent (1.0 = full regeneration, default)",
+    )
     r.add_argument("--url", default="http://127.0.0.1:8188")
     i = sub.add_parser("install")
     i.add_argument("--host", required=True)

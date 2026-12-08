@@ -77,3 +77,14 @@ class Comfy:
                 return out
             time.sleep(POLL_S)
         raise TimeoutError(f"prompt {prompt_id} did not finish in {TIMEOUT_S}s")
+
+
+def upscale_graph(image_name: str, model: str) -> dict[str, dict[str, object]]:
+    """x4 (the model's own factor) of an uploaded image; node "out" is a PreviewImage, so the
+    result goes to the server's temp dir (cleared at server start), not its output dir."""
+    return {
+        "model": {"class_type": "UpscaleModelLoader", "inputs": {"model_name": model}},
+        "img": {"class_type": "LoadImage", "inputs": {"image": image_name}},
+        "up": {"class_type": "ImageUpscaleWithModel", "inputs": {"upscale_model": ["model", 0], "image": ["img", 0]}},
+        "out": {"class_type": "PreviewImage", "inputs": {"images": ["up", 0]}},
+    }

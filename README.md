@@ -37,16 +37,16 @@ need your own copy of *Europa 1400: The Guild Gold*.
 ```bash
 uv sync
 uv run scripts/extract.py /path/to/Europa1400Gold        # ~6 min -> original/
-curl -LO https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip
-# sha256 e5aa6eb131234b87c0c51f82b89390f5e3e642b7b70f2b9bbe95b6a285a40c96
-unzip realesrgan-ncnn-vulkan-20220424-ubuntu.zip -d .scratch/tools/realesrgan
-uv run scripts/upscale.py .scratch/tools/realesrgan/realesrgan-ncnn-vulkan --gpus 0,1   # hours
+# a ComfyUI server with RealESRGAN_x4plus.pth in models/upscale_models/, here through a tunnel
+ssh -f -N -L 18188:127.0.0.1:8188 gpu-host
+uv run scripts/upscale.py --comfy http://127.0.0.1:18188  # hours
 uv run scripts/models.py --workers 8                      # needs Blender on PATH, ~10 min
 uv run pytest
 ```
 
 `upscale.py` and `models.py` resume (existing outputs are skipped); `extract.py` refuses to
-run over an existing `original/`. Failures and gaps go to `reports/*.tsv`.
+run over an existing `original/`. Failures and gaps go to `reports/*.tsv`; an upscale that fails
+its check against the input finishes with Lanczos (`reports/upscale-fallback.tsv`).
 
 ## How the HD pass works
 

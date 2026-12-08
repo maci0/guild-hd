@@ -1,8 +1,12 @@
 """Rebuild every image in original/ as a lossless PNG in hd/, same relative path.
 
-Usage: uv run scripts/upscale.py ESRGAN_BIN [--gpus 0,1] [--only PREFIX] [--limit N]
+Usage: uv run scripts/upscale.py [--comfy URL] [--model NAME] [--out DIR] [--only PREFIX | --paths FILE] [--limit N]
 
-ESRGAN_BIN is realesrgan-ncnn-vulkan (models/ next to it). Image classes:
+x4 passes run through a ComfyUI server (UpscaleModelLoader + ImageUpscaleWithModel), e.g. a DGX
+Spark through `ssh -N -L 18188:127.0.0.1:8188 spark2` and `--comfy http://127.0.0.1:18188`;
+--model names a file in its models/upscale_models/. An output that fails check_upscale is dropped:
+the image finishes with Lanczos from its last good pass and gets a row in reports/upscale-fallback.tsv.
+Image classes:
 
   resources/textures/**.bmp  3D textures. Long side becomes TEXTURE_LONG_SIDE.
                              In textures of colour-keyed materials (materials.py)
@@ -19,9 +23,8 @@ Existing outputs are skipped, so an interrupted run resumes.
 """
 
 import argparse
+import io
 import os
-import shutil
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,24 +33,24 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image, ImageFile
 
+from comfy import Comfy, upscale_graph
 from materials import color_keyed_textures
 
 ESRGAN_FACTOR = 4
-ESRGAN_MODEL = "realesrgan-x4plus"
+DEFAULT_MODEL = "RealESRGAN_x4plus.pth"  # xinntao/Real-ESRGAN v0.1.0, see repaint.UPSCALE_MODEL
 TEXTURE_LONG_SIDE = 4096
 UI_SCALE = 4
 # shortcut: no ESRGAN pass on inputs above this, Lanczos finishes the scale; a 3rd pass on
 # 2048px inputs costs hours for invented detail. Raise it if 32x textures look soft.
 MAX_ESRGAN_INPUT = 1024
-# ncnn OpenMP threads spin on the CPU during GPU work; inference needs few (shared host).
-ESRGAN_CPU_THREADS = 2
 FINISH_THREADS = 8
 KEY_THRESHOLD = 128  # upscaled key mask >= this is opaque
 # Keyed foliage was painted over black; its near-black rim reads as a thick outline at
 # 32x, so keyed textures also drop pixels whose brightest channel is <= this.
 KEY_TOLERANCE = 24
 IMAGE_SUFFIXES = {".bmp", ".png"}
-# realesrgan-ncnn-vulkan writes black and exits 0 when its Vulkan device is lost, so every output
+FALLBACK_REPORT = Path("reports/upscale-fallback.tsv")  # images finished with Lanczos after a failed check
+# realesrgan-ncnn-vulkan wrote black and exited 0 when its Vulkan device was lost, so every output
 # is checked against its input (luminance of the output shrunk back). On 59 good x4plus repaint
 # upscales (2026-12-06): mean shift <= 2.4, std ratio 0.92-1.05, correlation >= 0.97 for input std
 # >= 16 but 0.944 at std 4.6, where removing the repaint's fine grid dominates. Black output has
@@ -74,6 +77,7 @@ class Job:
     alpha: U8 | None  # source-resolution opacity, HxW uint8, None if fully opaque
     target: tuple[int, int]  # final (width, height)
     passes: int = 0
+    fallback: str = ""  # why an x4 output failed check_upscale; the job then finishes with Lanczos
 
 
 def project_root() -> Path:
@@ -158,48 +162,27 @@ def check_upscale(src: npt.NDArray[np.uint8], out: npt.NDArray[np.uint8], name: 
     if a.std() >= CORR_MIN_STD:
         ok = ok and np.corrcoef(a.ravel(), b.ravel())[0, 1] >= UPSCALE_MIN_CORR
     if not ok:
-        raise RuntimeError(f"ESRGAN output for {name} does not match its input (lost Vulkan device? check -g)")
+        raise RuntimeError(f"ESRGAN output for {name} does not match its input")
 
 
-def esrgan_pass(jobs: list[Job], esrgan: Path, gpus: str, work: Path) -> None:
-    """One x4 pass over all jobs in a single process, so the model loads once."""
-    src_dir, dst_dir = work / "in", work / "out"
-    for d in (src_dir, dst_dir):
-        shutil.rmtree(d, ignore_errors=True)
-        d.mkdir(parents=True)
-    for i, job in enumerate(jobs):
+def esrgan_pass(jobs: list[Job], comfy: Comfy, model: str, work: Path) -> None:
+    """One x4 pass of every job through ComfyUI."""
+    work.mkdir(parents=True, exist_ok=True)
+    for job in jobs:
         p = pad_for(job)
         img = np.pad(job.rgb, ((p, p), (p, p), (0, 0)), mode="wrap") if p else job.rgb
-        Image.fromarray(img).save(src_dir / f"{i}.png", compress_level=1)
-    n = len(gpus.split(","))
-    subprocess.run(
-        [
-            str(esrgan),
-            "-i",
-            str(src_dir),
-            "-o",
-            str(dst_dir),
-            "-n",
-            ESRGAN_MODEL,
-            "-m",
-            str(esrgan.parent / "models"),
-            "-g",
-            gpus,
-            "-j",
-            f"2:{','.join(['2'] * n)}:2",
-            "-f",
-            "png",
-        ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        env={**os.environ, "OMP_NUM_THREADS": str(ESRGAN_CPU_THREADS)},
-    )
-    for i, job in enumerate(jobs):
-        out = np.asarray(Image.open(dst_dir / f"{i}.png").convert("RGB"))
+        src = work / f"upscale_{os.getpid()}.png"  # unique upload name per local run
+        Image.fromarray(img).save(src, compress_level=1)
+        with Image.open(io.BytesIO(comfy.run(upscale_graph(comfy.upload(src), model), "out"))) as im:
+            out = np.asarray(im.convert("RGB"))
         p = pad_for(job) * ESRGAN_FACTOR
         out = out[p : out.shape[0] - p, p : out.shape[1] - p] if p else out
-        check_upscale(job.rgb, out, str(job.dest))
+        try:
+            check_upscale(job.rgb, out, f"{job.dest} ({model})")
+        except RuntimeError as exc:
+            job.fallback = str(exc)
+            print(f"  fallback to Lanczos: {exc}", flush=True)
+            continue
         job.rgb = out
         job.passes += 1
 
@@ -220,23 +203,30 @@ def finish(job: Job) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("esrgan", type=Path, help="realesrgan-ncnn-vulkan binary")
-    ap.add_argument("--gpus", default="0", help="Vulkan device ids, comma separated (default 0)")
-    ap.add_argument("--batch", type=int, default=64, help="images per ESRGAN invocation (default 64)")
+    ap.add_argument("--comfy", default="http://127.0.0.1:8188", help="ComfyUI server URL")
+    ap.add_argument("--model", default=DEFAULT_MODEL, help=f"x4 model in ComfyUI (default {DEFAULT_MODEL})")
+    ap.add_argument("--out", type=Path, default=None, help="output root (default hd/)")
+    ap.add_argument("--batch", type=int, default=64, help="images loaded and finished together (default 64)")
     ap.add_argument("--limit", type=int, default=0, help="stop after N images (0 = all)")
     ap.add_argument("--only", default="", help="relative path prefix inside original/, e.g. resources/textures")
+    ap.add_argument("--paths", type=Path, help="file of original/-relative image paths, one per line")
     args = ap.parse_args()
-    esrgan = args.esrgan.resolve()
-    if not esrgan.is_file():
-        raise SystemExit(f"not found: {esrgan}")
     root = project_root()
-    original, hd, work = root / "original", root / "hd", root / ".scratch" / "upscale-work"
+    original, work = root / "original", root / ".scratch" / "upscale-work"
+    hd = args.out.resolve() if args.out else root / "hd"
+    comfy = Comfy(args.comfy)
     if not original.is_dir():
         raise SystemExit("original/ missing; run scripts/extract.py first")
 
+    if args.paths:
+        srcs = [original / line for line in args.paths.read_text().splitlines() if line]
+        if missing := [str(s) for s in srcs if not s.is_file()]:
+            raise SystemExit(f"--paths: not in original/: {missing[:5]}")
+    else:
+        srcs = [s for s in sorted((original / args.only).rglob("*")) if s.is_file()]
     pending = []
-    for src in sorted((original / args.only).rglob("*")):
-        if src.suffix.lower() not in IMAGE_SUFFIXES or not src.is_file():
+    for src in srcs:
+        if src.suffix.lower() not in IMAGE_SUFFIXES:
             continue
         rel = src.relative_to(original)
         if not (hd / rel.with_suffix(".png")).exists():
@@ -254,11 +244,20 @@ def main() -> None:
         while todo := [
             j
             for j in jobs
-            if (j.passes == 0 or max(j.rgb.shape[:2]) <= MAX_ESRGAN_INPUT) and max(j.rgb.shape[:2]) < max(j.target)
+            if not j.fallback
+            and (j.passes == 0 or max(j.rgb.shape[:2]) <= MAX_ESRGAN_INPUT)
+            and max(j.rgb.shape[:2]) < max(j.target)
         ]:
-            esrgan_pass(todo, esrgan, args.gpus, work)
+            esrgan_pass(todo, comfy, args.model, work)
         with ThreadPoolExecutor(FINISH_THREADS) as pool:  # Pillow resize and PNG encode release the GIL
             list(pool.map(finish, jobs))
+        if failed := [j for j in jobs if j.fallback]:
+            new = not (root / FALLBACK_REPORT).exists()
+            with (root / FALLBACK_REPORT).open("a") as fh:
+                if new:
+                    fh.write("dest\tmodel\tesrgan_passes\treason\n")
+                for j in failed:
+                    fh.write(f"{j.dest.relative_to(root)}\t{args.model}\t{j.passes}\t{j.fallback}\n")
         print(f"  {min(start + args.batch, len(pending))}/{len(pending)}", flush=True)
 
 

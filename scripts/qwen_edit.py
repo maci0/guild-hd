@@ -35,7 +35,7 @@ REPAINT_PROMPT = (
 )
 
 
-def graph(image_name: str, prompt: str, seed: int = SEED) -> dict[str, dict[str, object]]:
+def graph(image_name: str, prompt: str, seed: int = SEED, denoise: float = 1.0) -> dict[str, dict[str, object]]:
     enc = {"clip": ["clip", 0], "vae": ["vae", 0], "image1": ["scale", 0]}
     return {
         "unet": {"class_type": "UNETLoader", "inputs": {"unet_name": UNET, "weight_dtype": "default"}},
@@ -72,7 +72,7 @@ def graph(image_name: str, prompt: str, seed: int = SEED) -> dict[str, dict[str,
                 "cfg": CFG,
                 "sampler_name": "euler",
                 "scheduler": "simple",
-                "denoise": 1.0,
+                "denoise": denoise,
             },
         },
         "dec": {"class_type": "VAEDecode", "inputs": {"samples": ["ks", 0], "vae": ["vae", 0]}},
@@ -80,5 +80,5 @@ def graph(image_name: str, prompt: str, seed: int = SEED) -> dict[str, dict[str,
     }
 
 
-def edit(comfy: Comfy, src: Path, prompt: str, seed: int = SEED) -> bytes:
-    return comfy.run(graph(comfy.upload(src), prompt, seed), "save")
+def edit(comfy: Comfy, src: Path, prompt: str, seed: int = SEED, denoise: float = 1.0) -> bytes:
+    return comfy.run(graph(comfy.upload(src), prompt, seed, denoise), "save")

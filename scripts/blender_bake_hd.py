@@ -5,8 +5,9 @@ MANIFEST is [[refined_glb, source_glb, out_glb], ...]; refined_glb is already al
 source_glb (blender_align.py). TRELLIS.2 paints its own base colour from the four rig renders
 (lit, so shading is baked in); this replaces it with the source's textures, Cycles diffuse
 colour baked selected-to-active along the refined surface's normals, TEX_PX square, into the
-refined mesh's own UV atlas. Its normal, roughness and metallic maps stay. Prints
-"OK\trefined" or "FAIL\trefined\terror".
+refined mesh's own UV atlas, in two passes: RAY_FRACTION, then FAR_RAY_FRACTION for the texels the
+first missed. Its normal, roughness and metallic maps stay. Prints "far\trefined\tshare" (texels
+from the far pass, unused atlas space included), then "OK\trefined" or "FAIL\trefined\terror".
 """
 
 import json
@@ -14,10 +15,32 @@ import sys
 import traceback
 
 import bpy
+import numpy as np
 
 TEX_PX = 4096  # the template's texture size (PrimitiveInt node 288)
 RAY_FRACTION = 0.04  # cage extrusion; max ray distance twice it; share of the source's largest extent
+# second pass for the texels the first misses (refined surface further from the source); without
+# it they stay black (inkwell neck, gravestone seams)
+FAR_RAY_FRACTION = 0.25
+MARGIN_PX = 8
 SAMPLES = 1
+
+
+def bake_into(target: bpy.types.Object, img: bpy.types.Image, reach: float, margin: int) -> None:
+    """Source diffuse colour, selected-to-active, into img (the target's active texture node)."""
+    for mat in target.data.materials:
+        nodes = mat.node_tree.nodes
+        node = next(n for n in nodes if n.type == "TEX_IMAGE" and n.name.startswith("hd_bake"))
+        node.image = img
+        nodes.active = node
+    bpy.ops.object.bake(
+        type="DIFFUSE",
+        pass_filter={"COLOR"},
+        use_selected_to_active=True,
+        cage_extrusion=reach,
+        max_ray_distance=reach * 2,
+        margin=margin,
+    )
 
 
 def import_meshes(path: str) -> list[bpy.types.Object]:
@@ -43,26 +66,35 @@ def bake(refined: str, source: str, out: str) -> None:
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = SAMPLES
-    img = bpy.data.images.new("hd_base_color", TEX_PX, TEX_PX, alpha=False)
+    # texels the near pass misses stay at alpha 0; a far pass fills only those
+    near = bpy.data.images.new("hd_base_color", TEX_PX, TEX_PX, alpha=True)
+    far = bpy.data.images.new("hd_far", TEX_PX, TEX_PX, alpha=True)
+    for img in (near, far):
+        img.generated_color = (0.0, 0.0, 0.0, 0.0)
     for mat in target.data.materials:
-        nodes = mat.node_tree.nodes
-        node = nodes.new("ShaderNodeTexImage")
-        node.image = img
-        nodes.active = node
+        mat.node_tree.nodes.new("ShaderNodeTexImage").name = "hd_bake"
     bpy.ops.object.select_all(action="DESELECT")
     for o in src:
         o.select_set(True)
     target.select_set(True)
     bpy.context.view_layer.objects.active = target
-    bpy.ops.object.bake(
-        type="DIFFUSE",
-        pass_filter={"COLOR"},
-        use_selected_to_active=True,
-        cage_extrusion=extent * RAY_FRACTION,
-        max_ray_distance=extent * RAY_FRACTION * 2,
-        margin=8,
-    )
-    img.pack()
+    bake_into(target, near, extent * RAY_FRACTION, margin=0)
+    bake_into(target, far, extent * FAR_RAY_FRACTION, margin=MARGIN_PX)
+    a = np.empty(TEX_PX * TEX_PX * 4, np.float32)
+    b = np.empty_like(a)
+    near.pixels.foreach_get(a)
+    far.pixels.foreach_get(b)
+    a, b = a.reshape(-1, 4), b.reshape(-1, 4)
+    missed = a[:, 3] == 0.0
+    a[missed] = b[missed]
+    a[:, 3] = 1.0
+    print(f"far\t{refined}\t{missed.mean():.4f}", flush=True)  # share of texels from the far pass
+    near.pixels.foreach_set(a.ravel())
+    near.pack()
+    for mat in target.data.materials:
+        next(n for n in mat.node_tree.nodes if n.name.startswith("hd_bake")).image = near
+    bpy.data.images.remove(far)
+    img = near
     for mat in target.data.materials:
         nodes, links = mat.node_tree.nodes, mat.node_tree.links
         bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")

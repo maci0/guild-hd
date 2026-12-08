@@ -597,3 +597,19 @@ Append only. A reversal is a new entry.
   0 failures) and running on spark1 and spark2.
 - **Verified:** gate pass (distance 0.022, precision 1.000, recall 0.999, colour 0.000) and the
   render: staves, hoops and lid kept, silhouette round.
+
+## 2026-12-08: two-pass bake for refined props; 64³ verdict; two more barrels installed
+
+- **Who:** user: "do all the open ones", "run all stuff on the sparks".
+- **Evidence:** one-pass bakes left black wherever the refined surface lay beyond
+  `RAY_FRACTION` of the source (inkwell neck, gravestone top, certificate frame); the far pass
+  fills them (`archive/2026-12-08-refine3d/evidence/bake_two_pass.png`), and the gate's colour
+  score fell to 0.000 on 7 of 8 (`check.one-pass.tsv` against the new `check.tsv`). 64³ inkwell:
+  flat faces cleaner, sloped shoulder flattened, still worse than the source, over 2 h per
+  stage (`inkwell_32_64.png`); 32³ stays.
+- **Changed:** `scripts/blender_bake_hd.py` (`FAR_RAY_FRACTION` pass for missed texels);
+  `ob_MEDIZINFAESSCHEN` and `ob_PULVERFASS` replaced by their refined versions (`barrels.png`,
+  `reports/refine3d.tsv`, replaced models in `archive/2026-12-08-refine3d/replaced/`). Refine
+  clients now run on the Sparks (`refine_runner.sh` in `~/guild-hd-work`); the Blender check stays
+  local: Blender publishes no Linux ARM64 build.
+- **Verified:** renders of all 8 re-baked results; ty, ruff, black, pytest.

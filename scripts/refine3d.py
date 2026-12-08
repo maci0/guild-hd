@@ -117,8 +117,8 @@ def refine_graph(
         "inputs": {"clip_vision_model": [NODE_CLIP_VISION, 0], "fov": FOV_DEG, **{v: [f"in_{v}", 0] for v in VIEWS}},
     }
     graph[NODE_SHAPE]["inputs"] = {"positive": ["views", 0], "negative": ["views", 1], "voxel": ["voxel", 0]}
-    graph[NODE_DECIMATE]["inputs"]["target_face_count"] = DECIMATE_FACES  # type: ignore[index]
-    graph[NODE_SAVE]["inputs"]["filename_prefix"] = f"3d/{prefix}"  # type: ignore[index]
+    graph[NODE_DECIMATE]["inputs"]["target_face_count"] = DECIMATE_FACES  # ty: ignore[invalid-assignment]
+    graph[NODE_SAVE]["inputs"]["filename_prefix"] = f"3d/{prefix}"  # ty: ignore[invalid-assignment]
     return graph
 
 

@@ -24,7 +24,9 @@ def test_rim_is_part_of_the_outline(tmp_path: Path) -> None:
     font = TTFont(out)
     glyphs = font.getGlyphSet()
     pen = BoundsPen(glyphs)
-    glyphs[font.getBestCmap()[ord("H")]].draw(pen)
+    cmap = font.getBestCmap()
+    assert cmap is not None
+    glyphs[cmap[ord("H")]].draw(pen)
     assert pen.bounds is not None
     x0, y0, x1, y1 = pen.bounds
     px = 1000 / 12  # UPM / line height in pixels

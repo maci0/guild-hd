@@ -40,23 +40,30 @@ def fake_bgf() -> SimpleNamespace:
 
 
 def test_materials_follow_footer_order_and_keep_every_face() -> None:
-    gltf = build_glb(fake_bgf(), {"bark": "bark.png"})
+    gltf = build_glb(fake_bgf(), {"bark": "bark.png"})  # ty: ignore[invalid-argument-type]
     assert [m.name for m in gltf.materials] == ["bark", "leaves", UNTEXTURED]
     assert [m.alphaMode for m in gltf.materials] == [OPAQUE, MASK, OPAQUE]  # key flag matched by name
     prims = gltf.meshes[0].primitives
-    assert sum(gltf.accessors[p.indices].count for p in prims) == 9  # 3 faces, none dropped
-    assert [gltf.materials[p.material].pbrMetallicRoughness.baseColorTexture is not None for p in prims] == [
-        True,
-        False,
-        False,
-    ]
+    counts: list[int] = []
+    textured: list[bool] = []
+    for prim in prims:
+        assert prim.indices is not None and prim.material is not None
+        count = gltf.accessors[prim.indices].count
+        pbr = gltf.materials[prim.material].pbrMetallicRoughness
+        assert count is not None and pbr is not None
+        counts.append(count)
+        textured.append(pbr.baseColorTexture is not None)
+    assert sum(counts) == 9  # 3 faces, none dropped
+    assert textured == [True, False, False]
 
 
 def test_axis_flip_and_winding() -> None:
-    gltf = build_glb(fake_bgf(), {})
+    gltf = build_glb(fake_bgf(), {})  # ty: ignore[invalid-argument-type]
     blob = gltf.binary_blob()
     prim = gltf.meshes[0].primitives[1]  # texture index 1: face (0, 1, 2) written a, c, b
-    pos_acc = gltf.accessors[prim.attributes.POSITION]
+    position_index = prim.attributes.POSITION
+    assert position_index is not None
+    pos_acc = gltf.accessors[position_index]
     view = gltf.bufferViews[pos_acc.bufferView]
     pos = np.frombuffer(blob, np.float32, pos_acc.count * 3, view.byteOffset).reshape(-1, 3)
     assert pos[:, 0].tolist() == [0.0, 2.0, 1.0]  # vertices 0, 2, 1

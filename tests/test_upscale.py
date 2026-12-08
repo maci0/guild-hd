@@ -59,7 +59,7 @@ class BlackComfy:
 
 def test_failed_check_falls_back_to_lanczos(tmp_path: Path) -> None:
     job = Job(tmp_path / "s.png", tmp_path / "hd.png", "ui", textured(), None, (128, 128))
-    esrgan_pass([job], BlackComfy(), "m.pth", tmp_path)  # type: ignore[arg-type]
+    esrgan_pass([job], BlackComfy(), "m.pth", tmp_path)  # ty: ignore[invalid-argument-type]
     assert job.passes == 0 and "does not match" in job.fallback
     finish(job)
     with Image.open(job.dest) as im:

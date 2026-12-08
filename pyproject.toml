@@ -18,7 +18,7 @@ package = false
 
 [dependency-groups]
 dev = [
-    "mypy>=2.4.1",
+    "ty==1.3.0",
     "pytest>=9.2.0",
 ]
 
@@ -35,17 +35,8 @@ line-length = 120
 [tool.ruff.lint.isort]
 known-first-party = ["materials", "upscale", "bgf_gltf", "catalog", "fonts", "vectorize", "comfy_workflow", "comfy", "refine3d", "qwen_edit", "prop_check", "pbr_maps", "repaint", "models", "browser_index", "browser_media", "props3d"]
 
-[tool.mypy]
-strict = true
+[tool.ty.environment]
+extra-paths = ["scripts"]
 
-[[tool.mypy.overrides]]
-# No stubs or py.typed published for these; bpy/bmesh exist only inside Blender; torch and the
-# audio models live in the enhance_* scripts' own uv environments, not the project venv.
-module = ["bpy", "bmesh", "mathutils", "europa_1400_tools.*", "pygltflib", "fontTools.*", "cairosvg", "vtracer",
-          "torch", "torch.*", "torchaudio", "torchaudio.*", "soundfile", "huggingface_hub", "LavaSR.*", "audiosr", "comfy_api.*"]
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-# ComfyUI custom node: comfy_api exists only on the ComfyUI host, so its base classes are Any here.
-module = ["guild_voxel"]
-disallow_subclassing_any = false
+[tool.ty.analysis]
+allowed-unresolved-imports = ["bpy", "bmesh", "mathutils", "europa_1400_tools.**", "pygltflib", "fontTools.**", "cairosvg", "vtracer", "torch", "torch.**", "torchaudio", "torchaudio.**", "soundfile", "huggingface_hub", "LavaSR.**", "audiosr", "comfy_api.**"]

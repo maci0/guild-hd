@@ -28,8 +28,13 @@ def test_refine_graph_rewires_the_shape_stage() -> None:
     assert g[NODE_SHAPE]["inputs"] == {"positive": ["views", 0], "negative": ["views", 1], "voxel": ["voxel", 0]}
     assert g["voxel"]["inputs"] == {"image": ["in_vox", 0], "resolution": "64"}
     assert g["322"]["inputs"] == {"filename_prefix": "3d/refine_p0001"}
-    links = [v for node in g.values() for v in node["inputs"].values() if isinstance(v, list)]  # type: ignore[attr-defined]
-    assert all(src in g for src, _ in links)
+    for node in g.values():
+        inputs = node["inputs"]
+        assert isinstance(inputs, dict)
+        for link in inputs.values():
+            if isinstance(link, list):
+                src, _ = link
+                assert src in g
     assert template["186"]["inputs"] == {"target_face_count": 700000}  # template untouched
 
 

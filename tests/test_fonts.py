@@ -1,36 +1,32 @@
+from pathlib import Path
+
 import numpy as np
-import numpy.typing as npt
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.ttLib import TTFont
+from PIL import Image
 
-from fonts import ink_masks, otsu
+from fonts import build
 
 
-def glyph(body: int, rim: int | None) -> npt.NDArray[np.uint8]:
-    """12x12 RGBA: a 6x6 opaque square of luminance `body`, optionally ringed by `rim`."""
+def test_rim_is_part_of_the_outline(tmp_path: Path) -> None:
+    # 'H' cell 12x12: an 8x8 dark rim (rows/cols 2-9) around a 6x6 gold body, like the _FONT bank
     im = np.zeros((12, 12, 4), np.uint8)
-    if rim is not None:
-        im[2:10, 2:10] = (rim, rim, rim, 255)
-    im[3:9, 3:9] = (body, body, body, 255)
-    return im
+    im[2:10, 2:10] = (40, 30, 10, 255)
+    im[3:9, 3:9] = (220, 180, 60, 255)
+    im[4, 4] = (90, 70, 20, 255)  # shaded body pixel, in the rim's luminance class
+    bank = tmp_path / "_FONT"
+    bank.mkdir()
+    Image.fromarray(im).save(bank / "_FONT_72.png")
+    out = tmp_path / "f.otf"
 
+    assert build(bank, out, "t") == 1
 
-def test_otsu_splits_two_levels() -> None:
-    values = np.array([20] * 50 + [200] * 50, np.uint8)
-    assert 20 <= otsu(values) < 200
-
-
-def test_rim_is_removed_whichever_side_is_light() -> None:
-    bright_body = ink_masks([glyph(220, 40)])[0]
-    dark_body = ink_masks([glyph(30, 230)])[0]
-    expected = np.zeros((12, 12), bool)
-    expected[3:9, 3:9] = True
-    assert (bright_body == expected).all()
-    assert (dark_body == expected).all()
-
-
-def test_no_rim_keeps_whole_glyph() -> None:
-    # small fonts: darker pixels scattered through pale letters, so both classes touch the edge alike
-    im = np.zeros((12, 12, 4), np.uint8)
-    im[3:9, 3:9] = (200, 200, 120, 255)
-    im[3:9:2, 3:9:2] = (90, 90, 60, 255)
-    mask = ink_masks([im])[0]
-    assert mask.sum() == 36
+    font = TTFont(out)
+    glyphs = font.getGlyphSet()
+    pen = BoundsPen(glyphs)
+    glyphs[font.getBestCmap()[ord("H")]].draw(pen)
+    assert pen.bounds is not None
+    x0, y0, x1, y1 = pen.bounds
+    px = 1000 / 12  # UPM / line height in pixels
+    assert abs((x1 - x0) - 8 * px) < 0.5 * px  # rim columns 2-9 included, not the 6 px body
+    assert abs((y1 - y0) - 8 * px) < 0.5 * px

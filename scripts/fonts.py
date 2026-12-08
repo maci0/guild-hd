@@ -6,7 +6,7 @@ Glyph i of a bank is Windows-1252 code i (A=65, Ä=196, ß=223; checked on glyph
 _FONT, _FONT+1, _FONT+4). Indices reused for icons (coins, AP badge, arrows, building
 badges) stay sprites and are left out. potrace traces outlines from the alpha of the 4x HD
 sprites (hd/gfx/...), smoother than the 10-19 px originals. Writes hd/gfx/fonts/<bank>.otf
-(CFF outlines, monochrome: gold fill dropped).
+(CFF outlines of the opaque pixels, rim included; monochrome).
 """
 
 import re
@@ -32,9 +32,6 @@ FAMILY = "Gilde HD"
 HD_SCALE = 4  # hd/ sprites are 4x the originals (upscale.UI_SCALE)
 # Engine text spacing is not decoded yet; these are visual defaults, not game values.
 GLYPH_GAP_SOURCE_PX = 1  # letter gap added to each bitmap width, in original pixels
-# Light vs dark edge-touch ratio gap, measured on HD sprites: rimmed banks 0.15-0.18,
-# rimless small fonts 0.04-0.10
-RIM_MIN_CONTRAST = 0.12
 SPACE_OF_N = 0.5  # space glyphs ship empty and ~0 wide; advance = this x width of 'n'
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
@@ -79,52 +76,16 @@ def trace(
             parse_path(path.get("d", ""), tpen)
 
 
-def otsu(values: npt.NDArray[np.uint8]) -> int:
-    hist = np.bincount(values.ravel(), minlength=256).astype(np.float64)
-    total, cum, cum_mean, mean = hist.sum(), np.cumsum(hist), np.cumsum(hist * np.arange(256)), 0.0
-    mean = cum_mean[-1] / total
-    between = (mean * cum - cum_mean) ** 2 / np.maximum(cum * (total - cum), 1e-9)
-    return int(between.argmax())
-
-
-def ink_masks(images: list[npt.NDArray[np.uint8]]) -> list[npt.NDArray[np.bool_]]:
-    """Letter-body pixels per glyph.
-
-    Banks draw text differently (_FONT: gold body, dark rim; _FONT+1: dark letters on an opaque
-    light cell; _FONT+4: black body, gold highlights). Opaque pixels split into light and dark
-    at the bank's Otsu threshold; the class touching transparency or the cell edge more is the
-    rim, the other is ink. Classes closer than RIM_MIN_CONTRAST mean no rim.
-    """
-    lums, opaques = [], []
-    for im in images:
-        opaques.append(im[..., 3] >= ALPHA_THRESHOLD)
-        lums.append((im[..., :3] @ np.array([0.299, 0.587, 0.114])).astype(np.uint8))
-    t = otsu(np.concatenate([lum[op] for lum, op in zip(lums, opaques, strict=True)]))
-    touching = {True: [0, 0], False: [0, 0]}  # light? -> [touching edge, total]
-    for lum, op in zip(lums, opaques, strict=True):
-        outside = np.pad(~op, 1, constant_values=True)
-        near = outside[:-2, 1:-1] | outside[2:, 1:-1] | outside[1:-1, :-2] | outside[1:-1, 2:]
-        for light in (True, False):
-            cls = op & ((lum > t) if light else (lum <= t))
-            touching[light][0] += int((cls & near).sum())
-            touching[light][1] += int(cls.sum())
-    ratio = {k: v[0] / max(v[1], 1) for k, v in touching.items()}
-    if abs(ratio[True] - ratio[False]) < RIM_MIN_CONTRAST:
-        return opaques  # no rim (small fonts: pale letters, every pixel near the edge)
-    light_ink = ratio[True] < ratio[False]
-    return [op & ((lum > t) if light_ink else (lum <= t)) for lum, op in zip(lums, opaques, strict=True)]
-
-
 def build(bank: Path, out: Path, style: str) -> int:
     glyphs = {c: bank / f"{bank.name}_{c}.png" for c in TEXT_CODES if (bank / f"{bank.name}_{c}.png").exists()}
     if BASELINE_REF not in glyphs:
         raise ValueError(f"{bank.name}: no 'H' glyph to find the baseline")
-    codes = list(glyphs)
-    images = []
-    for png in glyphs.values():
+    masks = {}
+    for code, png in glyphs.items():
+        # every opaque pixel is ink: _FONT, +2 and +3 draw a dark rim around a gold body whose
+        # shaded strokes fall in the rim's luminance class, so splitting rim from body cut strokes
         with Image.open(png) as im:
-            images.append(np.asarray(im.convert("RGBA")))
-    masks = dict(zip(codes, ink_masks(images), strict=True))
+            masks[code] = np.asarray(im.convert("RGBA"))[..., 3] >= ALPHA_THRESHOLD
     ref = masks[BASELINE_REF]
     line_px = ref.shape[0]
     baseline_px = int(np.nonzero(ref.any(axis=1))[0].max()) + 1

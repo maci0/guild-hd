@@ -12,13 +12,12 @@ now the Ryzen iGPU, which loses the device on 4096 px ESRGAN jobs, so local ESRG
 | flat UI art (60) | vtracer, exact pixel-run fallback (`scripts/vectorize.py`) | done | `hd/**.svg` |
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
-| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | done: 512 installed (third draw included), 139 keep the subdivided model | `hd/resources/objects/**.glb` |
-| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + Real-ESRGAN x4 in ComfyUI (`scripts/repaint.py`), on spark2 (spark1 upscales half of the reinstall); SeedVR2 rejected | reinstalling (`guild-hd-repaint-install`; 2026-12-06 11:47: 195 of 691 passes installed, upscales 681 of 977): the first install wrote 691 black textures, now restored; 286 rejected keep ESRGAN HD | `hd/**.png` in place |
+| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | reviewed 2026-12-08: 429 installed (340 good, 84 fair, 5 readmitted); 88 bad and 134 gate-rejected keep the subdivided model; the 88 are queued for the mesh-conditioned rerun (`refine3d.py`) | `hd/resources/objects/**.glb` |
+| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + Real-ESRGAN x4 in ComfyUI (`scripts/repaint.py`), on spark2; SeedVR2 rejected | reviewed 2026-12-08: 618 installed (572 good, 46 fair); 73 review-rejected (11 of them now UniDAT2 or ATD, `archive/2026-12-08-rerun73`) and 286 gate-rejected keep ESRGAN HD; partial denoise not adopted | `hd/**.png` in place |
 | intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | done | `hd/Movie/*.mkv` |
 | height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | done | `hd/**_height.png`, `_normal.png` |
 | PBR maps, research use only (1458 tiling textures) | CHORD (`scripts/chord.py`), on the DGX Spark | done | `hd/**_chord_*.png` |
-| CHORD normal + metal/roughness in the subdivided HD models | `models.py` embeds them; rebuild runs when the reinstall ends (`guild-hd-repaint-install` execs `.scratch/after-repaint.sh`) | rebuilding after the reinstall: the first rebuild embedded the black textures | `hd/resources/**.glb` |
-| rejected props, third draw (155) | `props3d.py --seed-offset 2`, on spark1 | done: 16 more passed; 512 of 651 props installed, 139 keep the subdivided original | `hd/resources/objects/**.glb` |
+| subdivided HD models (2595 non-TRELLIS) | `models.py`: corner creases, opaque materials flattened onto black, CHORD maps embedded | rebuilt 2026-12-08, 0 failures; replaced models in `archive/2026-12-08-models-corners` | `hd/resources/**.glb` |
 | skies (10) | kept as ESRGAN HD: horizontally tiling cloud bands, not panoramas | decided | |
 | characters (162) + skins (353 + 113 missing parts), vegetation (80), effects (119), tiny (9) and missing (28) textures, animations | need authored rigs, skins, procedural vegetation or simulations; no automatic pass meets the bar | not scheduled | |
 
@@ -30,11 +29,10 @@ with a pinned ComfyUI 0.45.0 in `~/guild-hd-work/comfyui`.
 ## Fonts
 
 Glyph index i is Windows-1252 code i; icon slots (17-20, 64, 91-95, 123, 128-170) stay
-sprites. Outlines are traced from the 4x HD sprite alpha. Ink is chosen per bank: letters are
-a gold body with a dark rim (`_FONT`), a black body with gold highlights (`_FONT+4`) or pale
-without a rim (small fonts), so the rim class (the one touching transparency more by at least
-0.12) is dropped. Letter gap and space width are visual defaults; the engine's spacing is not
-decoded.
+sprites. Outlines are traced from the 4x HD sprite alpha: every opaque pixel is ink, the dark
+rim included (monochrome outlines). Dropping the rim class, as the first build did, cut strokes
+where `_FONT`, `_FONT+2` and `_FONT+3` draw part of a letter in rim colour. Letter gap and space
+width are visual defaults; the engine's spacing is not decoded.
 
 ## SVG
 
@@ -125,6 +123,26 @@ fit from the input's camera (`blender_render_input.py`, framed by the original) 
 interior cells with a local colour change. Thresholds were set from overlays of the first 346
 installed props; 91 failed and fell back to the subdivided model. The check sees one view, so
 parts invented on the far side still pass.
+
+### Mesh-conditioned refine (`scripts/refine3d.py`, experimental)
+
+For props where the edit-then-TRELLIS route invented a shape, `refine3d.py` conditions TRELLIS.2
+on the existing HD model instead: its surface voxels (32³ or 64³) replace the structure stage,
+and four renders from the Pixal3D rig replace the single image. `check` aligns each result,
+bakes the source textures onto it (TRELLIS paints lit colour), renders it beside the source and
+records the alignment distance and `prop_check` scores; `install` takes only reviewed ids that
+also passed the gate, and archives each replaced model.
+
+First three at 32³ (2026-12-08, `.scratch/refine/gen32`, 16 to 30 min each on a Spark):
+
+| id | prop | gate | verdict |
+|---|---|---|---|
+| p0048 | barrel | pass | good: round silhouette, staves and hoops kept |
+| p0033 | inkwell | pass | bad: flat faces lumpy, neck chewed |
+| p0157 | bookshelf | gate (recall 0.673) | bad: case skewed, shelves torn |
+
+32³ voxels hold rounded props and lose flat faces and thin parts, and the gate passed the lumpy
+inkwell, so every result is reviewed from its renders before install.
 
 ## Movies
 
@@ -223,3 +241,61 @@ UniDAT2 stays soft. x4plus, trained on degraded input, removes the grid and shar
 CHORD normals are DirectX convention (green down): against the OpenGL derived maps the green
 channel correlates -0.50 and -0.55 on shingles and rock while red agrees (0.54, 0.27).
 `models.chord_maps` flips green and packs roughness (G) and metalness (B) for glTF.
+
+## Review of all generated assets (2026-12-08)
+
+Every class was judged by eye on contact sheets (original beside HD, plus centre crops), with a
+measurement where one separates good from bad. Verdicts, sheets and every replaced file are in
+`archive/2026-12-08-*/` (`verdicts.tsv` per class); replaced `hd/` files keep their path under
+`replaced/hd/`.
+
+- **42 images the first ESRGAN pass darkened or flattened** (`fix42`): each rerun on spark1 with
+  x4plus, 4xNomosUniDAT2_box and 4xNomos2_hq_atd, one model chosen per class from crop sheets:
+  UniDAT2 for the 22 font and symbol glyphs and 3 effects, ATD for the 16 dark and snow floors,
+  x4plus for one `Kritzelkratz` texture (`choice.tsv`). x4plus alone fell back to Lanczos on 35
+  of the 42. 63 models embedding them were rebuilt.
+- **Props (651)**: of 512 installed TRELLIS models, 340 good, 84 fair, 88 bad (invented spigots,
+  caps and lumps; colours turned dark, brown or black; lost markings; effect meshes and editor
+  helpers that should never have been regenerated). The 88 went back to the subdivided original
+  (`reports/props3d.tsv` status `review-rejected`). Of the 139 the outline gate had rejected,
+  134 were rightly rejected and 5 matched the original (`review-ok`, installed).
+- **Repaints (691)**: first pass on full images: 627 good, 38 fair, 26 bad. A second pass on
+  original-beside-repaint sheets and centre crops found what the first missed: facades whose
+  beams, panels, doors or windows moved; stone turned to polished gold; grey metal turned blue or
+  rusty; maps with invented lakes and woods; white specks painted into black openings (the
+  original's pure-black pixels are near-black in every ESRGAN version, bright in 105 repaints,
+  `black_specks.tsv`). Final: 572 good, 46 fair, 73 bad. The 73 are back on their ESRGAN versions
+  (`review-rejected`). The 16 px gate passes all of these: layout drift by a few cells and
+  recolouring of small parts stay under its thresholds, and no edge-correlation scale tested
+  (64 to 256 px) separated the bad facades from good ones either.
+- **The 73 reverted repaints, upscaled again**: a fresh x4plus pass matches their ESRGAN versions,
+  so the question was only whether another model beats x4plus. Partial-denoise Qwen repaints
+  (`repaint.py --denoise`, 10 ids at 0.35, 0.5, 0.7) keep the layout but stay close to the
+  ESRGAN input up to 0.5, and at 0.7 already redraw (thicker skull outlines); not adopted.
+  UniDAT2 over all 73, ATD over 13 candidates: on most, UniDAT2 turns dither into contour bands
+  and speckle and x4plus stays. 11 moved (`archive/2026-12-08-rerun73/choice.tsv`): UniDAT2 for
+  10 where x4plus invented or lost content (a grid on plain metal, branches in a smoke gradient,
+  a hard grid on a tarp, black glass, muddy rose window, heavy outlines on a sketch) or fell back
+  to Lanczos; ATD for one wood that x4plus turned to grey marble. Two stay x4plus: a plank
+  texture (the others add specks) and `sf_mrwr_30l_1n_Rat_schmalLi`, whose coarse colour dither
+  none of the three handles (fair). 19 models embedding them were rebuilt.
+- **SVG (60)**: all good; regions, centre markers and gradients match.
+- **PBR maps (1458)**: derived height and normal maps usable everywhere. CHORD reads mid-scale
+  relief the derived maps miss (window muntins, bevelled tiles, iron bands); its median tilt is
+  2.7 degrees against 4.9 for the derived maps, and the 47 maps with more than 2% of pixels past 45
+  degrees are real bevels, not errors (`normal_tilt.tsv`).
+- **ESRGAN HD images**: 48 random originals rerun with UniDAT2 and ATD: both turn the originals'
+  dither and compression noise into coloured speckle on stone, plaster and tiles; x4plus
+  denoises. x4plus stays for plain originals. Its weakness is fine grain smoothed away
+  (`MARMOR1B`, `sf_kachel_boden4`).
+- **Fonts**: the old OTFs cut letters where the rim met the body; ink is now every opaque pixel.
+- **Movies**: SeedVR2 output good; frame counts match the originals.
+- **HD models**: 24 random models rendered beside their originals found three faults, fixed in
+  this round: subdivision rounded every crease chain (pentagon floors became ellipses, picture
+  frames pillows), opaque materials showed the upscaler's RGB under a shared colour-keyed
+  texture's alpha (113 materials in 82 BGFs, e.g. the cemetery gate), and one repaint
+  (`mt_AO_rusty_Ai`) striped a machine. `blender_subdivide.py` now creases corner vertices where
+  three creases meet or a crease turns by more than 35 degrees; `models.on_black` flattens such
+  textures onto black, as the engine shows the BMP's key colour.
+- `original/resources/textures/_DYNAMIC/Boden/Erde_high_2.bmp` is 26 bytes short in the game
+  data; its last row is missing in every version.

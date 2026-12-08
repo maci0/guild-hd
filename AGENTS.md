@@ -8,7 +8,8 @@ AGENTS.md.
 
 - `scripts/extract.py`: game install -> `original/`, pinned `europa-1400-tools` decoders per
   file; failures -> `reports/extract-failures.tsv`.
-- `scripts/upscale.py`: every `.bmp`/`.png` in `original/` -> lossless PNG in `hd/`.
+- `scripts/upscale.py`: every `.bmp`/`.png` in `original/` -> lossless PNG in `hd/`; x4 passes on a
+  ComfyUI server (`comfy.upscale_graph`), Lanczos fallback per image -> `reports/upscale-fallback.tsv`.
 - `scripts/models.py` + `blender_subdivide.py`: every `.bgf` -> subdivided `.glb` in `hd/`.
 - `scripts/materials.py`: BGF material tag parser (colour key flag), shared by both HD passes.
 - `scripts/bgf_gltf.py`: BGF -> glTF for `original/**.glb` and the HD model prep.
@@ -18,6 +19,10 @@ AGENTS.md.
 - `scripts/props3d.py` (+ `blender_render_input.py`, `blender_align.py`, `prop_check.py`,
   `qwen_edit.py`, `comfy.py`, `comfy_workflow.py`, `workflows/`): coarse props -> image edit ->
   TRELLIS.2 -> aligned, gated HD glb.
+- `scripts/refine3d.py` (+ `blender_refine_input.py`, `blender_bake_hd.py`,
+  `comfy_nodes/guild_voxel/`, a ComfyUI custom node): TRELLIS.2 conditioned on an existing model's
+  surface voxels and four rig renders, HD textures baked on; `check` gates, `install` takes reviewed ids
+  and archives the replaced model -> `reports/refine3d.tsv`; experimental.
 - `scripts/video.py`: movies -> SeedVR2 -> `hd/Movie/*.mkv`.
 - `scripts/repaint.py`: unique-layout textures, painted 2D, foliage -> Qwen repaint + ESRGAN, gated.
 - `scripts/pbr_maps.py`: derived height/normal maps; `scripts/chord.py`: CHORD PBR maps
@@ -32,7 +37,9 @@ AGENTS.md.
   `reports/browser/` (`scripts/browser_media.py`); served by `scripts/serve.ts` (Bun, 127.0.0.1,
   HTTP Range). HTML and CSS pass `vnu` (`--css` for the stylesheet).
 - `docs/provenance.md`: provenance ledger; every change to a deliverable gets an entry.
-- Generated, gitignored: `original/`, `hd/`, `reports/`, `.scratch/`, `.venv/`.
+- Generated, gitignored: `original/`, `hd/`, `reports/`, `.scratch/`, `.venv/`, `archive/`.
+- `archive/<date>-<reason>/`: every replaced `hd/` file under `replaced/hd/<same path>`, plus the
+  verdicts and candidates behind the change; never deleted.
 
 ## Rules
 

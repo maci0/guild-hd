@@ -470,3 +470,118 @@ Append only. A reversal is a new entry.
   - 15 low-contrast textures (14 `_DYNAMIC` snow ground, 1 `Kritzelkratz`): mean kept, grain
     smoothed away.
   Not fixed yet. `lspci` on 2026-12-08 still lists only the RX 7900 XTX and the Radeon 610M.
+
+## 2026-12-08: upscale.py runs its x4 passes on ComfyUI, with a per-image Lanczos fallback
+
+- **Who:** user: "fix the 42 then continue on the spark systems. use the best models."
+- **Why:** the 6900 XT is gone and the iGPU loses its Vulkan device on 4096 px jobs; the Sparks
+  serve the same Real-ESRGAN x4plus weights through ComfyUI. One bad output used to abort the run.
+- **Changed:** `scripts/upscale.py` (`--comfy`, `--model`, `--out`, `--paths`; an output failing
+  `check_upscale` finishes with Lanczos from its last good pass and gets a row in
+  `reports/upscale-fallback.tsv`), `scripts/comfy.py` (`upscale_graph`), `scripts/repaint.py`
+  (its x4 step uses `upscale_graph`), README install lines, `.gitignore` (`archive/`).
+- **Verified:** `tests/test_upscale.py`; gate green (black, ruff, mypy, pytest).
+
+## 2026-12-08: the 42 darkened or flattened ESRGAN images rebuilt with a model per class
+
+- **Who:** user: "fix the 42".
+- **Evidence:** each of the 42 (`.scratch/probe/hd_vs_orig.tsv`) rerun on spark1 with
+  RealESRGAN_x4plus, 4xNomosUniDAT2_box and 4xNomos2_hq_atd; crop sheets per class. x4plus failed
+  `check_upscale` on 35 of 42. Chosen: UniDAT2 for 25 (glyphs, symbols, 3 effects), ATD for 16
+  (dark and snow floors), x4plus for 1 (`archive/2026-12-08-fix42/choice.tsv`).
+- **Changed:** 42 `hd/` PNGs; 63 models embedding them rebuilt (`rebuilt-models.tsv`). Old files
+  and all candidates in `archive/2026-12-08-fix42/`.
+- **Verified:** `hd_vs_orig.py` rerun 2026-12-08: 6210 checked, 8 flagged (was 42), all `_FONT+3`
+  glyphs that are black strokes with gold highlights; side by side with the originals and the
+  x4plus and ATD candidates they match (`archive/2026-12-08-fix42/glyph8_00.png`): the near-black means make
+  the ratio test unstable. Browser index rebuilt.
+
+## 2026-12-08: props review; 88 TRELLIS models reverted, 5 gate rejections readmitted
+
+- **Who:** user: "look at all generated assets yourself and give a verdict again".
+- **Evidence:** renders of all 651 props, original beside regenerated
+  (`archive/2026-12-08-props3d-bad-verdict/all-verdicts.tsv`, one note per prop): 340 good,
+  84 fair, 88 bad; of 139 gate rejections 134 right, 5 matching the original.
+- **Changed:** 88 `hd/` glbs back to the subdivided original (`review-rejected` rows in
+  `reports/props3d.tsv`; replaced files in `archive/2026-12-08-props3d-bad-verdict/replaced/`);
+  5 TRELLIS models installed (`review-ok`; `archive/2026-12-08-props3d-readmit/`).
+- **Verified:** `browser_index.latest_status` shows the new statuses.
+
+## 2026-12-08: repaint review, two passes; 73 repaints back on ESRGAN
+
+- **Who:** user: "some are good some not so good. some need to be generated again".
+- **Evidence:** first pass on full images: 26 bad (`archive/2026-12-08-repaint-review/`). Second
+  pass on original-beside-repaint sheets and centre crops of all 665 kept, plus the share of the
+  original's pure-black pixels that are bright in the repaint (ESRGAN: about 0; 105 repaints over
+  1% and three times their ESRGAN version, `evidence/black_specks.tsv`): 47 more bad, 33 more fair
+  (`archive/2026-12-08-repaint-rereview/verdicts.tsv`, one note each). Final 572 good, 46 fair,
+  73 bad.
+- **Changed:** 73 `hd/` PNGs replaced by `.scratch/repaint/esrgan/` copies
+  (`.scratch/review/revert_repaints.sh`), `review-rejected` rows in `reports/repaint.tsv`; the 44
+  models of the first 26 rebuilt (`rebuilt-models.tsv`), the rest in the full model rebuild below.
+- **Verified:** every reverted file is byte-identical to its ESRGAN copy; latest status
+  `review-rejected` for all 73.
+
+## 2026-12-08: fonts traced from every opaque pixel
+
+- **Who:** found in the font review (user: "look at all generated assets").
+- **Evidence:** OTF renders of all six banks: the rim-class drop cut strokes in `_FONT`,
+  `_FONT+2`, `_FONT+3`.
+- **Changed:** `scripts/fonts.py` (Otsu ink split removed), `tests/test_fonts.py`
+  (`test_rim_is_part_of_the_outline`, fails on the old code); `hd/gfx/fonts/*.otf` rebuilt, old
+  ones in `archive/2026-12-08-fonts-rim/`.
+- **Verified:** renders show complete letters in all six banks; pytest.
+
+## 2026-12-08: SVG, PBR map, movie and plain-ESRGAN reviews (no change)
+
+- **Who:** user: "look at all generated assets yourself and give a verdict again".
+- **Evidence:** SVG: 60 good (`archive/2026-12-08-svg-review/`). PBR: 24-texture sheets and tilt
+  statistics of all 1458 normal maps (`archive/2026-12-08-pbr-review/`). Plain ESRGAN: 48 random
+  originals rerun with UniDAT2 and ATD on spark2; both turn dither into coloured speckle
+  (`archive/2026-12-08-upscaler-originals/`), x4plus stays. Movies: frame counts match.
+- **Changed:** docs/regen.md review section only.
+
+## 2026-12-08: model rebuild with corner creases and opaque materials flattened onto black
+
+- **Who:** found in the HD model review (24 random models rendered beside their originals).
+- **Evidence:** `ub_BODEN_RAEUBERLAGER_CHEFZELT` pentagon subdivided into an ellipse,
+  `ub_BILD_C_SITZUNGSSAAL` into a pillow; `ob_FRIEDHOFSTOR` showed upscaler noise between its bars:
+  its BGF draws `mt_AO_TorFriedhof_Aa` without the colour-key flag that 14 other BGFs set
+  (`.scratch/review/bgf_tags.py`), 113 such materials in 82 BGFs (`opaque_keyed.tsv`).
+  Properties bit 1 (`d3_ReadMatProperties`, field 0xc5) is not transparency: it is set on
+  character skins; its meaning stays unknown.
+- **Changed:** `scripts/blender_subdivide.py` (vertex creases where three creases meet or a crease
+  turns past 35 degrees), `scripts/models.py` (`on_black`), `tests/test_models_link.py`. All 2595
+  non-TRELLIS `hd/` glbs moved to `archive/2026-12-08-models-corners/replaced/` and rebuilt; the
+  429 installed TRELLIS props untouched (`protected.txt`).
+- **Verified:** 12 test models rendered original / old / new (`sheet_00.png`, `sheet2_00.png`):
+  corners kept, gate black between bars, building, hedge and characters unchanged; pytest.
+
+## 2026-12-08: refine3d check and install stages; first 32³ verdicts
+
+- **Who:** user: "we also need a way to generater higher poly models based on existing models",
+  "Things that are obviously ugly you should regenerate differently probably".
+- **Evidence:** p0048 (barrel), p0033 (inkwell), p0157 (bookshelf) refined at 32³ on spark1,
+  checked with the new stage (`.scratch/refine/gen32/check.tsv`, renders in `render/`): barrel
+  good; inkwell passes the gate (precision 0.978, recall 0.999) with lumpy faces; bookshelf gated
+  (recall 0.673), case skewed. The 64³ barrel run was cancelled on spark1; the 64³ inkwell is
+  still running there.
+- **Changed:** `scripts/refine3d.py` (`check`, `install`: gate-passed, reviewed ids only, replaced
+  model archived, `reports/refine3d.tsv`), `tests/test_refine3d.py`, docs/regen.md, AGENTS.md.
+  Nothing installed yet.
+- **Verified:** pytest (install archives the replaced model; refuses a gate reject and moves
+  nothing), ruff, black, mypy; the check stage run on the three results above.
+
+## 2026-12-08: 11 reverted repaints moved from x4plus to UniDAT2 or ATD
+
+- **Who:** user: "Things that are obviously ugly you should regenerate differently probably".
+- **Evidence:** the 73 review-rejected repaints' originals upscaled on spark2 with x4plus and
+  UniDAT2 (all 73) and ATD (13 candidates); sheets original / current HD / candidates, then
+  centre crops (`archive/2026-12-08-rerun73/evidence/`, all candidates in `candidates/`). Fresh
+  x4plus matched the current HD; it fell back to Lanczos on 6 (`fallback.tsv`). Partial-denoise
+  pilot on 10 ids (`archive/2026-12-08-repaint-denoise-pilot/crop_00.png`): not adopted.
+- **Changed:** 10 hd textures now UniDAT2, 1 ATD (`choice.tsv`); the replaced files and the 19
+  models embedding them (`rebuilt-models.tsv`) in `archive/2026-12-08-rerun73/replaced/`;
+  `scripts/repaint.py` `--denoise` and `scripts/qwen_edit.py` `denoise` (pilot only); docs/regen.md.
+- **Verified:** models.py built 19, 0 failures; four rebuilt models rendered old beside new
+  (`evidence/models_old_new.png`): the smoke pipe lost the invented grid, the rest unchanged.

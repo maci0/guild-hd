@@ -443,3 +443,30 @@ Append only. A reversal is a new entry.
   XTX and the Radeon 610M.
 - **Changed:** docs/regen.md: repaint, props and HD-model rows; the Repaint section records the
   upscale check and the wasted rejected-repaint upscales.
+
+## 2026-12-07: reinstall and model rebuild finished; scan of all HD images
+
+- **Who:** user: "Status?" / "status ?".
+- **Finished 2026-12-06:** `guild-hd-repaint-install` ended 12:46: reports/repaint.tsv judges 977
+  of 977, 691 ok, 286 rejected. `.scratch/after-repaint.sh` rebuilt the models:
+  reports/models-rebuild.log "built 2512, 0 failures, 156 material slots without a texture",
+  "models exit=0". `uv run scripts/browser_index.py` rerun 2026-12-07: output unchanged.
+- **Verified:** `.scratch/probe/installed_check.py`: all 691 installed hd/ PNGs pass
+  `upscale.check_upscale` against their repaint. `.scratch/probe/glb_dark.py 40 7` plus
+  `VERWALTUNGSHAUS___.glb`: 166 base-colour images in 41 HD glbs, one near-black (below);
+  VERWALTUNGSHAUS images mean 24-121.
+- **Found:** `.scratch/probe/hd_vs_orig.py` (hd/ vs original/, both on black through the HD alpha,
+  installed repaints skipped; flags HD mean or luminance std below 0.25x the original's) flags 42
+  of 6137 (`.scratch/probe/hd_vs_orig.tsv`), all from the ESRGAN pass of 2026-12-01, before the
+  6900 XT dropped out, so not the lost-device fault:
+  - 22 font and symbol glyphs (`_FONT+3`, `_FONT+4`, `_EXTRA_SYMBOLS`): glyph RGB darkened, three
+    tiny glyphs (`_FONT+3_45`, `_58`, `_61`, 1-5 px wide) black. The game fonts ship as OTF
+    (`scripts/fonts.py`); these PNGs are the ESRGAN copies.
+  - 3 dark effects lost to near black: `fx_stau_01a_1n_an1` (mean 11.7 -> 0.1, embedded in the
+    cathedral `ub_LICHTKEGEL_*` glbs), `fx_dunk_01a_1n_dunkelheit` (8 -> 0.3), and one more in
+    `Effekte/` with mean kept but contrast changed.
+  - 2 dark stone floors darkened (`BD_BODN_08a_1N_ErdeInnenSteinchen` 24 -> 6,
+    `sf_Boden_WH_KELLER_Russ_01` 14 -> 1.4).
+  - 15 low-contrast textures (14 `_DYNAMIC` snow ground, 1 `Kritzelkratz`): mean kept, grain
+    smoothed away.
+  Not fixed yet. `lspci` on 2026-12-08 still lists only the RX 7900 XTX and the Radeon 610M.

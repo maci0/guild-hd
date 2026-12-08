@@ -585,3 +585,15 @@ Append only. A reversal is a new entry.
   `scripts/repaint.py` `--denoise` and `scripts/qwen_edit.py` `denoise` (pilot only); docs/regen.md.
 - **Verified:** models.py built 19, 0 failures; four rebuilt models rendered old beside new
   (`evidence/models_old_new.png`): the smoke pipe lost the invented grid, the rest unchanged.
+
+## 2026-12-08: first refine3d install (p0048 barrel); refine batch over the 88 rejected props
+
+- **Who:** user: "we also need a way to generater higher poly models based on existing models".
+- **Evidence:** renders source beside refined bake and `check.tsv` scores for p0006, p0038,
+  p0044, p0048 (`archive/2026-12-08-refine3d/evidence/`); verdicts in docs/regen.md.
+- **Changed:** `hd/resources/objects/Accessoires/Kisten_usw/ob_GROSSES_VORRATSFASS.glb` is the
+  refined barrel (`reports/refine3d.tsv`); the subdivided model it replaced is in
+  `archive/2026-12-08-refine3d/replaced/`. The other 82 props are rendered (`refine3d.py render`,
+  0 failures) and running on spark1 and spark2.
+- **Verified:** gate pass (distance 0.022, precision 1.000, recall 0.999, colour 0.000) and the
+  render: staves, hoops and lid kept, silhouette round.

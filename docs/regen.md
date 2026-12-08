@@ -12,7 +12,7 @@ now the Ryzen iGPU, which loses the device on 4096 px ESRGAN jobs, so local ESRG
 | flat UI art (60) | vtracer, exact pixel-run fallback (`scripts/vectorize.py`) | done | `hd/**.svg` |
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
-| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | reviewed 2026-12-08: 429 installed (340 good, 84 fair, 5 readmitted); 88 bad and 134 gate-rejected keep the subdivided model; the 88 are queued for the mesh-conditioned rerun (`refine3d.py`) | `hd/resources/objects/**.glb` |
+| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | reviewed 2026-12-08: 429 installed (340 good, 84 fair, 5 readmitted); 88 bad and 134 gate-rejected keep the subdivided model; the 88 rerun through `refine3d.py` (mesh-conditioned), 1 installed so far | `hd/resources/objects/**.glb` |
 | unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + Real-ESRGAN x4 in ComfyUI (`scripts/repaint.py`), on spark2; SeedVR2 rejected | reviewed 2026-12-08: 618 installed (572 good, 46 fair); 73 review-rejected (11 of them now UniDAT2 or ATD, `archive/2026-12-08-rerun73`) and 286 gate-rejected keep ESRGAN HD; partial denoise not adopted | `hd/**.png` in place |
 | intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | done | `hd/Movie/*.mkv` |
 | height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | done | `hd/**_height.png`, `_normal.png` |
@@ -133,16 +133,24 @@ bakes the source textures onto it (TRELLIS paints lit colour), renders it beside
 records the alignment distance and `prop_check` scores; `install` takes only reviewed ids that
 also passed the gate, and archives each replaced model.
 
-First three at 32³ (2026-12-08, `.scratch/refine/gen32`, 16 to 30 min each on a Spark):
+Results at 32³ so far (2026-12-08, `.scratch/refine/gen32`; 72 s to 22 min per prop on a Spark,
+16 to 30 min on spark1 while it shared the GPU; renders and scores in
+`archive/2026-12-08-refine3d/evidence/`):
 
 | id | prop | gate | verdict |
 |---|---|---|---|
-| p0048 | barrel | pass | good: round silhouette, staves and hoops kept |
+| p0048 | barrel (`ob_GROSSES_VORRATSFASS`) | pass | good: round silhouette, staves and hoops kept; installed |
+| p0038 | book (`so_BUCH_ROT`) | pass | fair: shape kept, spine edges ragged; no better than the subdivided model |
 | p0033 | inkwell | pass | bad: flat faces lumpy, neck chewed |
+| p0006 | gravestone (`ub_GRABSTEIN_B`) | pass | bad: rounded top flattened, slab split in two, black seams |
 | p0157 | bookshelf | gate (recall 0.673) | bad: case skewed, shelves torn |
+| p0044 | certificate frame (`ub_URKUNDE_A`) | gate (precision 0.936) | bad: frame thickened, black where the bake missed |
 
-32³ voxels hold rounded props and lose flat faces and thin parts, and the gate passed the lumpy
-inkwell, so every result is reviewed from its renders before install.
+32³ voxels hold rounded props and lose flat faces and thin parts, and the gate passed two of
+the bad ones, so every result is reviewed from its renders before install. Where the refined
+surface lies beyond the bake's ray reach (`blender_bake_hd.RAY_FRACTION`) it stays black. The
+remaining 82 of the 88 review-rejected props run on both Sparks; a 64³ inkwell on spark1 tests
+whether resolution fixes flat faces (over 2 h per stage).
 
 ## Movies
 

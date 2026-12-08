@@ -613,3 +613,19 @@ Append only. A reversal is a new entry.
   clients now run on the Sparks (`refine_runner.sh` in `~/guild-hd-work`); the Blender check stays
   local: Blender publishes no Linux ARM64 build.
 - **Verified:** renders of all 8 re-baked results; ty, ruff, black, pytest.
+
+## 2026-12-09: refine3d over all 88 review-rejected props; 14 installed
+
+- **Who:** user: "we also need a way to generater higher poly models based on existing models",
+  "do all the open ones", "run all stuff on the sparks".
+- **Evidence:** all 88 refined at 32³ on spark1 and spark2 (`refine_runner.sh`, 0 failures),
+  checked locally with the two-pass bake, each judged from source-beside-refined renders
+  (`archive/2026-12-08-refine3d/evidence/batch*.png`, verdicts in `verdicts.tsv`, scores in
+  `check.tsv`): 14 good, 27 fair, 40 bad, 7 effect meshes and editor helpers skipped. The gate
+  passed 16 of the 40 bad. Tall posts: `TREPPENPFEILER_GEHEIM_Ad` raw output 4.7:1 against the
+  source's 5.4:1, aligned at 77% of the height (`.scratch/refine/bbox.py` over source, raw and
+  baked glbs).
+- **Changed:** 14 `hd/` props replaced by their refined versions (`reports/refine3d.tsv`); the
+  subdivided models they replaced in `archive/2026-12-08-refine3d/replaced/`; docs/regen.md.
+- **Verified:** `reports/refine3d.tsv` and the archive both list 14 models; every installed id
+  passed the gate.

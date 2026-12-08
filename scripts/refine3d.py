@@ -15,7 +15,8 @@ Stages (each skips finished items):
            python3 scripts/refine3d.py remote --inputs DIR --out DIR --object-info FILE
            runs the props3d TRELLIS.2 template with its structure stage and single-image
            conditioning replaced by those inputs; writes <out>/<id>.glb and <id>.done
-           (or <id>.failed).
+           (or <id>.failed). scripts/refine_runner.sh runs it detached on a Spark over
+           ~/guild-hd-work/refine-in (inputs pushed with rsync -L), after the queue empties.
   check    local: uv run scripts/refine3d.py check --gen DIR
            every <DIR>/<id>.glb is aligned onto its HD source (blender_align.py), given the
            source's textures (blender_bake_hd.py) and rendered beside the source from the

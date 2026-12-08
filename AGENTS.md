@@ -19,7 +19,7 @@ AGENTS.md.
 - `scripts/props3d.py` (+ `blender_render_input.py`, `blender_align.py`, `prop_check.py`,
   `qwen_edit.py`, `comfy.py`, `comfy_workflow.py`, `workflows/`): coarse props -> image edit ->
   TRELLIS.2 -> aligned, gated HD glb.
-- `scripts/refine3d.py` (+ `blender_refine_input.py`, `blender_bake_hd.py`,
+- `scripts/refine3d.py` (+ `blender_refine_input.py`, `blender_bake_hd.py`, `refine_runner.sh`,
   `comfy_nodes/guild_voxel/`, a ComfyUI custom node): TRELLIS.2 conditioned on an existing model's
   surface voxels and four rig renders, HD textures baked on; `check` gates, `install` takes reviewed ids
   and archives the replaced model -> `reports/refine3d.tsv`; experimental.

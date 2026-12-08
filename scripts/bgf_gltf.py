@@ -156,17 +156,18 @@ def build_glb(bgf: Bgf, uris: dict[str, str]) -> GLTF2:
     mesh = Mesh(name=bgf.path.stem)
     for tex, (idx, pos, nrm, uv) in sorted(primitives(bgf).items()):
         slot = slot_list[tex] if tex < len(slot_list) else Slot(UNTEXTURED, False)
+        pbr = PbrMetallicRoughness(metallicFactor=0.0, roughnessFactor=1.0)
         material = Material(
             name=slot.name,
             doubleSided=True,
             alphaMode=MASK if slot.color_key else OPAQUE,
             alphaCutoff=ALPHA_CUTOFF if slot.color_key else None,
-            pbrMetallicRoughness=PbrMetallicRoughness(metallicFactor=0.0, roughnessFactor=1.0),
+            pbrMetallicRoughness=pbr,
         )
         if slot.name in uris:
             gltf.images.append(Image(uri=uris[slot.name]))
             gltf.textures.append(Texture(source=len(gltf.images) - 1))
-            material.pbrMetallicRoughness.baseColorTexture = TextureInfo(index=len(gltf.textures) - 1)
+            pbr.baseColorTexture = TextureInfo(index=len(gltf.textures) - 1)
         gltf.materials.append(material)
         mesh.primitives.append(
             Primitive(

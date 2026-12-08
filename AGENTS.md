@@ -43,3 +43,10 @@ AGENTS.md.
 - Format facts come from the guild-rebrew decomp or the pinned community parsers; cite the
   function or file in a code comment.
 - Run Blender with a PATH free of home-directory interpreters (`models.py` does this).
+- `models.py` skips existing outputs, so a rebuild deletes the `hd/` glbs it should replace first.
+  Never delete generated models: paths whose latest `reports/props3d.tsv` status is `ok` or
+  `review-ok`, and paths in `reports/refine3d.tsv` with status `installed`. Move the others to
+  `archive/<date>-<reason>/replaced/`.
+- Blender publishes no Linux ARM64 release (download.blender.org, 4.5 to 5.3), so Blender steps
+  (`models.py`, `refine3d.py check`, props3d install) run locally; GPU stages and their ComfyUI
+  clients run on the Sparks.

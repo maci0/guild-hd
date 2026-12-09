@@ -290,7 +290,8 @@ measurement where one separates good from bad. Verdicts, sheets and every replac
   panes, speckled rose-window glass, soft skull lines), each better than the x4plus it replaced.
   The ATD wood (`hz_flch_22a_2n_hellmitastloch`, 64 px source) was posterized into flat patches,
   as was UniDAT2; it is now a Lanczos base plus the x4plus detail finer than one source texel
-  (`wood_cand.py` there), keeping the source colour, grain layout and knot.
+  (`wood_cand.py` there, wrap-padded so it tiles like its source), keeping the source colour,
+  grain layout and knot.
 - **SVG (60)**: all good; regions, centre markers and gradients match.
 - **PBR maps (1458)**: derived height and normal maps usable everywhere. CHORD reads mid-scale
   relief the derived maps miss (window muntins, bevelled tiles, iron bands); its median tilt is

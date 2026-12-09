@@ -688,3 +688,18 @@ Append only. A reversal is a new entry.
   ATD version in `replaced/`. No model rebuild: the only model using it, `ob_HOBEL`, is a props3d
   regeneration with its own texture. docs/regen.md.
 - **Verified:** `hd_vs_orig.py` on the new texture: 0 fail; sheet read at full size and crop.
+
+## 2026-12-09: wood texture rebuilt with wrapped edges; tiling checked on all 11 swaps
+
+- **Who:** user: "fix all" (open item: tiling of the new wood texture).
+- **Evidence:** `archive/2026-12-09-wood-detail/seam.py` (edge difference over neighbour step,
+  both images box-resized to 64 px) on the first detail-transfer wood: y 3.8 against the source's
+  0.94, because its Lanczos resize and blur did not wrap. Rebuilt from a wrap-padded source and a
+  wrap-padded blur: x 5.68, y 0.92 against the source's 5.26, 0.94; 2x2 tiling sheet
+  `evidence/tile2_orig_nowrap_wrap.png`. The other 10 swaps track their sources within 0.9 (all
+  went through `upscale.py`, which wrap-pads).
+- **Changed:** `hd/resources/textures/Holz/hz_flch_22a_2n_hellmitastloch.png` replaced by the
+  wrapped version; the unwrapped one kept as `candidates/x4detail-nowrap.png`. `browser/index.html`
+  declares an empty icon (the browser requested `/favicon.ico` and logged a 404);
+  `.playwright-mcp/` (browser-test console logs) ignored.
+- **Verified:** seam scores above; 2x2 sheet read; `vnu` on `browser/index.html`: no errors.

@@ -4,7 +4,8 @@ Usage: uv run scripts/browser_index.py   (needs reports/catalog.sqlite; run brow
 for thumbnails and browser-playable copies), then `bun scripts/serve.ts` and open
 http://127.0.0.1:8000/browser/ (browsers block fetch() from file:// pages).
 
-Writes reports/browser-index.json: per asset its catalog fields, repaint/props status, grid
+Writes reports/browser-index.json: per asset its catalog fields, repaint/props status (`refined`
+when reports/refine3d.tsv installed a refined model), grid
 thumbnail and the paths (relative to the project root) of the original and every HD output and
 browser copy that exists.
 """
@@ -26,6 +27,15 @@ def latest_status(tsv: Path, path_col: int, status_col: int) -> dict[str, str]:
             f = line.split("\t")
             out[f[path_col]] = f[status_col]  # later rows win
     return out
+
+
+def statuses(root: Path) -> dict[str, str]:
+    """Catalog path -> latest repaint, refine3d or props3d status, in that order of precedence."""
+    refine = latest_status(root / "reports/refine3d.tsv", 1, 2)  # hd-relative .glb paths
+    refined = {Path(k).with_suffix(".bgf").as_posix(): "refined" for k, v in refine.items() if v == "installed"}
+    return (
+        latest_status(root / "reports/props3d.tsv", 1, 2) | refined | latest_status(root / "reports/repaint.tsv", 1, 2)
+    )
 
 
 def outputs(root: Path, rel: str, kind: str) -> dict[str, str]:
@@ -57,8 +67,7 @@ def main() -> None:
     rows = sqlite3.connect(root / "reports/catalog.sqlite").execute(
         f"select {FIELDS} from assets order by path like '<missing>%', path"
     )
-    repaint = latest_status(root / "reports/repaint.tsv", 1, 2)
-    props = latest_status(root / "reports/props3d.tsv", 1, 2)
+    status = statuses(root)
     assets = []
     for path, kind, action, tool, reason, width, height, tris, rate, seconds in rows:
         missing = path.startswith("<missing>")
@@ -70,7 +79,7 @@ def main() -> None:
                 "a": action,
                 "t": tool,
                 "r": reason,
-                "s": repaint.get(path) or props.get(path) or "",
+                "s": status.get(path, ""),
                 "w": width,
                 "h": height,
                 "tris": tris,

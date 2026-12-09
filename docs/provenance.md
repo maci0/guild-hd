@@ -644,3 +644,16 @@ Append only. A reversal is a new entry.
   docs/regen.md counts now 15 good, 26 fair.
 - **Verified:** `tests/test_refine3d.py` (gated id installs with the flag, a failed id is refused);
   `reports/refine3d.tsv` lists 15 installed rows; ty, ruff, black, pytest.
+
+## 2026-12-09: browser index refreshed; refine3d installs tagged `refined`
+
+- **Who:** user: "and do the re-render" (after the texture swaps and the refine installs).
+- **Evidence:** the old `reports/browser-index.json` predated the props review (47 props still
+  `ok` that `reports/props3d.tsv` now lists `review-rejected`), and the index read status only from
+  `repaint.tsv` and `props3d.tsv`, so the 15 refine3d installs would show `review-rejected` over a
+  refined `hd/` model.
+- **Changed:** `scripts/browser_index.py` `statuses()`: a `reports/refine3d.tsv` row `installed`
+  tags its model `refined`, above the props verdict and below a repaint status; index rebuilt
+  (1042 ok, 5 review-ok, 15 refined, 146 review-rejected, 420 rejected).
+- **Verified:** `tests/test_browser_index.py` (refined overrides review-rejected, others keep
+  theirs); status counts read from the rebuilt index; ty, ruff, black, pytest.

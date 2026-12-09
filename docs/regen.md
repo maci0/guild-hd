@@ -13,7 +13,7 @@ now the Ryzen iGPU, which loses the device on 4096 px ESRGAN jobs, so local ESRG
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
 | coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | reviewed 2026-12-08: 429 installed (340 good, 84 fair, 5 readmitted); 88 bad and 134 gate-rejected keep the subdivided model; the 88 rerun through `refine3d.py` (mesh-conditioned): 15 installed, the rest keep the subdivided model | `hd/resources/objects/**.glb` |
-| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + Real-ESRGAN x4 in ComfyUI (`scripts/repaint.py`), on spark2; SeedVR2 rejected | reviewed 2026-12-08: 618 installed (572 good, 46 fair); 73 review-rejected (11 of them now UniDAT2 or ATD, `archive/2026-12-08-rerun73`) and 286 gate-rejected keep ESRGAN HD; partial denoise not adopted | `hd/**.png` in place |
+| unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + Real-ESRGAN x4 in ComfyUI (`scripts/repaint.py`), on spark2; SeedVR2 rejected | reviewed 2026-12-08: 618 installed (572 good, 46 fair); 73 review-rejected (10 of them now UniDAT2, one wood Lanczos plus x4plus detail, `archive/2026-12-08-rerun73`, `archive/2026-12-09-wood-detail`) and 286 gate-rejected keep ESRGAN HD; partial denoise not adopted | `hd/**.png` in place |
 | intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | done | `hd/Movie/*.mkv` |
 | height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | done | `hd/**_height.png`, `_normal.png` |
 | PBR maps, research use only (1458 tiling textures) | CHORD (`scripts/chord.py`), on the DGX Spark | done | `hd/**_chord_*.png` |
@@ -285,7 +285,12 @@ measurement where one separates good from bad. Verdicts, sheets and every replac
   a hard grid on a tarp, black glass, muddy rose window, heavy outlines on a sketch) or fell back
   to Lanczos; ATD for one wood that x4plus turned to grey marble. Two stay x4plus: a plank
   texture (the others add specks) and `sf_mrwr_30l_1n_Rat_schmalLi`, whose coarse colour dither
-  none of the three handles (fair). 19 models embedding them were rebuilt.
+  none of the three handles (fair). 19 models embedding them were rebuilt. Reviewed by eye
+  2026-12-09 (`archive/2026-12-09-wood-detail/verdicts.tsv`): 7 good, 3 fair (blotchy window
+  panes, speckled rose-window glass, soft skull lines), each better than the x4plus it replaced.
+  The ATD wood (`hz_flch_22a_2n_hellmitastloch`, 64 px source) was posterized into flat patches,
+  as was UniDAT2; it is now a Lanczos base plus the x4plus detail finer than one source texel
+  (`wood_cand.py` there), keeping the source colour, grain layout and knot.
 - **SVG (60)**: all good; regions, centre markers and gradients match.
 - **PBR maps (1458)**: derived height and normal maps usable everywhere. CHORD reads mid-scale
   relief the derived maps miss (window muntins, bevelled tiles, iron bands); its median tilt is

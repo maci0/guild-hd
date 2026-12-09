@@ -671,3 +671,20 @@ Append only. A reversal is a new entry.
   (`archive/2026-12-08-rerun73/evidence/nebelrad_uv_streaks.png`).
 - **Changed:** nothing beyond the browser index entry above.
 - **Verified:** the renders and the probe log read in full.
+
+## 2026-12-09: the 11 rerun73 texture swaps reviewed by eye; the ATD wood replaced
+
+- **Who:** user: "look at it by eye".
+- **Evidence:** sheets of original, replaced x4plus and installed texture, full and centre crop
+  (`archive/2026-12-09-wood-detail/evidence/swaps11_0{0,1}.png`), verdicts in `verdicts.tsv`
+  there: 7 good, 3 fair, each better than the x4plus it replaced. `hz_flch_22a_2n_hellmitastloch`
+  (r0304, 64x64 source, ATD) bad: grain posterized into flat patches; the UniDAT2 candidate does
+  the same, x4plus draws grey marble cracks, the earlier repaint white and blue paint
+  (`orig_x4plus_unidat2_atd.png`). Lanczos alone is a blur; Lanczos plus the x4plus candidate's
+  luminance detail above a 24 px Gaussian keeps the source colour, grain layout and knot
+  (`orig_atd_lanczos_x4detail.png`).
+- **Changed:** `hd/resources/textures/Holz/hz_flch_22a_2n_hellmitastloch.png` now the detail
+  transfer (`archive/2026-12-09-wood-detail/wood_cand.py`, both candidates in `candidates/`); the
+  ATD version in `replaced/`. No model rebuild: the only model using it, `ob_HOBEL`, is a props3d
+  regeneration with its own texture. docs/regen.md.
+- **Verified:** `hd_vs_orig.py` on the new texture: 0 fail; sheet read at full size and crop.

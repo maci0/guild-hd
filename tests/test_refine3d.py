@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from refine3d import NODE_SHAPE, TILE_COLS, VIEWS, refine_graph, stage_install, tile_voxels
+from refine3d import NODE_SHAPE, TILE_COLS, VIEWS, refine_graph, stage_install, tile_voxels, unstretch
 
 
 def test_tile_layout_matches_the_voxel_node() -> None:
@@ -85,3 +85,9 @@ def test_install_allow_gated_takes_a_gate_reject_but_never_a_failure(tmp_path: P
     stage_install(tmp_path, gen, tmp_path / "ids.txt", tmp_path / "archive/x", True)
     assert (tmp_path / "hd/resources/objects/b.glb").read_bytes() == b"refined b"
     assert (tmp_path / "archive/x/replaced/hd/resources/objects/b.glb").read_bytes() == b"subdivided b"
+
+
+def test_unstretch_scales_each_axis_back_to_the_uniform_scale() -> None:
+    assert unstretch("-15.2,-68.0,38.1\t0.041520") == ""  # norm.txt from before --stretch
+    assert unstretch("0,0,0\t0.0415,0.0415,0.0415") == ""
+    assert unstretch("0,0,0\t0.166,0.083,0.0415") == "0.250000,0.500000,1.000000"

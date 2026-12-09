@@ -1,7 +1,9 @@
 """Blender batch step of scripts/props3d.py: place a generated model where the game's model is.
 
 Run: blender -b --factory-startup -P scripts/blender_align.py -- MANIFEST.json
-MANIFEST is [[generated_glb, original_glb, out_glb], ...]. Image-to-3D output is normalised
+MANIFEST is [[generated_glb, original_glb, out_glb(, "sx,sy,sz")], ...]; the optional fourth
+field scales the generated model per Blender world axis before fitting (refine3d.py: undo a
+stretched input). Image-to-3D output is normalised
 and in its own orientation; the game needs the original's size, position and orientation.
 Both surfaces are sampled; the generated one is centred and scaled to the original's RMS
 radius. Each PCA frame alignment (48 signed axis permutations, rotations only) gets
@@ -19,6 +21,7 @@ import traceback
 import bpy
 import numpy as np
 import numpy.typing as npt
+from mathutils import Matrix
 
 Arr = npt.NDArray[np.float64]
 Fit = tuple[float, float, Arr, Arr]  # distance, scale, rotation, translation
@@ -87,7 +90,7 @@ def signed_permutations() -> list[Arr]:
     return rots
 
 
-def align(gen_path: str, orig_path: str, out_path: str) -> tuple[float, float]:
+def align(gen_path: str, orig_path: str, out_path: str, prescale: str = "") -> tuple[float, float]:
     rng = np.random.default_rng(SEED)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=orig_path)
@@ -96,6 +99,11 @@ def align(gen_path: str, orig_path: str, out_path: str) -> tuple[float, float]:
     for o in list(bpy.context.scene.objects):
         bpy.data.objects.remove(o, do_unlink=True)
     bpy.ops.import_scene.gltf(filepath=gen_path)
+    if prescale:
+        pre = Matrix.Diagonal((*(float(v) for v in prescale.split(",")), 1.0))
+        for o in [o for o in bpy.context.scene.objects if o.parent is None]:
+            o.matrix_world = pre @ o.matrix_world
+        bpy.context.view_layer.update()
     gen = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     src = surface_points(gen, SAMPLES, rng)
 
@@ -119,8 +127,6 @@ def align(gen_path: str, orig_path: str, out_path: str) -> tuple[float, float]:
     m = np.eye(4)
     m[:3, :3] = s * r
     m[:3, 3] = t
-    from mathutils import Matrix
-
     mm = Matrix(m.tolist())
     roots = [o for o in bpy.context.scene.objects if o.parent is None]
     for o in roots:
@@ -133,9 +139,9 @@ def align(gen_path: str, orig_path: str, out_path: str) -> tuple[float, float]:
 def main() -> None:
     with open(sys.argv[sys.argv.index("--") + 1]) as fh:
         manifest = json.load(fh)
-    for gen, orig, out in manifest:
+    for gen, orig, out, *prescale in manifest:
         try:
-            dist, extent = align(gen, orig, out)
+            dist, extent = align(gen, orig, out, *prescale)
             print(f"OK\t{gen}\t{dist:.4f}\t{extent:.3f}", flush=True)
         except Exception as exc:  # noqa: BLE001 - one bad model must not stop the batch; reported
             print(f"FAIL\t{gen}\t{type(exc).__name__}: {exc}".replace("\n", " "), flush=True)

@@ -6,19 +6,23 @@ so the result keeps the original's silhouette and parts.
 
 Stages (each skips finished items):
 
-  render   local: uv run scripts/refine3d.py render --ids FILE [--res 32|64]
+  render   local: uv run scripts/refine3d.py render --ids FILE [--res 32|64] [--stretch S]
            FILE lists props3d ids (.scratch/props/manifest.tsv); the source is hd/<path>.glb.
            blender_refine_input.py writes the rig views and surface voxels; this stage
            composites the views on black and tiles the voxels into <id>.vox.png
-           (comfy_nodes/guild_voxel layout) in .scratch/refine/in<res>/.
+           (comfy_nodes/guild_voxel layout) in .scratch/refine/in<res>/ (in<res>s<S>/ with
+           --stretch: short axes scaled up to S times, so posts and boards span more voxels),
+           with <id>.norm.txt: centre and per-axis scale.
   remote   on the GPU host, stdlib python3, ComfyUI with comfy_nodes/guild_voxel installed:
            python3 scripts/refine3d.py remote --inputs DIR --out DIR --object-info FILE
            runs the props3d TRELLIS.2 template with its structure stage and single-image
            conditioning replaced by those inputs; writes <out>/<id>.glb and <id>.done
            (or <id>.failed). scripts/refine_runner.sh runs it detached on a Spark over
-           ~/guild-hd-work/refine-in (inputs pushed with rsync -L), after the queue empties.
-  check    local: uv run scripts/refine3d.py check --gen DIR
-           every <DIR>/<id>.glb is aligned onto its HD source (blender_align.py), given the
+           ~/guild-hd-work/<IN> (default refine-in; inputs pushed with rsync -L), after the queue
+           empties. ComfyUI saves 3d/refine_<IN>_<id>_*.glb.
+  check    local: uv run scripts/refine3d.py check --gen DIR [--inputs DIR]
+           every <DIR>/<id>.glb is aligned onto its HD source (blender_align.py; a stretch
+           recorded in <inputs>/<id>.norm.txt is undone first), given the
            source's textures (blender_bake_hd.py) and rendered beside the source from the
            input camera into <DIR>/render/<id>.{src,baked}.png; alignment distance and the
            prop_check scores go to <DIR>/check.tsv with a gate verdict. Read the renders:
@@ -71,12 +75,18 @@ def tile_voxels(vox: "npt.NDArray[np.uint8]", res: int) -> "npt.NDArray[np.uint8
     )
 
 
-def stage_render(root: Path, ids_file: Path, res: int) -> None:
+def unstretch(norm: str) -> str:
+    """<id>.norm.txt -> blender_align prescale "sx,sy,sz" undoing a per-axis stretch; "" if uniform."""
+    s = [float(v) for v in norm.split("\t")[1].split(",")]
+    return "" if len(set(s)) == 1 else ",".join(f"{min(s) / v:.6f}" for v in s)
+
+
+def stage_render(root: Path, ids_file: Path, res: int, stretch: float) -> None:
     import numpy as np
     from PIL import Image
 
     work = root / ".scratch/refine"
-    out = work / f"in{res}"  # per resolution: finished ids are skipped
+    out = work / (f"in{res}" if stretch == 1 else f"in{res}s{stretch:g}")  # finished ids are skipped
     out.mkdir(parents=True, exist_ok=True)
     manifest = dict(line.split("\t") for line in (root / ".scratch/props/manifest.tsv").read_text().splitlines())
     ids = ids_file.read_text().split()
@@ -85,7 +95,7 @@ def stage_render(root: Path, ids_file: Path, res: int) -> None:
         for i in ids
         if not (out / f"{i}.vox.png").exists()
     ]
-    results = run_blender("blender_refine_input.py", todo, work, str(res)) if todo else []
+    results = run_blender("blender_refine_input.py", todo, work, str(res), str(stretch)) if todo else []
     for r in results:
         if r[0] != "OK":
             print("FAIL\t" + "\t".join(r[1:]))
@@ -135,7 +145,8 @@ def stage_remote(args: argparse.Namespace) -> None:
         t0 = time.monotonic()
         try:
             uploads = {name: comfy.upload(args.inputs / f"{pid}.{name}.png") for name in (*VIEWS, "vox")}
-            data = comfy.run(refine_graph(template, uploads, args.res, f"refine_{pid}"), NODE_SAVE, output_key="3d")
+            prefix = f"refine_{args.inputs.name}_{pid}"  # refine_runner.sh adopts leftovers by this
+            data = comfy.run(refine_graph(template, uploads, args.res, prefix), NODE_SAVE, output_key="3d")
         except (RuntimeError, TimeoutError, OSError) as exc:  # one model's failure must not stop the run
             if isinstance(exc, urllib.error.URLError) and not isinstance(exc, urllib.error.HTTPError):
                 raise  # server unreachable, not a bad model
@@ -155,7 +166,7 @@ def sources(root: Path) -> dict[str, Path]:
     return {i: root / "hd" / Path(p).with_suffix(".glb") for i, p in (line.split("\t") for line in manifest)}
 
 
-def stage_check(root: Path, gen: Path) -> None:
+def stage_check(root: Path, gen: Path, inputs: Path | None) -> None:
     from prop_check import measure, passes  # numpy/PIL: the remote stage runs on stdlib python3
 
     src = sources(root)
@@ -169,7 +180,11 @@ def stage_check(root: Path, gen: Path) -> None:
         r[1]: r
         for r in run_blender(
             "blender_align.py",
-            [[str(gen / f"{i}.glb"), str(src[i]), str(gen / "aligned" / f"{i}.glb")] for i in ids],
+            [
+                [str(gen / f"{i}.glb"), str(src[i]), str(gen / "aligned" / f"{i}.glb")]
+                + ([unstretch((inputs / f"{i}.norm.txt").read_text().strip())] if inputs else [])
+                for i in ids
+            ],
             work,
         )
     }
@@ -227,6 +242,7 @@ def main() -> None:
     r = sub.add_parser("render")
     r.add_argument("--ids", type=Path, required=True)
     r.add_argument("--res", type=int, choices=(32, 64), default=32)
+    r.add_argument("--stretch", type=float, default=1.0, help="max per-axis stretch of short axes (default 1: none)")
     m = sub.add_parser("remote")
     m.add_argument("--inputs", type=Path, required=True)
     m.add_argument("--out", type=Path, required=True)
@@ -235,6 +251,7 @@ def main() -> None:
     m.add_argument("--res", type=int, choices=(32, 64), default=32)
     c = sub.add_parser("check")
     c.add_argument("--gen", type=Path, required=True, help="remote stage output with <id>.glb")
+    c.add_argument("--inputs", type=Path, help="render stage output with <id>.norm.txt, to undo --stretch")
     i = sub.add_parser("install")
     i.add_argument("--gen", type=Path, required=True)
     i.add_argument("--ids", type=Path, required=True, help="reviewed ids to install")
@@ -246,11 +263,11 @@ def main() -> None:
     )
     args = ap.parse_args()
     if args.stage == "render":
-        stage_render(project_root(), args.ids, args.res)
+        stage_render(project_root(), args.ids, args.res, args.stretch)
     elif args.stage == "remote":
         stage_remote(args)
     elif args.stage == "check":
-        stage_check(project_root(), args.gen.resolve())
+        stage_check(project_root(), args.gen.resolve(), args.inputs.resolve() if args.inputs else None)
     else:
         stage_install(project_root(), args.gen.resolve(), args.ids, args.archive.resolve(), args.allow_gated)
 

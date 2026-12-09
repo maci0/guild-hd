@@ -703,3 +703,25 @@ Append only. A reversal is a new entry.
   declares an empty icon (the browser requested `/favicon.ico` and logged a 404);
   `.playwright-mcp/` (browser-test console logs) ignored.
 - **Verified:** seam scores above; 2x2 sheet read; `vnu` on `browser/index.html`: no errors.
+
+## 2026-12-09: refine3d `--stretch`: thin props span more voxels; pilot on spark1
+
+- **Who:** user: "fix all" (open item: 40 bad and 26 fair refine results, tall posts the largest
+  group), "stick to using just spark 1".
+- **Evidence:** at uniform scale the stair post p0369 is 5.5 by 2.7 voxels thick at 32³ and came
+  back a short straight bar. Stretching each short axis up to 4x (inputs and voxels, undone before
+  alignment) gives a hollow shell with the curved profile
+  (`archive/2026-12-09-refine3d-stretch/evidence/inputs_stretch_vs_uniform.png`). glTF axes of
+  the raw output match the source's (p0369: source 4.28 x 22.88 x 2.03, output 0.215 x 1.001 x
+  0.15, Y up), so the per-axis undo is applied in one frame. Pilot (`pilot_src_old_stretch.png`,
+  scores old -> stretched): p0369 recall 0.764 -> 0.999, full height and curved profile; p0044 frame
+  precision 0.936 -> 0.995, frame thickness right; p0165 curtain passes the gate but its top frays
+  into spikes (bad).
+- **Changed:** `refine3d.py render --stretch S` (inputs in `.scratch/refine/in<res>s<S>/`,
+  per-axis scales in `<id>.norm.txt`), `check --inputs DIR` (undo via `unstretch()`);
+  `blender_refine_input.py` per-axis scale; `blender_align.py` optional per-model prescale;
+  `refine_runner.sh [IN [OUT]]`, ComfyUI outputs named `refine_<IN>_<id>_*` so a runner adopts only
+  its own leftovers. The spark2 share of the pilot was stopped (PIDs 2351520, 2351525, queue
+  interrupted); its finished p0165 was kept.
+- **Verified:** `tests/test_refine3d.py` (`unstretch` for old one-scale and per-axis norm files);
+  render, remote and check run end to end on 3 props; ty, ruff, black, pytest.

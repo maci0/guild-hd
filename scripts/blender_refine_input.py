@@ -1,8 +1,10 @@
 """Blender batch step of scripts/refine3d.py: TRELLIS.2 inputs from an existing model.
 
-Run: blender -b --factory-startup -P scripts/blender_refine_input.py -- MANIFEST.json R
+Run: blender -b --factory-startup -P scripts/blender_refine_input.py -- MANIFEST.json R [STRETCH]
 MANIFEST is [[in_glb, out_prefix], ...]. The model is centred on its bounding box and scaled so
-its largest extent is FILL of the unit cube, in the frame of ComfyUI's TRELLIS.2 nodes
+its largest extent is FILL of the unit cube; with STRETCH > 1 each shorter axis is scaled up
+further, to at most FILL and at most STRETCH times the largest axis' scale, so thin parts span
+more voxels (refine3d.py check undoes it). The frame is that of ComfyUI's TRELLIS.2 nodes
 (comfy/ldm/trellis2/model.py, _coords_to_proj_world with mesh_scale 1: world Z up, the front
 camera on -Y). Writes:
 
@@ -12,7 +14,7 @@ camera on -Y). Writes:
   <out_prefix>.vox.npy     uint8 [R, R, R] surface occupancy grown by DILATE, indexed [x, y, z] like the structure
                            VOXEL: voxel i sits at world (i / (R - 1) - 0.5), grid y is world Z
                            and grid z is world -Y
-Prints "OK\tin\tcx,cy,cz\tscale" (world = (blender - c) * scale) or "FAIL\tin\terror".
+Prints "OK\tin\tcx,cy,cz\tsx,sy,sz" (world = (blender - c) * s per axis) or "FAIL\tin\terror".
 """
 
 import json
@@ -41,13 +43,16 @@ SEED = 7
 DILATE = 1
 
 
-def prepare(src: str, res: int, prefix: str) -> tuple[mathutils.Vector, float]:
+def prepare(src: str, res: int, prefix: str, stretch: float) -> tuple[mathutils.Vector, mathutils.Vector]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     pts = mesh_corners(src)
     lo = mathutils.Vector([min(p[i] for p in pts) for i in range(3)])
     hi = mathutils.Vector([max(p[i] for p in pts) for i in range(3)])
-    centre, scale = (lo + hi) / 2, FILL / max(max(hi - lo), 1e-6)
-    norm = mathutils.Matrix.Diagonal((scale, scale, scale, 1.0)) @ mathutils.Matrix.Translation(-centre)
+    ext = [max(e, 1e-6) for e in hi - lo]
+    uniform = FILL / max(ext)
+    scale = mathutils.Vector([min(FILL / e, stretch * uniform) for e in ext])
+    centre = (lo + hi) / 2
+    norm = mathutils.Matrix.Diagonal((*scale, 1.0)) @ mathutils.Matrix.Translation(-centre)
     for o in [o for o in bpy.context.scene.objects if o.parent is None]:
         o.matrix_world = norm @ o.matrix_world
     bpy.context.view_layer.update()
@@ -103,10 +108,11 @@ def main() -> None:
     with open(args[0]) as fh:
         manifest = json.load(fh)
     res = int(args[1])
+    stretch = float(args[2]) if len(args) > 2 else 1.0
     for src, prefix in manifest:
         try:
-            c, s = prepare(src, res, prefix)
-            print(f"OK\t{src}\t{c.x:.6f},{c.y:.6f},{c.z:.6f}\t{s:.6f}", flush=True)
+            c, s = prepare(src, res, prefix, stretch)
+            print(f"OK\t{src}\t{c.x:.6f},{c.y:.6f},{c.z:.6f}\t{s.x:.6f},{s.y:.6f},{s.z:.6f}", flush=True)
         except Exception as exc:  # noqa: BLE001 - one bad model must not stop the batch; reported
             print(f"FAIL\t{src}\t{type(exc).__name__}: {exc}".replace("\n", " "), flush=True)
             traceback.print_exc()

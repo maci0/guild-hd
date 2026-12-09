@@ -657,3 +657,17 @@ Append only. A reversal is a new entry.
   (1042 ok, 5 review-ok, 15 refined, 146 review-rejected, 420 rejected).
 - **Verified:** `tests/test_browser_index.py` (refined overrides review-rejected, others keep
   theirs); status counts read from the rebuilt index; ty, ruff, black, pytest.
+
+## 2026-12-09: re-render after the texture swaps and model installs
+
+- **Who:** user: "and do the re-render".
+- **Evidence:** `hd_vs_orig.py` over every `hd/` image: 6210 checked, 8 flagged, identical to the
+  2026-12-08 run (the `_FONT+3` glyphs judged there), so the 11 UniDAT2/ATD swaps added no
+  collapsed output. Blender renders (`scripts/blender_render_input.py`, framed on the original) of
+  the 15 refine3d installs (original, replaced, installed) and the 19 rerun73 rebuilt models
+  (original, installed): `archive/2026-12-08-refine3d/evidence/installed_check_0{0,1}.png`. Every
+  installed model matches its review. `ob_NEBELRAD`'s streaked side panel is in the source: its
+  UVs stretch the edge texels of `mt_ao_rusty_ai`
+  (`archive/2026-12-08-rerun73/evidence/nebelrad_uv_streaks.png`).
+- **Changed:** nothing beyond the browser index entry above.
+- **Verified:** the renders and the probe log read in full.

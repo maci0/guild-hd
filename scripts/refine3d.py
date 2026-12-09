@@ -24,9 +24,9 @@ Stages (each skips finished items):
            prop_check scores go to <DIR>/check.tsv with a gate verdict. Read the renders:
            the gate sees one view and misses lumpy faces and torn shelves.
   install  local: uv run scripts/refine3d.py install --gen DIR --ids FILE --archive DIR
-           for each id in FILE (reviewed, gate passed) moves hd/<path>.glb to
-           <archive>/replaced/hd/<path>.glb, installs <DIR>/baked/<id>.glb there and appends
-           a row to reports/refine3d.tsv.
+           for each id in FILE (reviewed; gate passed, or gate-rejected with --allow-gated,
+           never failed) moves hd/<path>.glb to <archive>/replaced/hd/<path>.glb, installs
+           <DIR>/baked/<id>.glb there and appends a row to reports/refine3d.tsv.
 """
 
 import argparse
@@ -196,13 +196,14 @@ def stage_check(root: Path, gen: Path) -> None:
     print(f"{len(ids)} checked; see {gen / 'check.tsv'}")
 
 
-def stage_install(root: Path, gen: Path, ids_file: Path, archive: Path) -> None:
+def stage_install(root: Path, gen: Path, ids_file: Path, archive: Path, allow_gated: bool) -> None:
     src = sources(root)
     gate = {line.split("\t")[0]: line.split("\t")[1] for line in (gen / "check.tsv").read_text().splitlines()}
     ids = ids_file.read_text().split()
-    failed = [i for i in ids if gate.get(i) != "pass"]
+    ok = ("pass", "gate") if allow_gated else ("pass",)
+    failed = [i for i in ids if gate.get(i) not in ok]
     if failed:
-        raise SystemExit(f"not gate-passed in {gen / 'check.tsv'}: {' '.join(failed)}")
+        raise SystemExit(f"not installable in {gen / 'check.tsv'}: {' '.join(failed)}")
     report = root / "reports/refine3d.tsv"
     new = not report.exists()
     with report.open("a") as fh:
@@ -238,6 +239,11 @@ def main() -> None:
     i.add_argument("--gen", type=Path, required=True)
     i.add_argument("--ids", type=Path, required=True, help="reviewed ids to install")
     i.add_argument("--archive", type=Path, required=True, help="archive/<date>-<reason>/ for the replaced models")
+    i.add_argument(
+        "--allow-gated",
+        action="store_true",
+        help="also install reviewed ids the prop_check gate rejected (never failed ones)",
+    )
     args = ap.parse_args()
     if args.stage == "render":
         stage_render(project_root(), args.ids, args.res)
@@ -246,7 +252,7 @@ def main() -> None:
     elif args.stage == "check":
         stage_check(project_root(), args.gen.resolve())
     else:
-        stage_install(project_root(), args.gen.resolve(), args.ids, args.archive.resolve())
+        stage_install(project_root(), args.gen.resolve(), args.ids, args.archive.resolve(), args.allow_gated)
 
 
 if __name__ == "__main__":

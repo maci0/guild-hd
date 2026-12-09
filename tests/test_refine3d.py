@@ -49,14 +49,16 @@ def _install_tree(root: Path) -> Path:
     (gen / "baked").mkdir(parents=True)
     (gen / "baked/p1.glb").write_bytes(b"refined a")
     (gen / "baked/p2.glb").write_bytes(b"refined b")
-    (gen / "check.tsv").write_text("p1\tpass\t0.02\t1.000\t0.999\t0.000\np2\tgate\t0.04\t1.000\t0.673\t0.006\n")
+    (gen / "check.tsv").write_text(
+        "p1\tpass\t0.02\t1.000\t0.999\t0.000\np2\tgate\t0.04\t1.000\t0.673\t0.006\np3\tfail\n"
+    )
     return gen
 
 
 def test_install_archives_the_replaced_model(tmp_path: Path) -> None:
     gen = _install_tree(tmp_path)
     (tmp_path / "ids.txt").write_text("p1\n")
-    stage_install(tmp_path, gen, tmp_path / "ids.txt", tmp_path / "archive/x")
+    stage_install(tmp_path, gen, tmp_path / "ids.txt", tmp_path / "archive/x", False)
     assert (tmp_path / "hd/resources/objects/a.glb").read_bytes() == b"refined a"
     assert (tmp_path / "archive/x/replaced/hd/resources/objects/a.glb").read_bytes() == b"subdivided a"
     assert (tmp_path / "reports/refine3d.tsv").read_text().splitlines()[1].split("\t")[:3] == [
@@ -70,5 +72,16 @@ def test_install_refuses_a_gate_reject(tmp_path: Path) -> None:
     gen = _install_tree(tmp_path)
     (tmp_path / "ids.txt").write_text("p1 p2\n")
     with pytest.raises(SystemExit, match="p2"):
-        stage_install(tmp_path, gen, tmp_path / "ids.txt", tmp_path / "archive/x")
+        stage_install(tmp_path, gen, tmp_path / "ids.txt", tmp_path / "archive/x", False)
     assert (tmp_path / "hd/resources/objects/a.glb").read_bytes() == b"subdivided a"  # nothing moved
+
+
+def test_install_allow_gated_takes_a_gate_reject_but_never_a_failure(tmp_path: Path) -> None:
+    gen = _install_tree(tmp_path)
+    (tmp_path / "ids.txt").write_text("p2 p3\n")
+    with pytest.raises(SystemExit, match="p3"):
+        stage_install(tmp_path, gen, tmp_path / "ids.txt", tmp_path / "archive/x", True)
+    (tmp_path / "ids.txt").write_text("p2\n")
+    stage_install(tmp_path, gen, tmp_path / "ids.txt", tmp_path / "archive/x", True)
+    assert (tmp_path / "hd/resources/objects/b.glb").read_bytes() == b"refined b"
+    assert (tmp_path / "archive/x/replaced/hd/resources/objects/b.glb").read_bytes() == b"subdivided b"

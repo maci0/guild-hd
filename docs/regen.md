@@ -12,7 +12,7 @@ now the Ryzen iGPU, which loses the device on 4096 px ESRGAN jobs, so local ESRG
 | flat UI art (60) | vtracer, exact pixel-run fallback (`scripts/vectorize.py`) | done | `hd/**.svg` |
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
-| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | reviewed 2026-12-08: 429 installed (340 good, 84 fair, 5 readmitted); 88 bad and 134 gate-rejected keep the subdivided model; the 88 rerun through `refine3d.py` (mesh-conditioned): 14 installed, the rest keep the subdivided model | `hd/resources/objects/**.glb` |
+| coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | reviewed 2026-12-08: 429 installed (340 good, 84 fair, 5 readmitted); 88 bad and 134 gate-rejected keep the subdivided model; the 88 rerun through `refine3d.py` (mesh-conditioned): 15 installed, the rest keep the subdivided model | `hd/resources/objects/**.glb` |
 | unique-layout textures (732), painted 2D (148), foliage (97) | Qwen-Image-Edit-2511 layout-locked repaint + Real-ESRGAN x4 in ComfyUI (`scripts/repaint.py`), on spark2; SeedVR2 rejected | reviewed 2026-12-08: 618 installed (572 good, 46 fair); 73 review-rejected (11 of them now UniDAT2 or ATD, `archive/2026-12-08-rerun73`) and 286 gate-rejected keep ESRGAN HD; partial denoise not adopted | `hd/**.png` in place |
 | intro/outro movies (5) | SeedVR2 3B int8 video (`scripts/video.py`), on the DGX Spark | done | `hd/Movie/*.mkv` |
 | height + normal maps (1458 tiling textures) | derived from the HD colour (`scripts/pbr_maps.py`), local | done | `hd/**_height.png`, `_normal.png` |
@@ -131,7 +131,8 @@ on the existing HD model instead: its surface voxels (32³ or 64³) replace the 
 and four renders from the Pixal3D rig replace the single image. `check` aligns each result,
 bakes the source textures onto it (TRELLIS paints lit colour), renders it beside the source and
 records the alignment distance and `prop_check` scores; `install` takes only reviewed ids that
-also passed the gate, and archives each replaced model.
+also passed the gate (`--allow-gated` admits a gate-rejected id a review found good, never a
+failed one), and archives each replaced model.
 
 Run over the 88 review-rejected props at 32³ (2026-12-08/09; 72 s to 37 min per prop on a Spark;
 per-id verdicts in `archive/2026-12-08-refine3d/verdicts.tsv`, scores in `check.tsv`, renders
@@ -139,8 +140,8 @@ in `evidence/`):
 
 | verdict | count | what |
 |---|---|---|
-| good, installed | 14 | barrels, casks and barrel tables (12), mortar and pestle, a smithy stump (p0261) |
-| fair | 27 | close to the source with no gain, or good but gated (gunpowder barrel 0.943, stump p0262 0.941) |
+| good, installed | 15 | barrels, casks and barrel tables (12), the gunpowder barrel (p0393, gated at precision 0.943, installed on review), mortar and pestle, a smithy stump (p0261) |
+| fair | 26 | close to the source with no gain; stump p0262 (gated, 0.941) shows a dark band and a stepped ledge under the top ring |
 | bad | 40 | tall thin posts came back short and straight (stair pillars, house beams: 13), frames thickened, open shelves filled, thin legs merged, curtains shrunk |
 | skipped | 7 | light-cone effect meshes and editor helpers (`DUMMY`, `LICHT`), never regenerated |
 

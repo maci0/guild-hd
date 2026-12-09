@@ -629,3 +629,18 @@ Append only. A reversal is a new entry.
   subdivided models they replaced in `archive/2026-12-08-refine3d/replaced/`; docs/regen.md.
 - **Verified:** `reports/refine3d.tsv` and the archive both list 14 models; every installed id
   passed the gate.
+
+## 2026-12-09: gunpowder barrel p0393 installed over the gate; p0262 stays out
+
+- **Who:** user: "yes do the judgement" (on the two gated results that looked good).
+- **Evidence:** zoomed source-beside-refined renders
+  (`archive/2026-12-08-refine3d/evidence/judge_p0393_p0262.png`). p0393
+  (`ob_SCHWARZPULVERLADUNG`, precision 0.943 against the 0.95 floor): rounder than the source,
+  hoops, studs and painted mark kept. p0262 (smithy stump, precision 0.941): sides good, a dark
+  band and a stepped ledge under the top ring.
+- **Changed:** `refine3d.py install --allow-gated` admits reviewed ids with check status `gate`,
+  never `fail` or missing; p0393 installed with it (`reports/refine3d.tsv`, replaced model in
+  `archive/2026-12-08-refine3d/replaced/`); verdicts p0393 good, p0262 fair with the reason;
+  docs/regen.md counts now 15 good, 26 fair.
+- **Verified:** `tests/test_refine3d.py` (gated id installs with the flag, a failed id is refused);
+  `reports/refine3d.tsv` lists 15 installed rows; ty, ruff, black, pytest.

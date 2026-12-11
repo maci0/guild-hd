@@ -1,4 +1,9 @@
-# guild-hd
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="guild-hd" width="350">
+  </picture>
+</h1>
 
 Every asset of *Europa 1400: The Guild Gold*, extracted into the engine's own folder
 layout, plus an HD rebuild: 4K lossless PNG textures, 4x UI art and higher-poly models.

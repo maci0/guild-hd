@@ -725,3 +725,11 @@ Append only. A reversal is a new entry.
   interrupted); its finished p0165 was kept.
 - **Verified:** `tests/test_refine3d.py` (`unstretch` for old one-scale and per-axis norm files);
   render, remote and check run end to end on 3 props; ty, ruff, black, pytest.
+
+## 2026-12-14: ty 1.4.0
+
+- **Who:** user: "Update uv ruff and ty everywhere".
+- **Changed:** dev pin `ty==1.3.0` -> `ty==1.4.0`, `uv.lock` refreshed with
+  `uv lock --upgrade-package ruff --upgrade-package ty`. ruff and uv have no pin here.
+- **Verified:** `uv run ty check`, `uvx ruff@0.17.7 check`, `uvx black --check .`, `uv run pytest`
+  (62 passed).

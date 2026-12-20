@@ -126,7 +126,7 @@ function list(params) {
   }
   filtered = data.filter(item => belongs(item,group) && q.split(/\s+/).every(word =>
     /^#?\d+$/.test(word) ? item.id === Number(word.replace("#","")) :
-    (item.name + " " + groups[item.group][0]).toLowerCase().includes(word)
+    [item.name,groups[item.group][0],item.ref,item.label].join(" ").toLowerCase().replaceAll("_"," ").includes(word.replaceAll("_"," "))
   )).sort(sorters[order]);
   const pages = Math.max(1,Math.ceil(filtered.length / pageSize));
   page = Math.min(pages,Math.max(1,parseInt(params.get("page"),10) || 1));
@@ -167,6 +167,14 @@ function display(item, view) {
   $("#caption").hidden = !notes[item.id];
   $("#caption").textContent = notes[item.id] || "";
   $("#size").textContent = width+" × "+height+" px · " + (view==="loop" ? "48 frames · 24 fps" : item.faces ? item.faces.toLocaleString("en-US")+" faces" : item.group==="marks" ? "Vector drawing" : "Interface art");
+  $("#reference").hidden = !item.ref;
+  if (item.ref) {
+    const slot=String(item.slot).padStart(5,"0");
+    const link=$("#reference a");
+    link.href="status.html?filter=all&q="+slot+"#slots";
+    link.textContent="Slot "+slot+(item.label ? " · "+item.label.replaceAll("_"," ") : "")+" ↗";
+    $("#reference code").textContent=item.ref;
+  }
   $("#picture").src = src;
   $("#picture").alt = item.name+" · "+angles[view];
   $("#views").hidden = Object.keys(item.sizes).length < 2;

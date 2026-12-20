@@ -16,7 +16,7 @@
   <a class="brand" href="./"><img src="mark.svg" width="40" height="40" alt=""><span><b>The Guild HD</b><small>Art Gallery</small></span></a>
   <div class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-    <input type="search" id="q" aria-label="Search artwork" placeholder="Search artwork or object number" autocomplete="off" spellcheck="false">
+    <input type="search" id="q" aria-label="Search artwork" placeholder="Search artwork, file or object number" autocomplete="off" spellcheck="false">
     <kbd>/</kbd>
   </div>
   <nav aria-label="Main navigation">
@@ -76,6 +76,7 @@
   </div>
   <div id="views" role="group" aria-label="View angle"></div>
   <div id="caption"></div>
+  <div id="reference" hidden><a></a><code></code></div>
   <div class="details">
     <span id="size"></span>
     <div><button id="copy">Copy link</button><a id="vector" href="./" download hidden>Download SVG</a><a id="save" href="./" download>Download WebP</a></div>

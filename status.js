@@ -87,13 +87,26 @@ function setSelect(control,key){
 setSelect(type,"type");
 setSelect(filter,"filter");
 query.value=params.get("q")||"";
-const entries=items.map(([kind,state,reason,gap,number],i)=>({kind,state,reason:reasons[reason],gap,object:number?"#"+String(number).padStart(3,"0"):"",slot:String(i+1).padStart(5,"0")}));
+const normalize = text => text.toLowerCase().replaceAll("_"," ").trim();
+const entries=items.map(([kind,state,reason,gap,number],i)=>{
+  const [ref,label,art]=report.references[i];
+  const filename=ref.split("/").pop();
+  const title=(label || filename.replace(/\.[^.]+$/,"")).replaceAll("_"," ").trim() || filename;
+  const object=types[kind][0]==="Inventory cells" ? "#"+String(number).padStart(3,"0") : "";
+  const slot=String(i+1).padStart(5,"0");
+  const search=normalize([ref,label,title,types[kind][0],reasons[reason],object,slot].join(" "));
+  return {kind,state,reason:reasons[reason],gap,object,slot,ref,title,art,search};
+});
 function refresh(){
-  const q=query.value.toLowerCase().trim();
+  const q=normalize(query.value);
+  const terms=q.split(/\s+/);
+  const bySlot=/^\d{5}$/.test(q);
   const found=entries.filter(r=>
     (!type.value || String(r.kind)===type.value) &&
     (filter.value==="gap" ? r.gap : filter.value==="all" || filter.value===r.state) &&
-    [r.reason,r.slot,r.object,types[r.kind][0]].some(x=>x.toLowerCase().includes(q))
+    (bySlot ? r.slot===q : terms.every(term=>/^#\d+$/.test(term)
+      ? r.object==="#"+term.slice(1).padStart(3,"0")
+      : r.search.includes(term)))
   );
   const pages=Math.max(1,Math.ceil(found.length/24));
   page=Math.min(page,pages);
@@ -114,13 +127,23 @@ function refresh(){
   $("#slots-list").replaceChildren(...found.slice(offset,offset+24).map(r=>{
     const li=document.createElement("li");
     li.className=r.gap?"placeholder":"";
-    li.innerHTML='<div><span class="num"></span><span></span></div><b></b><p></p>';
-    li.querySelector(".num").textContent="Slot "+r.slot;
+    li.innerHTML='<div><a class="num"></a><span></span></div><b></b><small></small><code></code><p></p>';
+    const link=li.querySelector(".num");
+    link.textContent="Slot "+r.slot;
+    link.href="?filter=all&q="+r.slot+"#slots";
     const state=li.querySelector("span:last-child");
     state.className=r.state;
     state.textContent=names[r.state];
-    li.querySelector("b").textContent=types[r.kind][0]+" "+r.object;
-    li.lastChild.textContent=r.reason+(r.gap && filter.value!=="gap"?" · Placeholder":"");
+    li.querySelector("b").textContent=r.title;
+    li.querySelector("small").textContent=types[r.kind][0]+(r.object ? " · "+r.object : "");
+    li.querySelector("code").textContent=r.ref;
+    li.querySelector("p").textContent=r.reason+(r.gap && filter.value!=="gap"?" · Placeholder":"");
+    if(r.art && !r.gap){
+      const a=document.createElement("a");
+      a.href="./?art="+r.art;
+      a.textContent="View artwork →";
+      li.append(a);
+    }
     return li;
   }));
   const p=new URLSearchParams();

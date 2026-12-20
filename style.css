@@ -226,3 +226,15 @@ details a{display:block;margin-top:10px;color:var(--text)}
   #glyphs{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
 }
 @media(max-width:380px){.brand img{display:none}header nav{gap:9px}}
+
+/* Plain catalogue references, with links only to project pages. */
+#slots-list{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+#slots-list li{min-width:0;overflow-wrap:anywhere}
+#slots-list a.num{color:var(--light)}
+#slots-list b{font-size:17px}
+#slots-list small{color:var(--soft);font-size:13px}
+#slots-list code,#reference code{display:block;font:12px/1.5 var(--mono);color:var(--text);overflow-wrap:anywhere;user-select:all}
+#slots-list code{margin:10px 0;padding:8px 10px;border-radius:5px;background:var(--bg)}
+#slots-list li>a{display:inline-block;margin-top:10px;font-size:14px}
+#reference{text-align:center;padding:8px 16px;font-size:13px}
+#reference code{margin-top:3px}

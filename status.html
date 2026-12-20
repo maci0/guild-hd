@@ -43,11 +43,11 @@
   </section>
   <section id="slots" aria-labelledby="placeholder-title">
     <div class="heading"><h2 id="placeholder-title">Recreation placeholders</h2><button id="reset">Reset filters</button></div>
-    <p class="hint">Every placeholder has a stable number in this snapshot. It stands in for a source-based asset, an absent reference or outstanding decoding work. Only original artwork has public previews. All recordings have placeholders, including the full-band effects kept locally. Reserved cells and preserved data are excluded.</p>
+    <p class="hint">Search by game name or catalogue path. Choose Entire catalogue to include completed work. Select a slot number to share that entry. Game filenames are text references only. Previews open original project artwork.</p>
     <div class="filters">
       <label>Asset type<select id="kind"><option value="">All types</option></select></label>
       <label>Show<select id="filter"><option value="gap">All placeholders</option><option value="review">Needs review</option><option value="absent">Missing source</option><option value="missing">Missing output</option><option value="ready">Ready locally</option><option value="kept">Kept intact</option><option value="all">Entire catalogue</option></select></label>
-      <label>Search by slot, object number or reason<input id="find" type="search" placeholder="e.g. 03172, #134 or skin"></label>
+      <label>Name, file, slot, object or reason<input id="find" type="search" placeholder="e.g. Messer, intro.mpg or #134"></label>
     </div>
     <div class="paging"><span id="found" role="status"></span><div id="pager"></div></div>
     <ul id="slots-list"></ul>

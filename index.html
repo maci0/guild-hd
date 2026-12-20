@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Guild · Art gallery</title>
+  <meta name="description" content="Explore original Blender miniatures for the Guild HD project. Browse workshops, rooms and gardens from three angles and watch seven animated fires.">
+  <meta name="theme-color" content="#070c24">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#works">Skip to artwork</a>
+<header>
+  <a class="brand" href="./"><img src="mark.svg" width="40" height="40" alt=""><span><b>The Guild</b><small>Art gallery</small></span></a>
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+    <input type="search" id="q" aria-label="Search artwork" placeholder="Search artwork or object number" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+  </div>
+  <nav aria-label="Related sites">
+    <a href="https://maci0.github.io/guild-rebrew/">State machine atlas</a>
+    <a href="https://github.com/maci0/guild-hd">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<div class="frame">
+  <aside>
+    <nav aria-label="Collections">
+      <h2 class="label">Collections</h2>
+      <div id="categories"></div>
+      <label id="mobile-label" for="collection">Collection</label>
+      <select id="collection"></select>
+    </nav>
+    <div class="note">
+      <h2>About the artwork</h2>
+      <p>Each miniature starts with an empty Blender scene. The shapes and materials are built in code. No game images or meshes are included.</p>
+      <a href="https://maci0.github.io/holiday-free-data/browser/">Holiday art gallery ↗</a>
+    </div>
+  </aside>
+  <main id="works" tabindex="-1">
+    <div id="intro">
+      <h1>Miniature gallery</h1>
+      <p>Explore <span id="total"></span> original Blender miniatures. Each has a front, side and back view.</p>
+    </div>
+    <section id="highlights" aria-labelledby="high-title">
+      <div class="heading"><h2 id="high-title">Selected works</h2><a href="?group=motion">Animated fires <span aria-hidden="true">→</span></a></div>
+      <ul id="featured"></ul>
+    </section>
+    <section id="library" aria-labelledby="category">
+      <div class="heading">
+        <h2 id="category" tabindex="-1">All artwork</h2>
+        <label class="sort">Sort by
+          <select id="order"><option value="curated">Gallery order</option><option value="name">Name, A–Z</option><option value="id">Object number</option><option value="faces">Most faces</option></select>
+        </label>
+      </div>
+      <div class="paging"><span id="count" role="status">Loading artwork…</span><div id="pager"></div></div>
+      <ul id="grid"></ul>
+      <p id="empty" hidden>No matching artwork. <a href="./">Clear all filters</a></p>
+      <div id="more"></div>
+    </section>
+    <footer>Guild HD <span aria-hidden="true">·</span> <a href="https://maci0.github.io/guild-rebrew/">State machine atlas</a> <span aria-hidden="true">·</span> <a href="https://maci0.github.io/holiday-free-data/browser/">Holiday art gallery</a></footer>
+  </main>
+</div>
+<dialog aria-labelledby="title" id="viewer">
+  <div class="dialog-top">
+    <div><div class="label" id="sub"></div><h2 id="title">Artwork</h2></div>
+    <button id="close" aria-label="Close viewer" autofocus>×</button>
+  </div>
+  <div class="stage">
+    <button id="previous" aria-label="Previous artwork">‹</button>
+    <div class="viewport"><button id="zoom" aria-label="Zoom in"><img id="picture" src="mark.svg" alt=""></button></div>
+    <button id="next" aria-label="Next artwork">›</button>
+  </div>
+  <div id="views" role="group" aria-label="View angle"></div>
+  <div id="caption"></div>
+  <div class="details">
+    <span id="size"></span>
+    <div><button id="copy">Copy link</button><a id="save" href="./" download>Download WebP</a></div>
+  </div>
+</dialog>
+<noscript>Enable JavaScript to browse the artwork.</noscript>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="3616" height="152" viewBox="0 0 452 19"
+    preserveAspectRatio="none"><defs>
+<linearGradient id="gold" x2="0" y2="1">
+ <stop stop-color="#fff4b7"/><stop offset=".16" stop-color="#d39132"/>
+ <stop offset=".38" stop-color="#885117"/><stop offset=".48" stop-color="#ffe895"/>
+ <stop offset=".59" stop-color="#b57828"/><stop offset=".88" stop-color="#f8cf69"/>
+ <stop offset="1" stop-color="#713409"/>
+</linearGradient>
+<radialGradient id="blue" cx=".37" cy=".18" r=".85">
+ <stop stop-color="#618ed3"/><stop offset=".32" stop-color="#194d95"/>
+ <stop offset=".74" stop-color="#082858"/><stop offset="1" stop-color="#040e24"/>
+</radialGradient>
+<linearGradient id="red" x2="0" y2="1">
+ <stop stop-color="#3c0d09"/><stop offset=".22" stop-color="#a93124"/>
+ <stop offset=".61" stop-color="#832014"/><stop offset="1" stop-color="#440808"/>
+</linearGradient>
+
+<linearGradient id="ivory" x2=".34" y2="1">
+<stop stop-color="#fff9d5"/><stop offset=".13" stop-color="#eddebc"/><stop offset=".66" stop-color="#c0ae8e"/>
+<stop offset=".88" stop-color="#eadfbc"/><stop offset="1" stop-color="#fff5ce"/></linearGradient>
+<linearGradient id="silver" x2=".92" y2=".18">
+<stop stop-color="#35323b"/><stop offset=".24" stop-color="#fff7db"/><stop offset=".47" stop-color="#bfbac2"/>
+<stop offset=".5" stop-color="#57576a"/><stop offset="1" stop-color="#161729"/></linearGradient>
+<radialGradient id="cabochon" cx=".27" cy=".19" r=".84">
+<stop stop-color="#fffad6"/><stop offset=".2" stop-color="#749ecc"/><stop offset=".56" stop-color="#163c71"/>
+<stop offset=".91" stop-color="#020e28"/><stop offset="1" stop-color="#3470ab"/></radialGradient>
+<g id="rosette">
+<circle r="5.4" fill="#190e09"/><circle r="4.8" fill="url(#gold)"/>
+<path d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z" fill="#673817"/>
+<circle r="2.6" fill="url(#cabochon)" stroke="#ffe6a1" stroke-width=".43"/>
+</g>
+</defs><defs>
+<linearGradient id="pressed" x2="0" y2="1"><stop stop-color="#54210b"/><stop offset=".6" stop-color="#b6772e"/><stop offset="1" stop-color="#f6cd7b"/></linearGradient>
+<linearGradient id="walnut" x2="0" y2="1">
+<stop stop-color="#1e0e0b"/><stop offset=".05" stop-color="#8c4927"/>
+<stop offset=".16" stop-color="#381a10"/><stop offset=".22" stop-color="#39180b"/>
+<stop offset=".52" stop-color="#834123"/><stop offset=".78" stop-color="#34130a"/>
+<stop offset=".88" stop-color="#140904"/><stop offset=".94" stop-color="#70331b"/><stop offset="1" stop-color="#160905"/>
+</linearGradient>
+<g id="knot" fill="none">
+<path d="M0 15C14 15 14 5 25 5S36 15 50 15M0 15C14 15 14 25 25 25S36 15 50 15" stroke="#170904" stroke-width="5"/>
+<path d="M0 15C14 15 14 5 25 5S36 15 50 15M0 15C14 15 14 25 25 25S36 15 50 15" stroke="#aa6033" stroke-width="2.6"/>
+<path d="M0 14C14 14 14 4 25 4S36 14 50 14M0 14C14 14 14 24 25 24S36 14 50 14" stroke="#f4be6d" stroke-width=".65"/>
+<path d="M0 7C22 7 28 23 50 23M0 23C22 23 28 7 50 7" stroke="#200c06" stroke-width="4.8"/>
+<path d="M0 7C22 7 28 23 50 23M0 23C22 23 28 7 50 7" stroke="url(#gold)" stroke-width="2.4"/>
+<path d="M1 7C22 7 28 23 49 23M1 23C22 23 28 7 49 7" stroke="#612a0d" stroke-width=".57" stroke-dasharray=".57 1.03"/>
+<path d="M0 12Q10 12 14 9M50 12Q40 12 36 9M0 18Q10 18 14 21M50 18Q40 18 36 21" stroke="#6c361f" stroke-width=".49"/>
+<path d="M20 18L30 12" stroke="#2e1105" stroke-width="4"/>
+<path d="M20 18L30 12" stroke="#f5c56d" stroke-width="2.3"/>
+<path d="M25 7L28 9L25 11L22 9ZM25 19L28 21L25 23L22 21Z" fill="#1e0b07" stroke="#b7773f" stroke-width=".55"/>
+</g></defs><g transform=" scale(1.0044444444444445 0.6333333333333333)">
+    <rect width="450" height="30" fill="url(#walnut)"/>
+    <g stroke="#321008" fill="none" stroke-width=".6" opacity=".6"><path d="M0 4q99.0 1.4 225.0 0T450 4"/><path d="M0 8q99.0 -2.2 225.0 0T450 8"/><path d="M0 10q99.0 1 225.0 0T450 10"/><path d="M0 12q99.0 2 225.0 0T450 12"/><path d="M0 15q99.0 -1 225.0 0T450 15"/><path d="M0 18q99.0 1.6 225.0 0T450 18"/><path d="M0 21q99.0 -2 225.0 0T450 21"/><path d="M0 25q99.0 1.8 225.0 0T450 25"/></g>
+    <path d="M0 2H450M0 28H450" stroke="#df9945" stroke-width=".9"/>
+    <path d="M0 3H450M0 29H450" stroke="#230d05" stroke-width=".75"/>
+    <use xlink:href="#knot" x="0"/><use xlink:href="#knot" x="50"/><use xlink:href="#knot" x="100"/><use xlink:href="#knot" x="150"/><use xlink:href="#knot" x="200"/><use xlink:href="#knot" x="250"/><use xlink:href="#knot" x="300"/><use xlink:href="#knot" x="350"/><use xlink:href="#knot" x="400"/></g></svg>

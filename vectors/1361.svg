@@ -1,0 +1,40 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="128" height="192" viewBox="0 0 1600 2400"
+    preserveAspectRatio="none"><defs>
+<linearGradient id="gold" x2="0" y2="1">
+ <stop stop-color="#fff4b7"/><stop offset=".16" stop-color="#d39132"/>
+ <stop offset=".38" stop-color="#885117"/><stop offset=".48" stop-color="#ffe895"/>
+ <stop offset=".59" stop-color="#b57828"/><stop offset=".88" stop-color="#f8cf69"/>
+ <stop offset="1" stop-color="#713409"/>
+</linearGradient>
+<radialGradient id="blue" cx=".37" cy=".18" r=".85">
+ <stop stop-color="#618ed3"/><stop offset=".32" stop-color="#194d95"/>
+ <stop offset=".74" stop-color="#082858"/><stop offset="1" stop-color="#040e24"/>
+</radialGradient>
+<linearGradient id="red" x2="0" y2="1">
+ <stop stop-color="#3c0d09"/><stop offset=".22" stop-color="#a93124"/>
+ <stop offset=".61" stop-color="#832014"/><stop offset="1" stop-color="#440808"/>
+</linearGradient>
+
+<linearGradient id="ivory" x2=".34" y2="1">
+<stop stop-color="#fff9d5"/><stop offset=".13" stop-color="#eddebc"/><stop offset=".66" stop-color="#c0ae8e"/>
+<stop offset=".88" stop-color="#eadfbc"/><stop offset="1" stop-color="#fff5ce"/></linearGradient>
+<linearGradient id="silver" x2=".92" y2=".18">
+<stop stop-color="#35323b"/><stop offset=".24" stop-color="#fff7db"/><stop offset=".47" stop-color="#bfbac2"/>
+<stop offset=".5" stop-color="#57576a"/><stop offset="1" stop-color="#161729"/></linearGradient>
+<radialGradient id="cabochon" cx=".27" cy=".19" r=".84">
+<stop stop-color="#fffad6"/><stop offset=".2" stop-color="#749ecc"/><stop offset=".56" stop-color="#163c71"/>
+<stop offset=".91" stop-color="#020e28"/><stop offset="1" stop-color="#3470ab"/></radialGradient>
+<g id="rosette">
+<circle r="5.4" fill="#190e09"/><circle r="4.8" fill="url(#gold)"/>
+<path d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z" fill="#673817"/>
+<circle r="2.6" fill="url(#cabochon)" stroke="#ffe6a1" stroke-width=".43"/>
+</g>
+</defs><defs><clipPath id="cell"><rect width="100" height="100"/></clipPath></defs><g transform="translate(0 700) scale(16 17)"><g clip-path="url(#cell)"><path d="M49 56L55 49L98 89Q103 100 89 99Z" fill="#512508" stroke="#180e0a" stroke-width="2"/>
+<path d="M54 54L94 94" stroke="#c47834" stroke-width="3.5"/>
+<path d="M58 66L66 58M64 72L72 64M84 93L93 84M89 97L97 89" stroke="url(#gold)" stroke-width="4"/>
+<circle cx="32" cy="32" r="31" fill="url(#gold)" stroke="#291605" stroke-width="2"/>
+<circle cx="32" cy="32" r="25" fill="url(#blue)" stroke="#4b2409" stroke-width="2"/>
+<circle cx="32" cy="32" r="22" fill="#99dbff" opacity=".28"/>
+<path d="M12 30Q18 4 43 14Q23 14 12 30Z" fill="#efffff"/>
+<path d="M21 49Q46 56 51 26Q54 62 21 49Z" fill="#8bc5ff"/>
+<path d="M19 39L39 19M25 42L42 25" stroke="#deffff" opacity=".32" stroke-width="3"/></g></g></svg>

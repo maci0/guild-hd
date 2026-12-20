@@ -1,0 +1,39 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="288" height="288" viewBox="0 0 288 288"
+    preserveAspectRatio="none"><defs>
+<linearGradient id="gold" x2="0" y2="1">
+ <stop stop-color="#fff4b7"/><stop offset=".16" stop-color="#d39132"/>
+ <stop offset=".38" stop-color="#885117"/><stop offset=".48" stop-color="#ffe895"/>
+ <stop offset=".59" stop-color="#b57828"/><stop offset=".88" stop-color="#f8cf69"/>
+ <stop offset="1" stop-color="#713409"/>
+</linearGradient>
+<radialGradient id="blue" cx=".37" cy=".18" r=".85">
+ <stop stop-color="#618ed3"/><stop offset=".32" stop-color="#194d95"/>
+ <stop offset=".74" stop-color="#082858"/><stop offset="1" stop-color="#040e24"/>
+</radialGradient>
+<linearGradient id="red" x2="0" y2="1">
+ <stop stop-color="#3c0d09"/><stop offset=".22" stop-color="#a93124"/>
+ <stop offset=".61" stop-color="#832014"/><stop offset="1" stop-color="#440808"/>
+</linearGradient>
+
+<linearGradient id="ivory" x2=".34" y2="1">
+<stop stop-color="#fff9d5"/><stop offset=".13" stop-color="#eddebc"/><stop offset=".66" stop-color="#c0ae8e"/>
+<stop offset=".88" stop-color="#eadfbc"/><stop offset="1" stop-color="#fff5ce"/></linearGradient>
+<linearGradient id="silver" x2=".92" y2=".18">
+<stop stop-color="#35323b"/><stop offset=".24" stop-color="#fff7db"/><stop offset=".47" stop-color="#bfbac2"/>
+<stop offset=".5" stop-color="#57576a"/><stop offset="1" stop-color="#161729"/></linearGradient>
+<radialGradient id="cabochon" cx=".27" cy=".19" r=".84">
+<stop stop-color="#fffad6"/><stop offset=".2" stop-color="#749ecc"/><stop offset=".56" stop-color="#163c71"/>
+<stop offset=".91" stop-color="#020e28"/><stop offset="1" stop-color="#3470ab"/></radialGradient>
+<g id="rosette">
+<circle r="5.4" fill="#190e09"/><circle r="4.8" fill="url(#gold)"/>
+<path d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z" fill="#673817"/>
+<circle r="2.6" fill="url(#cabochon)" stroke="#ffe6a1" stroke-width=".43"/>
+</g>
+</defs><path d="M41 284L54 59L81 28H247L282 65V284Z" fill="url(#silver)" stroke="#21180e" stroke-width="5"/>
+    <path d="M41 284L79 226H249L282 284Z" fill="#85745b" stroke="#473325" stroke-width="4"/>
+    <path d="M60 275L81 238H247L268 275" fill="none" stroke="#e4c488" stroke-width="3"/>
+    <rect x="63" y="26" width="201" height="205" rx="19" fill="url(#ivory)" stroke="#482a10" stroke-width="5"/>
+    <rect x="74" y="36" width="179" height="182" rx="14" fill="none" stroke="#866137" stroke-width="2"/>
+    <path d="M94 49H230M94 205H230" stroke="#fff8d3" stroke-width="3"/>
+    <use xlink:href="#rosette" transform="translate(163 56) scale(1.6)"/>
+    <g transform="translate(0 170) scale(1 -1)" fill="#2e190c" stroke="#fff3cb" stroke-width="1"><path d="M110.53782653808594 58.541629791259766 112.76019287109375 61.45554733276367V41.48412322998047H110.33935546875L107.5902099609375 34.24544906616211L112.76019287109375 34.245445251464844V10.009958267211914L106.35853576660156 4.027920722961426L111.0288314819336 0.0L120.71247863769531 9.048904418945312V34.245452880859375H140.7473907470703L148.69683837890625 41.625816345214844L144.05650329589844 45.681644439697266L139.5353240966797 41.484127044677734L120.71247863769531 41.48412322998047V66.13542175292969H149.86578369140625L158.5 73.69676971435547L154.13404846191406 78.0L148.85177612304688 73.37409973144531H113.89006042480469L104.5 61.06203842163086Z"/><path d="M175.95008850097656 55.106597900390625Q178.1270751953125 63.90834426879883 182.72314453125 67.35218048095703Q186.89556884765625 70.47860717773438 194.39862060546875 69.94857025146484L207.31704711914062 59.35258865356445V47.49909973144531L165.5 8.344650268554688e-07L211.15020751953125 0.0L219.5 16.772846221923828L211.52188110351562 17.62203598022461L206.7209930419922 7.978142738342285H181.7621612548828L216.21905517578125 47.11698913574219V64.5905532836914L200.22430419921875 77.70982360839844L199.24681091308594 77.80619049072266Q187.0118865966797 79.0125732421875 178.60012817382812 72.70963287353516Q170.34898376464844 66.52703857421875 167.2657012939453 54.06108093261719Z"/></g></svg>

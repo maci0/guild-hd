@@ -159,3 +159,70 @@ dialog::backdrop{background:#030518d9}
 }
 @media(max-width:420px){header nav a:last-child{display:none}.paging{justify-content:center}.num{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Shared navigation, status ledger and type specimens. */
+header nav a[aria-current]{color:var(--light)}
+#categories a{padding-block:6px}
+#views[hidden]+#caption[hidden]+.details{margin-top:10px}
+.details div{flex-wrap:wrap;justify-content:center}
+.subpage{max-width:1220px}
+.subpage .label{margin:12px 0}
+.lead{color:var(--text);font-size:17px;margin:12px 0 25px;max-width:75ch}
+.subpage .heading{margin-top:32px}
+.stats,#breakdown,#hands,#slots-list,#glyphs{display:grid;gap:13px;list-style:none;padding:0}
+.stats{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats a{color:var(--text);font-size:14px;padding:18px;background:var(--base)}
+.stats a:hover{background:var(--panel);text-decoration:none}
+.stats b{display:block;color:var(--light);font:700 36px/1.1 var(--serif)}
+.hint,.subpage article p{color:var(--text);line-height:1.6}
+.hint{margin:10px 0;font-size:14px}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;background:var(--base);font-size:15px}
+th,td{padding:9px 15px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500}
+th:first-child{text-align:left;position:sticky;left:0;background:var(--base)}
+thead,tfoot,thead th:first-child,tfoot th:first-child{background:var(--panel);color:var(--ink)}
+tbody tr:hover,tbody tr:hover th{background:var(--hi)}
+td{color:var(--soft)}
+td:first-of-type,tfoot td{color:var(--ink)}
+.ready{color:#88e6b1}.review{color:#fac36d}.absent,.missing{color:#ff9895}.gap{color:var(--text)}
+#breakdown,#hands{grid-template-columns:repeat(2,minmax(0,1fr))}
+#breakdown article,#hands article,#slots-list li,details{background:var(--base);border:1px solid var(--line);border-radius:10px;padding:18px}
+#breakdown h3,#hands h2{color:var(--ink);margin:0 0 7px;font-size:21px}
+#breakdown p,#slots-list p{font-size:14px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--light)}
+details a{display:block;margin-top:10px;color:var(--text)}
+#slots,#characters{scroll-margin-top:calc(var(--bar) + 14px)}
+.filters,.specimen{display:flex;align-items:end;flex-wrap:wrap;gap:15px;margin:20px 0}
+.subpage label{color:var(--text);font-size:14px}
+.filters label,.specimen label{flex:1 1 190px}
+.specimen label:first-child,.filters label:last-child{flex:2 1 260px}
+.subpage input,.filters select{margin-top:5px;display:block;width:100%;font:16px Plex,sans-serif;padding:9px 11px;color:var(--ink);background:var(--base);border:1px solid var(--edge);border-radius:6px;accent-color:var(--light)}
+#slots-list{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+#slots-list li.placeholder{border:1px dashed var(--edge)}
+#slots-list li div,#hands article div{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:13px}
+#slots-list li b{display:block;margin:10px 0 2px}
+#slots-list p,.num{color:var(--soft)}
+#hands article{min-width:0;background:radial-gradient(ellipse at top,#1a2756,var(--base))}
+#hands h2{margin:0}
+#hands article p{margin-top:15px;line-height:1.35;overflow-wrap:anywhere;color:var(--ink)}
+#glyphs{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+#glyphs li{display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:7px;font:12px var(--mono);color:var(--soft);padding:10px 2px}
+#glyphs span{font-size:44px;line-height:1.5;min-height:66px;font-weight:400;color:var(--ink)}
+@media(max-width:1030px){header .atlas{display:none}}
+@media(max-width:720px){
+  header.simple{display:flex;height:60px;justify-content:space-between;gap:8px}
+  header nav{gap:11px}
+  header nav a[aria-current]{border-bottom:1px solid var(--light)}
+  .subpage{--bar:60px}
+  #breakdown,#hands{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats a{padding:13px}
+  .stats a:last-child{grid-column:1/-1}
+  .stats b{font-size:30px}
+  th,td{padding:8px 10px}
+  table{font-size:14px}
+  #glyphs{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+}
+@media(max-width:380px){.brand img{display:none}header nav{gap:9px}}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Guild HD · Gothic typefaces</title>
+  <meta name="description" content="Gothic typefaces for The Guild HD.">
+  <meta name="theme-color" content="#070c24">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="fonts.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#works">Skip to content</a>
+<header class="simple">
+  <a class="brand" href="./"><img src="mark.svg" width="40" height="40" alt=""><span><b>The Guild HD</b><small>Art Gallery</small></span></a>
+  <nav aria-label="Main navigation">
+    <a href="./">Gallery</a>
+    <a aria-current="page" href="fonts.html">Fonts</a>
+    <a href="status.html">Status</a>
+    <a class="atlas" href="https://maci0.github.io/guild-rebrew/">Atlas ↗</a>
+  </nav>
+</header>
+<main class="subpage" tabindex="-1" id="works">
+  <div class="label">The Guild HD · Lettering</div>
+  <h1>Gothic typefaces</h1>
+  <p class="lead">Six original broad-pen drawings in plain and gilded editions. Each OpenType font includes 390 characters, with 45 symbols in the private-use area.</p>
+  <div class="specimen">
+    <label>Try the lettering<input id="sample" type="text" value="Goldsmiths &amp; Merchants" maxlength="100" spellcheck="false"></label>
+    <label>Size <span id="points">48 px</span><input id="point" type="range" min="18" max="96" value="48"></label>
+  </div>
+  <div id="hands"></div>
+  <section id="characters" aria-labelledby="alphabet">
+    <div class="heading"><h2 id="alphabet">Character map</h2><label>Typeface <select id="face"></select></label></div>
+    <div class="filters">
+      <label>Character set<select id="subset"><option value="all">All 390 characters</option><option value="symbols">45 inline symbols</option><option value="text">345 text characters</option></select></label>
+      <label>Find a glyph<input id="letter" type="search" placeholder="e.g. ß or U+E040"></label>
+    </div>
+    <p class="hint" id="hits" role="status"></p>
+    <ul id="glyphs"></ul>
+  </section>
+  <footer>The Guild HD · <a href="./">Art Gallery</a> · <a href="status.html">Asset Status</a> · <a href="https://github.com/maci0/guild-hd">GitHub</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 1200 1200"
+    preserveAspectRatio="none"><defs>
+<linearGradient id="gold" x2="0" y2="1">
+ <stop stop-color="#fff4b7"/><stop offset=".16" stop-color="#d39132"/>
+ <stop offset=".38" stop-color="#885117"/><stop offset=".48" stop-color="#ffe895"/>
+ <stop offset=".59" stop-color="#b57828"/><stop offset=".88" stop-color="#f8cf69"/>
+ <stop offset="1" stop-color="#713409"/>
+</linearGradient>
+<radialGradient id="blue" cx=".37" cy=".18" r=".85">
+ <stop stop-color="#618ed3"/><stop offset=".32" stop-color="#194d95"/>
+ <stop offset=".74" stop-color="#082858"/><stop offset="1" stop-color="#040e24"/>
+</radialGradient>
+<linearGradient id="red" x2="0" y2="1">
+ <stop stop-color="#3c0d09"/><stop offset=".22" stop-color="#a93124"/>
+ <stop offset=".61" stop-color="#832014"/><stop offset="1" stop-color="#440808"/>
+</linearGradient>
+
+<linearGradient id="ivory" x2=".34" y2="1">
+<stop stop-color="#fff9d5"/><stop offset=".13" stop-color="#eddebc"/><stop offset=".66" stop-color="#c0ae8e"/>
+<stop offset=".88" stop-color="#eadfbc"/><stop offset="1" stop-color="#fff5ce"/></linearGradient>
+<linearGradient id="silver" x2=".92" y2=".18">
+<stop stop-color="#35323b"/><stop offset=".24" stop-color="#fff7db"/><stop offset=".47" stop-color="#bfbac2"/>
+<stop offset=".5" stop-color="#57576a"/><stop offset="1" stop-color="#161729"/></linearGradient>
+<radialGradient id="cabochon" cx=".27" cy=".19" r=".84">
+<stop stop-color="#fffad6"/><stop offset=".2" stop-color="#749ecc"/><stop offset=".56" stop-color="#163c71"/>
+<stop offset=".91" stop-color="#020e28"/><stop offset="1" stop-color="#3470ab"/></radialGradient>
+<g id="rosette">
+<circle r="5.4" fill="#190e09"/><circle r="4.8" fill="url(#gold)"/>
+<path d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z" fill="#673817"/>
+<circle r="2.6" fill="url(#cabochon)" stroke="#ffe6a1" stroke-width=".43"/>
+</g>
+</defs><defs><clipPath id="cell"><rect width="100" height="100"/></clipPath></defs><g transform="translate(0 0) scale(12 12)"><g clip-path="url(#cell)"><circle cx="50" cy="50" r="50" fill="#110f0e"/><g fill="#fff" stroke="#fff" stroke-width="4"><path d="M21.30415916442871 65.00032806396484Q31.435890197753906 75.88567352294922 41.21570587158203 83.18341827392578Q46.25669479370117 86.94503021240234 50.762733459472656 89.46992492675781L56.12562942504883 89.46990966796875Q51.96485137939453 86.7804946899414 49.11561584472656 83.92414093017578Q42.81990051269531 77.61273956298828 42.81990051269531 70.12718963623047V12.682254791259766L15.655126571655273 1.3113021850585938e-06L68.28241729736328 0.0L87.14714813232422 10.194129943847656L65.96504211425781 18.59554100036621V77.6562728881836Q65.96504211425781 83.49905395507812 70.06502532958984 87.6092529296875Q71.4967041015625 89.04449462890625 73.23591613769531 90.04476928710938Q74.5534896850586 90.80254364013672 76.49052429199219 91.50267028808594L100.0 100.0H56.68704605102539L50.07478332519531 97.25598907470703Q35.73725891113281 91.30606079101562 22.75004768371582 81.61493682861328Q11.248113632202148 73.03213500976562 0.0 60.94736862182617Z" transform="translate(31.0 79) scale(0.38 -0.59)"/></g></g></g></svg>

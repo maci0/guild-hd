@@ -2,6 +2,13 @@ const $ = selector => document.querySelector(selector);
 const groups = {
   all: ["All artwork", "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
   motion: ["Animated fires", "M12 2c1 5-9 9-7 15a7.5 7.5 0 0 0 14-1c1-3-1-6-2-8l-2 5C16 7 13 4 12 2Z M12 14q-5 7 0 7t0-7Z"],
+  heraldry: ["Banners & city arms", "M3 3h18v8c0 6-5 9-9 11-4-2-9-5-9-11ZM12 3v18M3 10h18"],
+  goods: ["Goods & furnishings", "M3 9h18v11H3zM3 9l4-5h10l4 5m-11 0v4h4V9"],
+  insignia: ["Emblems", "M4 3h16v10l-8 8-8-8zM9 9l3 4 3-4"],
+  cards: ["Cards & books", "M5 2h14v20H5zM9 12l3-5 3 5-3 5z"],
+  controls: ["Interface", "M3 4h18v16H3zM3 9h18M9 9v11"],
+  frames: ["Animation frames", "M3 4h18v16H3zM10 8l6 4-6 4z"],
+  marks: ["Project marks", "M12 2l9 4v7l-9 9-9-9V6z"],
   room: ["Interiors", "M3 20h18M5 20V9a7 7 0 0 1 14 0v11M9 20V9a3 3 0 0 1 6 0v11m-3-6h1"],
   building: ["Architecture", "M4 21V7H2V3h4v2h4V3h4v2h4V3h4v4h-2v14z M9 21v-5a3 3 0 0 1 6 0v5M8 9h1m6 0h1"],
   workshop: ["Workshop", "m4 18 10-10 2 2-10 10q-3 1-2-2Z M10 5l4-3 7 7-3 4z"],
@@ -12,6 +19,9 @@ const groups = {
   textiles: ["Textiles", "m8 3-6 4 2 5 3-2v11h10V10l3 2 2-5-6-4c0 5-8 5-8 0Z"],
 };
 const notes = {
+  2107: "The griffin’s feathers and claws are painted on a curved shield. The casting gives the rim its depth.",
+  2109: "Berlin’s bear stands below a pair of eagles. Look for the mounted version to see the gilded border and garnet studs.",
+  2117: "This interpretation uses an N on the red band. The historical device is uncertain.",
   21: "The library is an open cutaway. Switch to the rear view to see the timber frame behind the shelves.",
   117: "A square hole passes through the heel of the anvil. Two hoops bind the wooden block underneath.",
   353: "A hand crank turns the abrasive stone above a shallow trough. The side view shows the wheel and its axle.",
@@ -22,13 +32,13 @@ const notes = {
   119: "The forge glows as the coals brighten and fade in a two-second cycle.",
 };
 const picks = [21, 307, 218];
-const sequence = [117,238,16,5,353,678,118,119,24,139,218,307,21,166,86,17,619,137,276,349,217,618,519,4,214,135,620,156,40,116,247,170,587];
+const sequence = [117,2107,238,16,5,353,678,118,119,24,139,218,307,21,166,86,17,619,137,276,349,217,618,519,4,214,135,620,156,40,116,247,170,587];
 const angles = {front:"Front", side:"Side", back:"Back", loop:"Animation"};
 const viewer = $("#viewer");
 const search = $("#q");
 const pageSize = 24;
 const code = item => String(item.id).padStart(3, "0");
-const file = (item, view) => "art/" + item.id + "-" + view + ".webp";
+const file = (item, view) => item.group==="marks" ? "vectors/"+item.id+".svg" : "art/" + item.id + "-" + view + ".webp";
 const url = () => new URLSearchParams(location.search);
 function link(changes) {
   const params = url();
@@ -156,9 +166,13 @@ function display(item, view) {
   $("#title").textContent = item.name;
   $("#caption").hidden = !notes[item.id];
   $("#caption").textContent = notes[item.id] || "";
-  $("#size").textContent = width+" × "+height+" px · " + (view==="loop" ? "48 frames · 24 fps" : item.faces.toLocaleString("en-US")+" faces");
+  $("#size").textContent = width+" × "+height+" px · " + (view==="loop" ? "48 frames · 24 fps" : item.faces ? item.faces.toLocaleString("en-US")+" faces" : item.group==="marks" ? "Vector drawing" : "Interface art");
   $("#picture").src = src;
   $("#picture").alt = item.name+" · "+angles[view];
+  $("#views").hidden = Object.keys(item.sizes).length < 2;
+  $("#vector").hidden = !item.vector;
+  $("#vector").href = "vectors/"+item.id+".svg";
+  $("#save").hidden = item.group==="marks";
   $("#save").href = src;
   $("#save").download = "guild-"+code(item)+"-"+view+".webp";
   $("#copy").textContent = "Copy link";
@@ -192,7 +206,7 @@ function show() {
     lastList = state;
   }
   const item = byId.get(Number(p.get("art")));
-  document.title = (item ? item.name+" · " : "")+"The Guild · Art gallery";
+  document.title = (item ? item.name+" · " : "")+"The Guild HD · Art Gallery";
   if (item) {
     const view = p.get("view");
     display(item,Object.hasOwn(item.sizes,view) ? view : "front");

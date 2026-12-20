@@ -1,0 +1,56 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="368" height="376" viewBox="0 0 100 100"
+    preserveAspectRatio="none"><defs>
+<linearGradient id="gold" x2="0" y2="1">
+ <stop stop-color="#fff4b7"/><stop offset=".16" stop-color="#d39132"/>
+ <stop offset=".38" stop-color="#885117"/><stop offset=".48" stop-color="#ffe895"/>
+ <stop offset=".59" stop-color="#b57828"/><stop offset=".88" stop-color="#f8cf69"/>
+ <stop offset="1" stop-color="#713409"/>
+</linearGradient>
+<radialGradient id="blue" cx=".37" cy=".18" r=".85">
+ <stop stop-color="#618ed3"/><stop offset=".32" stop-color="#194d95"/>
+ <stop offset=".74" stop-color="#082858"/><stop offset="1" stop-color="#040e24"/>
+</radialGradient>
+<linearGradient id="red" x2="0" y2="1">
+ <stop stop-color="#3c0d09"/><stop offset=".22" stop-color="#a93124"/>
+ <stop offset=".61" stop-color="#832014"/><stop offset="1" stop-color="#440808"/>
+</linearGradient>
+
+<linearGradient id="ivory" x2=".34" y2="1">
+<stop stop-color="#fff9d5"/><stop offset=".13" stop-color="#eddebc"/><stop offset=".66" stop-color="#c0ae8e"/>
+<stop offset=".88" stop-color="#eadfbc"/><stop offset="1" stop-color="#fff5ce"/></linearGradient>
+<linearGradient id="silver" x2=".92" y2=".18">
+<stop stop-color="#35323b"/><stop offset=".24" stop-color="#fff7db"/><stop offset=".47" stop-color="#bfbac2"/>
+<stop offset=".5" stop-color="#57576a"/><stop offset="1" stop-color="#161729"/></linearGradient>
+<radialGradient id="cabochon" cx=".27" cy=".19" r=".84">
+<stop stop-color="#fffad6"/><stop offset=".2" stop-color="#749ecc"/><stop offset=".56" stop-color="#163c71"/>
+<stop offset=".91" stop-color="#020e28"/><stop offset="1" stop-color="#3470ab"/></radialGradient>
+<g id="rosette">
+<circle r="5.4" fill="#190e09"/><circle r="4.8" fill="url(#gold)"/>
+<path d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z" fill="#673817"/>
+<circle r="2.6" fill="url(#cabochon)" stroke="#ffe6a1" stroke-width=".43"/>
+</g>
+</defs><defs>
+    <radialGradient id="pipWell" cx=".65" cy=".84" r=".68">
+    <stop stop-color="#563c28"/><stop offset=".45" stop-color="#241b17"/><stop offset="1" stop-color="#090707"/>
+    </radialGradient>
+    <g id="pip"><circle r="9.4" fill="#fff6d1"/><circle cy="-.9" r="8.8" fill="#634727"/>
+    <circle cy="-.5" r="7.5" fill="url(#pipWell)"/>
+    <path d="M-5 4Q0 9 5 4Q1 6 -5 4Z" fill="#b39868"/></g>
+    <g id="beading" fill="#926634"><circle cx="20" cy="10" r=".9"/><circle cx="24" cy="10" r=".9"/><circle cx="28" cy="10" r=".9"/><circle cx="32" cy="10" r=".9"/><circle cx="36" cy="10" r=".9"/><circle cx="40" cy="10" r=".9"/><circle cx="44" cy="10" r=".9"/><circle cx="48" cy="10" r=".9"/><circle cx="52" cy="10" r=".9"/><circle cx="56" cy="10" r=".9"/><circle cx="60" cy="10" r=".9"/><circle cx="64" cy="10" r=".9"/><circle cx="68" cy="10" r=".9"/><circle cx="72" cy="10" r=".9"/><circle cx="76" cy="10" r=".9"/><circle cx="80" cy="10" r=".9"/>
+    <path d="M11 11L18 8L15 15L8 18Z" fill="#875729"/></g>
+    <g id="carving"><rect x="6" y="6" width="88" height="88" rx="10" fill="none" stroke="#886135" stroke-width=".8"/>
+    <rect x="7" y="7" width="86" height="86" rx="9" fill="none" stroke="#fff6cf" stroke-width=".8"/>
+    <use xlink:href="#beading"/><use xlink:href="#beading" transform="rotate(90 50 50)"/>
+    <use xlink:href="#beading" transform="rotate(180 50 50)"/><use xlink:href="#beading" transform="rotate(270 50 50)"/></g>
+    </defs>
+    <path d="M6 23Q6 19 11 17L58 3Q65 1 69 7L91 44Q94 47 92 55L88 77Q87 82 81 84L41 98Q33 100 29 94L11 58Z" fill="#714f2e" stroke="#26180f" stroke-width="1.2"/>
+    <g transform="matrix(.595 -.206 -.021 .308 32.8 68.6)">
+    <rect width="100" height="100" rx="10" fill="url(#ivory)"/><use xlink:href="#carving"/>
+    <use xlink:href="#pip" x="74" y="26"/><use xlink:href="#pip" x="26" y="74"/><use xlink:href="#pip" x="26" y="26"/><use xlink:href="#pip" x="74" y="74"/><rect width="100" height="100" rx="10" fill="#402610" opacity=".45"/></g>
+    <g transform="matrix(.243 .452 .004 .31 7.3 22)">
+    <rect width="100" height="100" rx="11" fill="url(#ivory)"/><use xlink:href="#carving"/>
+    <use xlink:href="#pip" x="74" y="26"/><use xlink:href="#pip" x="26" y="74"/><rect width="100" height="100" rx="11" fill="#382414" opacity=".65"/></g>
+    <g transform="matrix(.592 -.198 .272 .485 5.8 20.5)">
+    <rect x="1" y="1" width="98" height="98" rx="11" fill="url(#ivory)" stroke="#fff5ce" stroke-width="2"/>
+    <use xlink:href="#carving"/><path d="M32 34Q31 15 50 15C79 15 76 40 59 50L50 56V62" stroke="#251610" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <use xlink:href="#pip" x="50" y="80"/></g></svg>

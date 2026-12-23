@@ -148,9 +148,6 @@ function syncModels(viewers) {
   if (viewers.length < 2) return;
   for (const v of viewers) {
     v.toggleAttribute("auto-rotate", !synced());
-    v.addEventListener("camera-change", (e) => {
-      if (synced() && e.detail.source === "user-interaction") copyCamera(v, viewers);
-    });
   }
   Promise.all(viewers.map((v) => (v.loaded ? null : new Promise((ok) => v.addEventListener("load", ok, { once: true }))))).then(
     () => synced() && copyCamera(viewers[0], viewers),
@@ -229,12 +226,28 @@ function dataPreview(path) {
   return el("figure", { className: "wide" }, caption, pre);
 }
 
-function media(label, path) {
+function media(label, path, load = false) {
+  // An 8K image can use 256 MiB decoded, and a building can reference dozens.
+  if (!load && path.startsWith("hd/ultra/") && !path.endsWith(".svg")) {
+    const button = el("button", { type: "button", textContent: "Load " + label });
+    const figure = el("figure", {}, el("figcaption", {}, label + ": ", link(path)), button);
+    button.onclick = () => {
+      figure.replaceWith(media(label, path, true));
+      if (path.endsWith(".glb")) syncModels([...$("detailBody").querySelectorAll("model-viewer")]);
+      else drawPans();
+    };
+    return figure;
+  }
   const src = url(path);
   let view;
   if (IMAGE_EXT.test(path)) view = pannable(el("img", { src, alt: label, draggable: false }));
   else if (/\.glb$/i.test(path)) {
     view = document.createElement("model-viewer");
+    view.addEventListener("camera-change", (e) => {
+      if (synced() && e.detail.source === "user-interaction") {
+        copyCamera(view, $("detailBody").querySelectorAll("model-viewer"));
+      }
+    });
     view.setAttribute("src", src);
     view.setAttribute("alt", label);
     view.setAttribute("camera-controls", "");
@@ -248,7 +261,16 @@ function media(label, path) {
       view.replaceWith(el("p", { className: "note", textContent: "browser cannot decode this file; use the link" })),
     );
   }
-  return el("figure", {}, el("figcaption", {}, `${label}: `, link(path)), view);
+  const caption = el("figcaption", {}, `${label}: `, link(path));
+  if (label === "Motion") {
+    const play = el("button", { type: "button", textContent: "Play" });
+    play.onclick = () => view.paused ? view.play() : view.pause();
+    view.addEventListener("play", () => { play.textContent = "Pause"; });
+    view.addEventListener("pause", () => { play.textContent = "Play"; });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) view.setAttribute("autoplay", "");
+    caption.append(" ", play);
+  }
+  return el("figure", {}, caption, view);
 }
 
 function openDetail(a) {
@@ -269,12 +291,16 @@ function openDetail(a) {
   const figures = [];
   // Originals without a browser decoder: a model's .bgf (its decoded glb is in a.out), movies and ADPCM
   // WAVs (their "original, browser copy" is in a.out); other data files get a text or hex preview.
-  if (a.o && a.k === "data" && !/\.glb$/i.test(a.o)) figures.push(dataPreview(a.o));
-  else if (a.o && a.k !== "model" && !("original, browser copy" in a.out)) figures.push(media("original", a.o));
-  for (const [label, path] of Object.entries(a.out)) figures.push(media(label, path));
+  if (a.o && a.k === "data" && !/\.glb$/i.test(a.o)) {
+    if (!("Motion" in a.out)) figures.push(dataPreview(a.o));
+  } else if (a.o && a.k !== "model" && !("original, browser copy" in a.out)) figures.push(media("original", a.o));
+  for (const [label, path] of Object.entries(a.out)) {
+    if (/\.(blend|npz)$/i.test(path)) facts.push([label, link(path)]);
+    else figures.push(media(label, path));
+  }
   $("detailBody").replaceChildren(
     el("h2", { textContent: a.p }),
-    el("dl", {}, ...facts.flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: String(v) })])),
+    el("dl", {}, ...facts.flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", {}, v instanceof Node ? v : String(v))])),
     figures.length ? el("div", { className: "compare" }, ...figures) : el("p", { className: "note", textContent: "no previewable files" }),
   );
   syncModels([...$("detailBody").querySelectorAll("model-viewer")]);
@@ -291,15 +317,17 @@ function onSyncToggle() {
 
 function openFonts(fonts) {
   const sample = "Europa 1400 · The Guild · ÄÖÜ äöü ß 0123456789";
+  const symbols = String.fromCodePoint(...[17, 18, 19, 20, 91, 92, 93, 94, 95, 128, 146, 166].map(slot => 0xe000 + slot));
   const style = el("style", {
     textContent: fonts.map((f, i) => `@font-face { font-family: "gf${i}"; src: url("${url(f)}"); }`).join("\n"),
   });
   $("fontsBody").replaceChildren(
     style,
-    el("h2", { textContent: "HD fonts" }),
+    el("h2", { textContent: "Gothic fonts" }),
     ...fonts.flatMap((f, i) => [
       el("p", {}, link(f)),
-      el("p", { className: "sample", style: `font-family: "gf${i}"`, textContent: sample }),
+      el("p", { className: "sample", style: `font-family: "gf${i}"` },
+        sample, el("br"), "Œuvre · Łódź · Šibenik · £ € §  ", el("span", { textContent: symbols, ariaLabel: "Coins, action points, arrows and tokens" })),
     ]),
   );
   $("fonts").showModal();
@@ -320,6 +348,10 @@ async function main() {
   $("filters").addEventListener("input", applyFilters);
   $("filters").addEventListener("submit", (e) => e.preventDefault());
   $("fontsBtn").addEventListener("click", () => openFonts(index.fonts));
+  $("detail").addEventListener("close", () => {
+    $("detailBody").replaceChildren();
+    panFrames = [];
+  });
   $("sync").addEventListener("change", onSyncToggle);
   $("prev").addEventListener("click", () => { page -= 1; render(); });
   $("next").addEventListener("click", () => { page += 1; render(); });

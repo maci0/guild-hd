@@ -4,8 +4,8 @@ Face texture indices follow the footer name order that europa1400-tools
 reconstructs (Bgf.footer.texture_names), not the texture record order: in
 Granit_Stapel_*.bgf the upward faces use index 0, which is footer[0]
 Granit_Oben ("top") but record[0] Granit_Vorn. Upstream's converter drops faces
-whose index is past the footer list (40194 of 468576 shipped faces, index 255
-plus 59 indices in other models); here they get the material UNTEXTURED.
+whose index is past the footer list. Restore repeated slots before assigning
+UNTEXTURED to index 255 (guild-rebrew d3_ReadFaceMaterialId.c) or invalid indices.
 Colour-key flags come from the texture records, matched by name. Axis flip
 (z negated) and winding (a, c, b) follow upstream.
 """
@@ -32,6 +32,10 @@ from pygltflib import (
     VEC2,
     VEC3,
     Accessor,
+    Animation,
+    AnimationChannel,
+    AnimationChannelTarget,
+    AnimationSampler,
     Attributes,
     Buffer,
     BufferView,
@@ -71,6 +75,15 @@ def slots(bgf: Bgf) -> list[Slot]:
         stem = Path(m.texture).stem.lower()
         keyed[stem] = keyed.get(stem, False) or m.color_key
     names = [Path(n).stem.lower() for n in bgf.footer.texture_names]
+    # BgfFooter.get_texture_names uses a dict and loses repeated slots. Match each
+    # NUL-terminated occurrence, longest first so a suffix cannot steal its index.
+    if len(bgf.textures) > len(keyed):
+        tokens = [re.escape(n.encode("latin1")) for n in sorted(keyed, key=len, reverse=True) if n]
+        if tokens:
+            pattern = b"(" + b"|".join(tokens) + b")\x00"
+            ordered = [n.decode("latin1").lower() for n in re.findall(pattern, bgf.footer.footer_bytes, re.IGNORECASE)]
+            if len(names) < len(ordered) <= len(bgf.textures) and set(names) <= set(ordered):
+                names = ordered
     return [Slot(n, keyed.get(n, False)) for n in names]
 
 
@@ -109,8 +122,8 @@ def png_data_uri(path: Path, color_key: bool) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def primitives(bgf: Bgf) -> dict[int, tuple[U32, F32, F32, F32]]:
-    """texture index -> (indices, positions, normals, uvs), vertices split per (vertex, uv)."""
+def primitives(bgf: Bgf) -> dict[int, tuple[U32, F32, F32, F32, U32]]:
+    """texture index -> (indices, positions, normals, uvs, source ids), vertices split per (vertex, uv)."""
     maps = bgf.mapping_object
     pos = np.array([[v.vertex1.x, v.vertex1.y, -v.vertex1.z] for v in maps.vertex_mappings], np.float32)
     nrm = np.array([[v.vertex2.x, v.vertex2.y, -v.vertex2.z] for v in maps.vertex_mappings], np.float32)
@@ -132,17 +145,23 @@ def primitives(bgf: Bgf) -> dict[int, tuple[U32, F32, F32, F32]]:
     out = {}
     for tex, (idx, verts, uvs, _) in groups.items():
         v = np.array(verts, np.int64)
-        out[tex] = (np.array(idx, np.uint32), pos[v], nrm[v], np.nan_to_num(np.array(uvs, np.float32)))
+        out[tex] = (
+            np.array(idx, np.uint32),
+            pos[v],
+            nrm[v],
+            np.nan_to_num(np.array(uvs, np.float32)),
+            v.astype(np.uint32),
+        )
     return out
 
 
-def build_glb(bgf: Bgf, uris: dict[str, str]) -> GLTF2:
+def build_glb(bgf: Bgf, uris: dict[str, str], *, motion: tuple[F32, F32, F32] | None = None) -> GLTF2:
     """glTF with one primitive per used material slot; uris maps texture stem -> image URI."""
     slot_list = slots(bgf)
     gltf = GLTF2(scenes=[Scene(nodes=[0])], scene=0, nodes=[Node(mesh=0, name=bgf.path.stem)])
     blob = bytearray()
 
-    def add(data: npt.NDArray[np.generic], comp: int, kind: str, target: int, minmax: bool = False) -> int:
+    def add(data: npt.NDArray[np.generic], comp: int, kind: str, target: int | None, minmax: bool = False) -> int:
         while len(blob) % 4:
             blob.append(0)
         gltf.bufferViews.append(BufferView(buffer=0, byteOffset=len(blob), byteLength=data.nbytes, target=target))
@@ -154,7 +173,10 @@ def build_glb(bgf: Bgf, uris: dict[str, str]) -> GLTF2:
         return len(gltf.accessors) - 1
 
     mesh = Mesh(name=bgf.path.stem)
-    for tex, (idx, pos, nrm, uv) in sorted(primitives(bgf).items()):
+    for tex, (idx, pos, nrm, uv, ids) in sorted(primitives(bgf).items()):
+        if motion is not None:
+            _, points, normals = motion
+            pos, nrm = points[0, ids], normals[0, ids]
         slot = slot_list[tex] if tex < len(slot_list) else Slot(UNTEXTURED, False)
         pbr = PbrMetallicRoughness(metallicFactor=0.0, roughnessFactor=1.0)
         material = Material(
@@ -180,6 +202,25 @@ def build_glb(bgf: Bgf, uris: dict[str, str]) -> GLTF2:
                 material=len(gltf.materials) - 1,
             )
         )
+        if motion is not None:
+            # Keep UV-split duplicates attached to their original BAF vertices.
+            mesh.primitives[-1].targets = [
+                Attributes(
+                    POSITION=add(xyz[ids] - pos, FLOAT, VEC3, ARRAY_BUFFER, True),
+                    NORMAL=add(normal[ids] - nrm, FLOAT, VEC3, ARRAY_BUFFER),
+                )
+                for xyz, normal in zip(motion[1][1:], motion[2][1:], strict=True)
+            ]
+    if motion is not None:
+        times = motion[0]
+        weights = np.eye(len(times), dtype=np.float32)[:, 1:]
+        sampler = AnimationSampler(
+            input=add(times[:, None], FLOAT, SCALAR, None, True),
+            output=add(weights.ravel(), FLOAT, SCALAR, None),
+            interpolation="LINEAR",
+        )
+        channel = AnimationChannel(sampler=0, target=AnimationChannelTarget(node=0, path="weights"))
+        gltf.animations = [Animation(samplers=[sampler], channels=[channel])]
     if not mesh.primitives:
         raise ValueError("model has no polygons")
     gltf.meshes.append(mesh)

@@ -94,11 +94,17 @@ def vectorise(src: Path) -> tuple[str, str, float, int]:
 
 
 def main() -> None:
+    from masters import sprite_scene
+
     root = project_root()
     db = root / "reports/catalog.sqlite"
     if not db.exists():
         raise SystemExit("reports/catalog.sqlite missing; run scripts/catalog.py first")
-    rows = sqlite3.connect(db).execute("select path from assets where action = 'svg' order by path").fetchall()
+    rows = [
+        (rel,)
+        for (rel,) in sqlite3.connect(db).execute("select path from assets where action = 'svg' order by path")
+        if not sprite_scene(root / "hd/ultra" / rel).is_file()
+    ]
     report = root / "reports/vectorize.tsv"
     with report.open("w") as fh:
         fh.write("path\tmethod\tmean_abs_diff\twrong_pixels\n")

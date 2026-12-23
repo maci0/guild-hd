@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 from pygltflib import MASK, OPAQUE
 
-from bgf_gltf import UNTEXTURED, build_glb, resolve_texture
+from bgf_gltf import UNTEXTURED, build_glb, resolve_texture, slots
 
 TAGS_PLAIN = bytes.fromhex("0a000b00" + "0c000d000e00")
 TAGS_KEYED = bytes.fromhex("0a000b01" + "0c000d000e00")
@@ -81,3 +81,26 @@ def test_resolve_texture_fallbacks() -> None:
     assert resolve_texture("laub_t01", index) == Path("v/laub_t01_s.bmp")
     assert resolve_texture("st_tap_01b_1n_blau", index) == Path("s/st_tap_01b_0n_blau.bmp")
     assert resolve_texture("bauer_hose", index) is None
+
+
+def test_repeated_footer_slot_keeps_indices() -> None:
+    bgf = fake_bgf()
+    bgf.textures.append(bgf.textures[1])
+    bgf.footer.footer_bytes = b"Bark\x00Bark\x00Leaves\x00"
+    ordered = slots(bgf)  # ty: ignore[invalid-argument-type]
+    assert [s.name for s in ordered] == ["bark", "bark", "leaves"]
+    assert [s.color_key for s in ordered] == [False, False, True]
+
+
+def test_motion_respects_uv_splits_and_winding() -> None:
+    xyz = np.zeros((2, 4, 3), dtype=np.float32)
+    xyz[1, :, 0] = [0, 1, 2, 3]
+    times = np.array([0, 1], dtype=np.float32)
+    gltf = build_glb(fake_bgf(), {}, motion=(times, xyz, xyz))  # ty: ignore[invalid-argument-type]
+    assert gltf.animations[0].channels[0].target.path == "weights"
+    for prim, expected in zip(gltf.meshes[0].primitives, [[1, 3, 2], [0, 2, 1], [0, 3, 2]], strict=True):
+        assert prim.targets and prim.targets[0].POSITION is not None
+        acc = gltf.accessors[prim.targets[0].POSITION]
+        view = gltf.bufferViews[acc.bufferView]
+        delta = np.frombuffer(gltf.binary_blob(), np.float32, 9, view.byteOffset).reshape(-1, 3)
+        assert delta[:, 0].tolist() == expected

@@ -8,8 +8,8 @@ now the Ryzen iGPU, which loses the device on 4096 px ESRGAN jobs, so local ESRG
 
 | category | tool | status | output |
 |---|---|---|---|
-| fonts (6 banks) | potrace + fontTools (`scripts/fonts.py`) | done | `hd/gfx/fonts/*.otf` |
-| flat UI art (60) | vtracer, exact pixel-run fallback (`scripts/vectorize.py`) | done | `hd/**.svg` |
+| fonts (6 banks) | Gothic pen drawings, pathops and fontTools (`scripts/fonts.py`) | done | `hd/gfx/fonts/*.otf` |
+| ground-plan colour maps (38) | vtracer, exact pixel-run fallback (`scripts/vectorize.py`) | done | `hd/**.svg` |
 | speech (5520) | LavaSR v2, Apache-2.0 (`scripts/enhance_speech.py`) | done | `hd/sfx/**.flac` |
 | sound effects (547), music (53) | AudioSR basic, MIT (`scripts/enhance_audio.py`), on the DGX Spark | done | `hd/sfx/**.flac`, `hd/msx/**.flac` |
 | coarse props (651) | Qwen-Image-Edit-2511 + TRELLIS.2/Pixal3D (`scripts/props3d.py`), on the DGX Spark | reviewed 2026-12-08: 429 installed (340 good, 84 fair, 5 readmitted); 88 bad and 134 gate-rejected keep the subdivided model; the 88 rerun through `refine3d.py` (mesh-conditioned): 15 installed, the rest keep the subdivided model | `hd/resources/objects/**.glb` |
@@ -19,7 +19,7 @@ now the Ryzen iGPU, which loses the device on 4096 px ESRGAN jobs, so local ESRG
 | PBR maps, research use only (1458 tiling textures) | CHORD (`scripts/chord.py`), on the DGX Spark | done | `hd/**_chord_*.png` |
 | subdivided HD models (2595 non-TRELLIS) | `models.py`: corner creases, opaque materials flattened onto black, CHORD maps embedded | rebuilt 2026-12-08, 0 failures; replaced models in `archive/2026-12-08-models-corners` | `hd/resources/**.glb` |
 | skies (10) | kept as ESRGAN HD: horizontally tiling cloud bands, not panoramas | decided | |
-| characters (162) + skins (353 + 113 missing parts), vegetation (80), effects (119), tiny (9) and missing (28) textures, animations | need authored rigs, skins, procedural vegetation or simulations; no automatic pass meets the bar | not scheduled | |
+| characters (162) + skins (353 + 113 missing parts), vegetation (80), effects (119), tiny (9) and missing (28) textures | authored rebuilds remain open. See the static material substitutions below | not scheduled | |
 
 The local RX GPUs hung three times under ROCm (SeedVR2 on the 7900 XTX, AudioSR twice on the
 6900 XT; kernel `GPU Hang`, ring reset) and the 7900 XTX drives the desktop, so generative jobs
@@ -28,18 +28,56 @@ with a pinned ComfyUI 0.45.0 in `~/guild-hd-work/comfyui`.
 
 ## Fonts
 
-Glyph index i is Windows-1252 code i; icon slots (17-20, 64, 91-95, 123, 128-170) stay
-sprites. Outlines are traced from the 4x HD sprite alpha: every opaque pixel is ink, the dark
-rim included (monochrome outlines). Dropping the rim class, as the first build did, cut strokes
-where `_FONT`, `_FONT+2` and `_FONT+3` draw part of a letter in rim colour. Letter gap and space
-width are visual defaults; the engine's spacing is not decoded.
+The six banks use the Gothic drawings in `scripts/lettering.py`. The display cuts
+(`_FONT`, +2, +4) have extra fine return strokes. The smaller menu cuts (+1, +3, +5)
+use simpler letterforms. `scripts/fonts.py` sweeps a slanted broad pen over the paths,
+unions the strokes, adds accents and sets tabular digits and pair spacing. Each face
+covers 390 characters. These include printable Windows-1252, Latin Extended-A,
+a capital sharp S, arrows and 45 private-use symbols. The gold editions use COLR
+v0 layers with a CFF fallback. The ordinary text slots remain available. For
+example, U+0040 is @ and U+E040 is the game's parenthesized TM glyph.
+
+`scripts/font_symbols.py` draws inline symbols. Their private code is U+E000 plus
+the decimal sprite index. Slots 17 through 19 use a lily, key and wheat stalk so
+the denominations remain distinct in monochrome. These marks are new interpretations.
+See `archive/2026-12-15-mint/character-map.png` and `symbols.tsv` in the same folder.
+
+The six banks have 1,530 cells. Cairo draws 863 text and symbol cells from the
+actual font outlines at each size. Seven cells preserve only source edge marks
+and 660 are blank. Ink follows the source bounds except for two stray fragments
+outside the coin and AP panel in `_FONT_19` and `_FONT_20`. Original cell dimensions
+still determine layout. The letterforms and OTF spacing are a reconstruction.
+
+## Motion and materials
+
+`scripts/animations.py` reads the vertex blocks and key times described in
+guild-rebrew's `d3_LoadBinaryAnimStream.c`. It checks candidate names, vertex count
+and normalized edge lengths at three poses. Each accepted clip uses a representative
+mesh. UV seams duplicate the corresponding vertex motion. GLB morph targets carry
+position and normal changes. Preview playback is linear at 30 ticks per second.
+The GLBs use relative HD image links. Blender scenes in `hd/ultra/resources/animations/`
+use relative Ultra texture links. Their subdivision modifier evaluates after the
+shape keys at level two in the viewport and level three for renders.
+
+`reports/animations.tsv` maps each source to its preview or cache. For 104 clips with
+no safe match the NPZ keeps `keys` and `positions` in the same coordinates as the GLBs.
+The original BAF files retain auxiliary tracks and game metadata. The previews cover
+vertex motion only. They do not change the static GLBs or patch the game executable.
+
+The BGF footer may repeat a material. The parser's dictionary loses the repeats, so
+`bgf_gltf.slots` restores them before assigning faces. The no-material index 255 is
+preserved, following `d3_ReadFaceMaterialId.c`. When normal texture lookup fails, HD
+exports can use the static substitutes in `texture_substitutes.py`. The current 158
+substitutions are listed in `reports/material-substitutes.tsv`. The append-only
+`models-missing-textures.tsv` also contains historical failures from earlier builds.
+Substitutes can differ from the intended costume, UV layout or colour.
 
 ## SVG
 
 vtracer polygon mode, no speckle filter. Each SVG is rasterised back with CairoSVG at source
 size and compared premultiplied; a trace with any pixel off by more than 64 is replaced by
 exact pixel runs, because splines dropped single-pixel ground-plan markers and rounded 1-px
-notches that a mean-error check missed. Result: 20 traced, 40 pixel runs, 0 wrong pixels
+notches that a mean-error check missed. All 38 ground-plan maps use pixel runs with zero wrong pixels
 (`reports/vectorize.tsv`).
 
 ## Speech
@@ -301,7 +339,7 @@ measurement where one separates good from bad. Verdicts, sheets and every replac
   dither and compression noise into coloured speckle on stone, plaster and tiles; x4plus
   denoises. x4plus stays for plain originals. Its weakness is fine grain smoothed away
   (`MARMOR1B`, `sf_kachel_boden4`).
-- **Fonts**: the old OTFs cut letters where the rim met the body; ink is now every opaque pixel.
+- **Fonts**: the interim alpha traces were superseded by the [Gothic redraw](#fonts).
 - **Movies**: SeedVR2 output good; frame counts match the originals.
 - **HD models**: 24 random models rendered beside their originals found three faults, fixed in
   this round: subdivision rounded every crease chain (pentagon floors became ellipses, picture
@@ -312,3 +350,432 @@ measurement where one separates good from bad. Verdicts, sheets and every replac
   textures onto black, as the engine shows the BMP's key colour.
 - `original/resources/textures/_DYNAMIC/Boden/Erde_high_2.bmp` is 26 bytes short in the game
   data; its last row is missing in every version.
+
+## Ultra pack
+
+The source for this pass is the reviewed HD tree. Keep `hd/ultra/` together. The 8K
+images have four times the pixels of the 4K versions, and one decoded RGBA texture
+can take 256 MiB before mipmaps. The standalone HD models remain the lighter option.
+
+- `detail.py` doubles the HD colour images with a wrap-padded contrast pass on 3D
+  textures and bicubic enlargement. It adds fine fibres along the dominant direction
+  of timber, interlaced threads on fabric and grain on stone, metal, plaster, paper and
+  ground in the corresponding material folders. The pattern repeats every 1,024 pixels.
+  Artwork in unknown folders gets only the contrast and scale pass. The extra detail
+  is procedural or interpolated. Source features lost at the original resolution
+  cannot be recovered this way.
+- `surfaces.py` packs tangent-space normals, height and ORM (red cavity occlusion,
+  green roughness, blue metalness). It uses CHORD where available, flipping the normal
+  green channel for glTF. Elsewhere it derives shallow relief and roughness from local
+  luminance and assumes a dielectric. Painted shadows and lettering can read as dents.
+  The cavity estimate does not account for neighbouring geometry.
+- `models.py --ultra` gives the BGF meshes a third subdivision level, with a clamped
+  three-segment bevel on closed solids. Open sheets and cards retain their boundaries.
+  Shared 8K base colours and maps use relative URIs. When a colour-keyed texture is
+  also used opaquely, the opaque material gets a copy flattened onto black.
+  Reviewed prop copies keep their own topology, UVs, baked normals and metallic-roughness
+  data. Only their colour atlases are enlarged. Run this after installing reviewed props.
+- `blender_materials.py` builds an asset library for the shared textures. UVs drive
+  both the normal map and height bump. The material folders determine the additional
+  microrelief, cloth sheen, wood coating or metal anisotropy. Bump distances are in
+  scene units and may need adjusting when importing at another scale.
+- The original paint pass in `controls.py` supplied 491 drawings. The
+  [rendered controls](#rendered-controls) now supersede those PNGs and SVGs. The system icons and repeating button rails
+  have gold accents on enamel. The F1–F12 keys use paths from the Gothic menu face.
+  The compass and two clock hands use 48 orientations each with fixed pivots.
+  Window trim follows the original padded strips. Sliders in `gauges.py` use repeatable tracks and
+  separate end pieces. The eight player colors have distinct fills and the small
+  empty slider has a transparent channel. The dice have three projected faces,
+  engraved edges and inset pips. The seventh face keeps the question mark.
+  The deck keeps the original suit and rank order. Its corner lettering and the
+  route numbers use paths from the Gothic menu face in `cards.py`. Keep the decoded originals
+  in place when rebuilding. In `insignia.py`, the route and status icons, magnifier and
+  question mark use each source frame’s alpha bounds to position the drawing.
+  `manuscript.py` draws the open book with blank text areas, the page arrows,
+  14 opening frames, the parchment tile and 12 roll frames. The animated book
+  uses new German verse set in Gothic outlines. `joinery.py` draws the carved
+  frames and window controls.
+  The menu frames keep the centre transparent. The paint pass is still available for rebuilding the source
+  drawings. `detail.py` gives installed Blender scenes priority.
+
+### Rendered heraldry and work icons
+
+Use the Blender link on a banner, city crest, hammer or pickaxe in the browser.
+The 26 heraldic scenes pack their paint and use curved relief geometry with
+a cast backing. They represent the visible face. The fine motifs are painted
+and bump mapped. The nine mounts add a separate beveled board, gold edging
+and inset stones. See [design sources and differences](heraldry.md).
+
+The two work icons have fully modeled heads, handles, ferrules and grips.
+Each bank shares a scene. Blender frames 1–24 correspond to sprite numbers 0–23.
+The swing follows the angle of the haft measured in the original cells. The
+loop in `work.webp` has an illustrative 70 ms frame duration.
+
+For a full local rebuild use an empty staging path. The 17 reviewed paint
+textures are in the dated archive. The original game cells supply placement.
+
+```sh
+work=$(mktemp -d .scratch/atelier-rebuild.XXXXXX)
+for bank in _HAMMER _SPITZHACKE; do
+  PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+    -P scripts/blender_sprites.py -- "$work/raw" "$bank" 8192
+done
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_heraldry.py -- "$work/raw" 8192 archive/2026-12-15-atelier/paint/*.png
+for folder in "$work"/raw/_*; do
+  uv run scripts/rendered_ui.py "$work/raw" "$work/stage" "${folder##*/}"
+done
+```
+
+Inspect the staged images at actual size. Archive each replaced file before
+installing the staged `hd/` hierarchy. Use atomic replacement because some
+older outputs are hard linked. Regenerate the browser index after installation.
+`detail.py` downsamples the master if the 8× PNG is missing. Rebuild a missing
+Blender master from the scene before running the generic master pass.
+
+### Rendered controls
+
+The following Blender 5.3.1 EEVEE steps cover 624 controls, icons and ground plans.
+The 38 `Riss_*_C` colour maps are still exact vector traces of the
+original data. The game checks RGB values in `d2_LoadBuildingGroundplan.c`
+in guild-rebrew. Retain the colour maps alongside the rendered plans.
+
+- `blender_dials.py` models the compass and two clock hands around their
+  respective pivots. Their 48 poses use frame numbers 1–48. The script sets
+  output dimensions per frame from the game cells. A saved scene opens with
+  frame 1's aspect ratio. Use the script for correctly cropped sprite exports.
+- `blender_dice.py` cuts hemispherical pip wells into beveled solids. The
+  visible faces, three-pip diagonal and question-mark state follow the game.
+- `blender_tokens.py` renders a single lens and a rotating question mark.
+  `rendered_ui.py` positions the lens in 24 cells and fits the 25 token views.
+- `blender_emblems.py` builds 61 controls and markers from beveled shapes,
+  enamel, metal, wax and ribbon. It packs the menu font for raised lettering.
+  `rendered_ui.py` crops each render to its alpha bounds and fits it to the
+  decoded cell. Antialiasing can inset the tips of the narrowest arrows by
+  two pixels at 8×.
+- `blender_cast.py` builds 363 front-facing reliefs with the approved 8K paint
+  packed into each scene. `blender_inlay.py` shapes the surfaces and adds
+  details including twisted wire, stone settings, binding and corner plates.
+  Grain affects both bump and roughness. Some shadows remain in the paint.
+  These scenes are intended for the front camera.
+- `cast_ui.py` checks dimensions against the old banks, fits the dice and
+  generates the smaller PNGs. At the edges of repeating pieces, shading fades
+  to the old colours over 3.5% of the short side so tiles join at each scale.
+
+For a local rebuild, run from the project root in Bash. The first four
+groups use the paint from before the first relief pass. The two new groups
+use the paint from before the inlay pass. All six use the last installed
+layout for matching edges. The font files under `hd/gfx/fonts/` must be present.
+
+```sh
+set -eu
+work=$(mktemp -d .scratch/inlay-rebuild.XXXXXX)
+old=archive/2026-12-15-casting/replaced
+latest=archive/2026-12-15-inlay
+paint=()
+for group in plans paper rail wood trade event; do
+  reference=$old
+  case $group in trade|event) reference="$latest/replaced" ;; esac
+  while read -r path; do
+    paint+=("$reference/hd/ultra/masters/$path")
+  done < "$latest/$group.txt"
+done
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_cast.py -- "$work/panels" 8192 "${paint[@]}"
+uv run scripts/cast_ui.py --reference "$latest/replaced" "$work/stage" "$work"/panels/*/*.png
+mapfile -t symbols < <(cat "$latest/buttons.txt" "$latest/status.txt")
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_emblems.py -- "$work/icons" 8192 "${symbols[@]}"
+uv run scripts/rendered_ui.py "$work/icons" "$work/stage" _SYSTEM_ICONS _AUSWAHL \
+  _ANTIPP _PANEL_KARTE_SYMBOLS _INFOPANEL_SYMBOLE _SPIELERINFOS _INFOZEICHEN _SIEGEL
+for step in dials dice; do
+  PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+    -P "scripts/blender_$step.py" -- "$work/raw" 8192
+done
+uv run scripts/cast_ui.py --reference "$old" "$work/stage" "$work"/raw/*/*.png
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_tokens.py -- "$work/tokens" 8192
+uv run scripts/rendered_ui.py "$work/tokens" "$work/stage" _LUPE _FRAGEZEICHEN
+```
+
+Inspect the staged results, archive the files they supersede and install by
+atomic replacement. Keep the shared bank scenes with their frames. Rebuild
+`reports/browser-index.json` after installation. The 8× cells remain the
+reference for playback. The timing of the preview loops is illustrative.
+
+### Interface miniatures and frames
+
+The studio pass adds 368 cells. For 128 of them, `blender_goldsmith.py` and
+`blender_miniatures.py` build geometry for the artwork, including all 43 room
+signs, 22 activities and 17 council emblems. The clock and compass are faces
+for the animated hands above. Lettering uses the Gothic menu font. Both
+`_MISC` ratings in each pair share the full model. The shorter cell takes
+the left part of the render using its exact share of the full cell width.
+
+The other 240 cells use their earlier 8× images as paint for reliefs.
+`blender_mounts.py` and `blender_inlay.py` add fittings and trim. Cursor shafts
+follow the painted centreline. Thin overlays inherit the reference alpha
+at each resolution so their openings stay clear. The 70 rails preserve
+edge pixels. The two reserved cells `_EXTRA_SYMBOLS_0` and `_EXTRA_SYMBOLS_4`
+retain the original red cross and black field.
+
+Use Bash from the project root with the Gothic font installed in the project.
+Use the archived images for input so the previous lighting is never applied twice.
+Seven modeled cells in mixed banks use the same placement as the dice.
+
+```sh
+set -eu
+work=$(mktemp -d .scratch/studio-rebuild.XXXXXX)
+archive=archive/2026-12-15-studio
+ref="$archive/replaced"
+mapfile -t relief < <(cat "$archive"/{rails,panels,symbols,cursor}.txt |
+  grep -Fvx -f "$archive/extra.txt" | sed "s@^@$ref/hd/ultra/@")
+mapfile -t extra < "$archive/extra.txt"
+mapfile -t models < <(cat "$archive"/{metal,work,rooms}.txt)
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_cast.py -- "$work/fixed" 8192 "${relief[@]}"
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_goldsmith.py -- "$work/fixed" 8192 "${extra[@]}"
+uv run scripts/cast_ui.py --reference "$ref" "$work/stage" "$work"/fixed/*/*.png
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_goldsmith.py -- "$work/icons" 8192 "${models[@]}"
+uv run scripts/rendered_ui.py "$work/icons" "$work/stage" _MISC _EXCHANGE \
+  _PANEL_BUTTONS _RAUMICONS _KAMMERN _TAETIGKEIT
+```
+
+Check the 1,104 PNGs and 353 scenes before installing. Archive each replaced
+file and replace it atomically. Use `blender` for the 368 paths in the master
+inventory, then rebuild the browser index. Small symbols are interpretations
+of the supplied art. Review them at the intended display size.
+
+### Town and treasury
+
+The 73 rows of `scripts/town.tsv` select HD models and two orthographic
+camera angles in degrees for each building. The slot numbers follow
+`original/Data/A_Geb.json` from `AGebConverter`. The camera estimates use
+the silhouettes and colours in the decoded GEB and MAP cells. Each packed
+scene opens on the street view. Set frame 2 for the high-angle map view.
+`scripts/town.py` applies the dark ink and gold outline during placement.
+
+This pass adds mesh relief from the UV textures on selected roofs, timber
+and masonry, plus finer grain, bump and varying roughness in the materials.
+The market, camps, mine, forest, chapel yards and gate use arrangements of
+multiple game objects. The street views include modeled details such as
+paving stones, grass and a hearth. The staging and camera angles are
+interpretations. Some game models differ from the original icon art,
+particularly the wells. The statue map cells use the corresponding modeled
+monuments in place of the small original marks.
+
+The 15 coins follow the currency entries in `original/Data/A_Obj.json`
+from `AObjConverter`. Their dies use the archived 8× images and, for seven
+worn designs, the small decoded originals. The flans have a closed back,
+an uneven circumference, a raised rim, beads, and relief with varying
+polish. The new ornament is interpretive. No inscription was transcribed.
+
+Run from the project root with an unused work directory and the HD models
+present. For a subset, pass the same canonical slot numbers after `8192`
+and after `"$work/stage"` on the two town commands. The currency bank
+selection in `rendered_ui.py` covers only these 15 coins.
+
+```bash
+work=.scratch/town-rebuild
+ref=archive/2026-12-16-town/replaced/hd/ultra/gfx/GILDE_ADD_ON_ENGLISH
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_town.py -- "$work/town" 8192
+uv run scripts/town.py "$work/town" "$work/stage"
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_mint.py -- "$ref" "$work/mint" 8192
+uv run scripts/rendered_ui.py "$work/mint" "$work/stage" OBJ OBJ+64
+```
+
+The 83 building cells and 88 map cells share scenes across banks, including
+the +64 splits. The placement script checks that each alias matches its
+decoded counterpart byte for byte. Keep the five building crosses and the
+cross at OBJ slot 75. Check the 558 staged PNGs against the existing
+dimensions, review both views and open the 88 scenes before installation.
+Archive the previous outputs, replace each file atomically, mark the 186
+master rows as `blender`, then run `uv run scripts/browser_index.py`.
+
+### Inventory, portraits and backgrounds
+
+The inventory pass replaces 683 OBJ images. It also covers 142 character
+portraits, seven screens and the tutorial map. The 833 images use 789
+Blender scenes. The 44 repeated images share a scene and retain separate
+paths at all three sizes. `collection.py` checks the original bytes and
+the dimensions of each alias before linking it.
+
+`scripts/collection.tsv` has one tab-separated row per independent scene,
+without a header. Paths are relative to the graphics root's parent.
+The second column selects the geometry and material treatment.
+
+| Treatment | Scenes | Construction |
+| --- | ---: | --- |
+| `model` | 157 | Object number in column 3. `blender_workshop.py` and `blender_market.py` model the individual pieces, including book spines and clasps, cask staves, glassware, jewelry and furniture. |
+| `prop` | 52 | HD model path, azimuth and elevation in columns 3–5. Uses the textured geometry, surface relief and material treatment from the town pass. |
+| `mesh` | 67 | Fits a textured HD game model to its sprite. Columns 3–5 give the model path, azimuth and elevation. |
+| `solid` | 365 | Columns 3–4 give the object number and recipe. Blender builds miniatures from individual parts or infers a closed volume from the sprite silhouette. |
+| `portrait` | 140 | Convex painted relief with strokes running along the colour contours. A skin mask softens the brushwork. |
+| `setting` | 8 | Screen number in column 3. `blender_backdrops.py` fits modeled ornaments over a shallow relief, including the desk coins, cabinet edging, bridge and cathedral window. |
+
+The garden, building and vessel recipes delegate objects 4, 5, 86, 119,
+128, 217, 219, 307 and 620 to `blender_hearth.py`. The fireplace and
+brewing heater use individual stones and metalwork. The forge oven has
+a curved roof, chased trim and separate vents. The still and receiver
+use hollow glass profiles. The fires use emissive surfaces, curved flame
+meshes and a warm point light. The inventory masters stay static. See the
+[side-by-side renders](../reports/Gilde-Hearths.jpg).
+
+The `workshop` recipe in `blender_artisan.py` delegates objects 40, 117,
+118, 135, 137, 139, 156, 349, 353 and 519 to `blender_handtools.py`.
+[Compare the ten designs](../reports/Gilde-Handtools.jpg). The smith’s
+and carpenter’s hammers, paired chisels, clamp and plane sit on their
+own display boards. The pins extend through the back of each board.
+The clamp has helical threads. The plane has separate cheeks and a blade
+opening. The anvil has a square hole through the heel and rests on a
+banded block. The grindstone has an axle, crank, frame and trough.
+
+The material nodes vary roughness and bump depth across forged metal,
+polished edges, timber, rawhide and horn. The small source icons set
+the pose and outline. Edge wear, concealed geometry, mounting hardware
+and decoration are interpretations. The scenes are static.
+
+The 641 inventory designs have free-standing scenes. The original icons
+only show one view. Some rooms use open cutaways, and documents can have
+painted insets. Sculpted objects can join overlapping shapes and carry
+front colours onto their backs. The portrait and setting scenes retain
+painted reliefs. These are icon scenes without rigs or collision geometry.
+The quoted 8K size refers to the long edge of each final canvas.
+
+Use an empty work directory with the HD models in `hd/resources/objects/`
+and the OBJ scenes for coins 61 and 63 in `hd/ultra/`. For example, to regenerate a batch of
+16 independent inventory designs, use the same rows for the render,
+placement and scene checks. Repeated cells follow their canonical row
+through `masters.sprite_scene`. Check both local and destination free
+space before each batch. The inventory renderer pauses below 80 GiB
+and resumes at 83 GiB to leave at least 75 GiB free.
+
+```sh
+work=.scratch/collection-rebuild
+ref=archive/2026-12-16-collection/replaced
+mkdir -p "$work"
+awk -F '\t' '$2 == "mesh" || $2 == "solid" {print; if (++n == 16) exit}' \
+  scripts/collection.tsv > "$work/batch.tsv"
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_inventory.py -- "$ref/hd/ultra" "$work/native" "$work/batch.tsv" 8192
+uv run scripts/collection.py "$work/native" "$ref" "$work/stage" "$work/batch.tsv"
+```
+
+For other treatments, use `scripts/blender_collection.py` with arguments
+`"$ref/hd/ultra" "$work/native" 8192 "$work/batch.tsv"` and select the
+corresponding rows. The `prop` and `model` treatments use a square
+canvas before fitting. The other treatments render directly to the master aspect
+ratio. Staging derives both smaller PNGs from the master. For a batch of
+`mesh` and `solid` rows, reopen the staged scenes and check the saved
+camera, input specification, packed images, evaluated faces and spread
+of the geometry along its principal axes.
+
+```sh
+PATH=/usr/bin:/bin blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender_inventory_check.py -- "$work/stage/hd/ultra" "$work/batch.tsv"
+```
+
+Check the three image sizes, alpha bounds, aliases and side views before
+installing. Review the comparison sheets. Keep the previous files in
+`archive/<date>-<reason>/replaced/hd/` and atomically replace each live
+path. The 833 master rows retain their `blender` treatment. Confirm the
+browser index still points to every image and scene. The original inventory
+evidence is in `archive/2026-12-16-solid/`. For rows in
+`reports/Gilde-Solid.tsv` with batch names starting with `hearth-`,
+the current side and rear renders are in
+`archive/2026-12-16-hearth/candidates/<batch>/`. The nine selected
+manifest rows are in `archive/2026-12-16-hearth/evidence/all.tsv`.
+For the `bench-` batches use `archive/2026-12-20-bench-tools/`. The
+`evidence/all.tsv` manifest lists the ten objects. The three batch
+manifests split the work into hammers and hoe, joinery tools and comb,
+and anvil and grindstone. The corresponding `candidates/<batch>/` folder
+contains the front, side and rear renders and the editable Blender scenes.
+The production renders used the installed Mesa llvmpipe software renderer
+after earlier GPU context failures.
+
+#### Firelight
+
+[View the animated hearths](../reports/Gilde-Firelight/index.html).
+The separate pack uses the original 8K Blender scenes in `hd/ultra/gfx/`
+as inputs. Open fire, campfire, cooking fire, fireplace, brewing heater
+and distillery have moving flame meshes. The forge has glowing coals.
+The closed oven and glass receiver have no visible fire in the source
+scenes and remain static.
+
+`blender_fire_motion.py` adds travelling waves to the horizontal contours
+of the flame meshes in `blender_hearth.py`. Shape keys keep each root
+fixed. Sparks cool and disappear before they return to the wood. The
+light, emission and charcoal shaders have keyed cycles. Blender plays
+frames 1–48 at 24 fps. Frame 49 closes the cycle and is excluded from
+the WebP. The curves are art-directed. They do not simulate combustion.
+
+Use a new staging folder on the same filesystem as the final package.
+The following commands run from the project root. Check available
+space on the home and work filesystems first. The Blender steps check
+headroom before each render. The pack builder checks before each design.
+Run one scene at a time to limit memory use.
+
+```sh
+set -e
+work=$(mktemp -d .scratch/firelight.XXXXXXXX)
+for object in 4 620 86 119 5 217 307; do
+  df -h "$HOME" .
+  PATH=/usr/bin:/bin blender -b --factory-startup -t 5 --python-exit-code 1 \
+    -P scripts/blender_fire_motion.py -- "$work/loops" 1024 "$object"
+  PATH=/usr/bin:/bin blender -b --factory-startup -t 5 --python-exit-code 1 \
+    -P scripts/blender_fire_check.py -- "$work/loops" "$object"
+  uv run --no-sync python scripts/fire_gallery.py "$work/loops" "$work/Gilde-Firelight" "$object"
+done
+uv run --no-sync python scripts/fire_gallery.py "$work/loops" "$work/Gilde-Firelight" --finish
+vnu "$work/Gilde-Firelight/index.html"
+```
+
+The check reopens each scene, compares keyed geometry, light and shader
+state at the loop boundary, and renders frame 1 at 8K. The gallery builder
+checks transparent margins and decodes each WebP frame, comparing its
+visible pixels and timing against the render sequence. The standalone
+ZIP includes the local Gothic font, viewer, seven scenes, loops, 8K
+stills and preview posters. Archive existing reports before installing
+a replacement. No changes to the game or static inventory ZIPs are needed.
+
+#### Refresh the collection packages
+
+After updating the live assets and `reports/Gilde-Collection.tsv`, stage
+the six ZIPs that include this catalogue in a fresh directory.
+
+```sh
+uv run --offline --no-sync scripts/collection_packages.py .scratch/collection-zips \
+  Collection Inventory-8K UI Rendered-UI Portraits-8K Settings-8K
+```
+
+The script checks asset paths against the existing ZIPs and the current
+manifests. It reads assets from `hd/ultra/` and its `masters/` directory.
+It reuses the additional UI previews in `archive/2026-12-16-collection/`.
+Each staged ZIP is read back and checked against the SHA-256 of each
+input. Keep the adjacent checksum lists as evidence. Archive the old ZIPs
+under `replaced/reports/` before atomically replacing each verified file.
+The script only writes to the staging directory.
+
+### Individual 2D masters
+
+Run `uv run scripts/masters.py` after the Ultra graphics and fonts. Every sprite
+and bitmap has a PNG under `hd/ultra/masters/gfx/` with the original aspect ratio
+and a long side of at least 8,192 pixels. Existing outputs are skipped. Archive
+the corresponding master before changing a drawing and rebuilding. The 24 remaining sources
+already at or above that size use hard links. Replace those files atomically.
+
+The build renders 2,085 assets in Blender, draws 863 glyphs from CFF paths,
+retains 667 blank or marker slots, and enlarges 187 raster sources with Lanczos filtering.
+These cover 147 red crosses, two reserved cells and 38 colour maps used by
+the ground-plan logic. Another 24 retain their existing resolution.
+The 3,002 texture masters remain in `hd/ultra/resources/textures/`. Master dimensions
+vary by sprite, so the 4× and 8× banks remain the layout references.
+
+This is an offline art pack. Use the [motion companions](#motion-and-materials) to
+preview animations. Existing Ultra images and models are skipped on rerun. Archive
+affected files before rebuilding them. The library builder refuses to overwrite
+an existing `Guild.blend`.

@@ -733,3 +733,490 @@ Append only. A reversal is a new entry.
   `uv lock --upgrade-package ruff --upgrade-package ty`. ruff and uv have no pin here.
 - **Verified:** `uv run ty check`, `uvx ruff@0.17.7 check`, `uvx black --check .`, `uv run pytest`
   (62 passed).
+
+## 2026-12-15 — Ultra pack and reviewed stretch results
+
+- Installed the 11 reviewed stretch passes from `.scratch/refine/gen32s4`: p0043,
+  p0044, p0312 and p0368 through p0375. The source HD models are archived under
+  `archive/2026-12-15-polish/replaced/hd/`. The same archive holds the gate results,
+  verdicts, accepted IDs and the final nine comparisons. The deferred work on spark1
+  stayed deferred. The install added rows to `reports/refine3d.tsv`.
+- Added `hd/ultra/` from the reviewed HD tree and original BGF geometry. Blender 5.3.1
+  rebuilt 2,569 base meshes with creases, a third subdivision and closed-solid bevels.
+  The 455 reviewed custom meshes received 8K colour atlases. Their other binary views
+  match the installed HD models byte for byte. Total triangles went from 32,400,003
+  to 62,801,353. There are 9,678 textured material slots and 258 without an image.
+- `detail.py` generated 8K colour textures and 8× UI copies with material-specific
+  grain on selected folders. `controls.py` drew 21 system and button SVGs with matching
+  PNGs. `fonts.py` added six gilded OTFs alongside the original outline fonts. Proof
+  revisions are in the polish archive and the 2026-12-15 font-inset and font-counters
+  archives. The original six OTFs remain unchanged.
+- `surfaces.py` packed 1,458 CHORD sets and derived the other 1,544 from HD colour.
+  CHORD's research-only terms still apply. `blender_materials.py` creates the material
+  library with embedded swatches and relative image paths. Browser details expose
+  the Ultra files on demand. See [the build notes](regen.md#ultra-pack).
+- Evidence in `archive/2026-12-15-polish/` includes the image and model inventories,
+  Blender comparisons and browser proofs. Checked representative renders visually.
+  The bulk checks cover dimensions, links, triangle counts and material bindings.
+  No in-game compatibility or performance test.
+
+## 2026-12-15 Gothic lettering
+
+- Rebuilt all six banks as CFF outlines and matching gold COLR faces. The first
+  redraw discarded too much of the source's Gothic character. The second restores
+  broken curves, split stems, angled pen strokes and the distinctive open 4.
+  Both rounds replaced 12 OTFs and 633 text cells per tier. The earlier versions
+  are in `archive/2026-12-15-lettering/replaced/hd/` and
+  `archive/2026-12-15-gothic/replaced/hd/`, with comparisons alongside.
+- Checked glyph metrics and ink bounds, reviewed the proof down to 14 px and loaded
+  all 12 files in Chromium. `reports/Gilde-Gothic.zip` contains the fonts and comparison.
+
+## 2026-12-15 Material bindings and motion
+
+- Restored repeated footer slots and applied static substitutes to missing names.
+  Rebuilt 150 HD and 150 Ultra models. Seven models in both tiers then received
+  alpha-bearing plant textures. Backups and link tables are under
+  `archive/2026-12-15-materials/` and `archive/2026-12-15-alpha/`. All 455 reviewed
+  custom meshes were excluded. The Ultra audit now counts 62,801,353 triangles,
+  9,892 textured material slots and 44 unassigned slots, each with source index 255.
+  The substitute table lists 158 assignments across 102 models.
+- Decoded 45,686 keys from 1,251 BAF files. Generated 1,147 textured GLB previews,
+  1,147 Blender scenes and 104 unbound vertex caches. Verified key times and
+  reconstructed positions against the BAF data. Reopened every scene in Blender
+  5.3.1 and checked image links, subdivision and movement at five frames. The six
+  stationary samples also have identical positions throughout their source clips.
+  Chromium played, paused and resumed the walking sample. The motion archive
+  `archive/2026-12-15-motion/` holds the reports, browser evidence and the replaced
+  pilot scene. See [motion and materials](regen.md#motion-and-materials) for assumptions.
+
+## 2026-12-15 Extended Gothic glyphs and individual 8K artwork
+
+- Added Latin Extended-A, the remaining Windows-1252 symbols, new punctuation
+  and game-specific icons to all 12 faces. Each now has 390 mapped characters.
+  Replaced all 870 nonempty cells per tier, including seven preserved edge marks.
+  `archive/2026-12-15-glyphs/replaced/hd/` contains the previous sprites and OTFs.
+  The three coin designs were then differentiated at every resolution. The
+  previous 54 coin images, 12 fonts and ZIP are in `archive/2026-12-15-mint/replaced/`.
+  The current glyph chart, symbol codes, proof and browser capture are alongside.
+- Added 3,826 individual sprite and UI masters. The 8K inventory including textures
+  covers 6,828 files. Checked dimensions and PNG end markers across the set, verified
+  PNG checksums for 2D masters through 8,192 pixels and decoded a sample in Chromium.
+  The six banks include 660 intentionally empty cells. Painted assets use raster
+  enlargement. See [the breakdown](regen.md#individual-2d-masters).
+- Added keycaps, heading ornaments, corner details, menu frames, compass and clock
+  hands. Refined the original 21 button and system drawings. Published 191 SVGs
+  with 4×, 8× and individual 8K PNGs. Checked all 144 rotating frames for clipped
+  edges, tested button joins and reviewed the gallery at UI size. The previous
+  files are in `archive/2026-12-15-ui-gold/replaced/hd/`. Evidence includes
+  `gallery.png`, `controls.png`, `master_browser.png` and `8k-masters.tsv`.
+- `reports/Gilde-Gothic.zip` contains the 12 OTFs, symbol lookup and proof sheets.
+  `reports/Gilde-UI.zip` contains the 191 SVGs and matching 8× PNGs. The large
+  individual masters stay in the workspace. The browser loads them on demand.
+
+## 2026-12-15 Sliders, borders and dice
+
+- Redrew 80 slider pieces, 10 status bar pieces, 28 window border strips, six
+  dropdown pieces and seven dice sprites. The engraved brass, inset enamel and
+  ivory finishes are new interpretations. Used the source banks for dimensions,
+  player colors, transparent padding and face values.
+- Added 131 SVGs and rendered 393 replacement PNGs at 4×, 8× and individual 8K
+  sizes. The 322 current drawings are in `reports/Gilde-UI.zip` with 8× previews.
+  `reports/Gilde-Regalia-8K.zip` contains the latest 131 individual masters.
+  The 6,828-row inventory now lists 1,938 enlarged 2D raster images.
+- Verified dimensions and PNG checksums of the replacements, checked the alternating
+  status fills, tested repeating rail edges, transparent offsets and dice values,
+  and opened the five-pip die in Chromium at 8× and 8K. The composed previews are
+  offline examples. The earlier PNGs, inventory and UI ZIP are in
+  `archive/2026-12-15-regalia/replaced/`. The updated inventory, previews and
+  browser capture are alongside that folder.
+
+## 2026-12-15 Cards, heraldry and moving icons
+
+- Redrew 25 playing cards, eight shields, 16 route markers, 24 magnifier
+  frames, 25 turning question marks and 13 status and information icons.
+  The court portraits, embroidery, enamel, engraving and card back are new
+  interpretations. Rank and route lettering comes from the Gothic menu face.
+  Used the source art for suit order, rank layout and moving icon bounds.
+- Added 111 SVG files and rendered each at 4×, 8× and a long edge of 8,192
+  pixels. Updated the browser index and the master inventory. Of 6,828
+  masters, 433 now use SVG drawings and 1,827 use enlarged 2D raster images.
+  Updated `reports/Gilde-UI.zip` and exported the new masters separately in
+  `reports/Gilde-Illuminated-8K.zip`.
+- Checked all 333 PNGs against their previous dimensions and verified PNG
+  checksums. Compared alpha bounds at 8× against the original cells, inspected
+  the complete deck, tested pip counts and both edge-on profiles, and opened
+  the lady of hearts at 8× and 8K in Chromium. Game playback remains untested.
+  The earlier images, UI ZIP and inventory are in
+  `archive/2026-12-15-illuminated/replaced/`. The preview, prior artwork,
+  full deck, browser captures and new inventory are alongside that folder.
+
+## 2026-12-15 Manuscript, window trim and city arms
+
+- Redrew 84 interface assets from the supplied sprite banks. These include the
+  open book, two page buttons, 14 opening frames, one repeating parchment tile,
+  12 moving rolls, 24 wooden frame pieces, 12 window controls and nine city
+  emblems in both loose and mounted form. The carving, heraldic details,
+  brasswork and illumination are new interpretations of the original artwork.
+- Kept the open book clear for game text. The tiny text in the opening animation
+  could not be transcribed reliably. The new German verse uses Gothic outlines.
+  The composite previews add labels and example illustrations separately. The
+  preview loops the 14 opening frames back in reverse and cycles the 12 rolls
+  at an illustrative speed. Game timing and in-game layout are unverified.
+- Added 84 SVGs, rendered 252 PNGs at 4×, 8× and 8K, and refreshed the browser
+  index, master inventory and UI package. The UI package now includes 517
+  drawings with 8× previews. The new `reports/Gilde-Armorial-8K.zip` contains
+  84 individual 8K PNGs. Both packages include the motion preview.
+- Checked all output dimensions, PNG integrity, SVG references, ZIP contents
+  and the archived replacements. Tested frame joins, parchment repetition,
+  pressed arrows, opening travel and crest placement. Verified the mounted
+  Paris emblem at 8× and 8K in Chromium. The previous PNGs, inventory and UI
+  package are under `archive/2026-12-15-armorial/replaced/`. The comparison,
+  detail crop, original-size samples, motion preview and browser captures
+  are alongside that directory.
+
+## 2026-12-15 Rendered shields and work icons
+
+- Replaced eight player banner drawings and 18 city crest drawings with
+  Blender relief renders. Restored the 24 hammer frames and 24 pickaxe frames
+  from two new, fully modeled and animated objects. Rendered 74 transparent
+  8192 × 8192 stills with Blender 5.3.1 EEVEE. Fitted the visible bounds to
+  each decoded sprite, then exported the individual master and 4× and 8×
+  banks. The previous 222 PNGs and 26 SVGs, superseded generators, inventory
+  and packages are in `archive/2026-12-15-atelier/replaced/`.
+- Used the original sprite banks as design references for new painting.
+  Enlarged the two paint atlases with RealESRGAN x4plus on spark1 and retained
+  their opacity masks. Replaced the first Madrid candidate with a separate
+  seven-star painting. Preserved the reviewed paint textures, source atlases
+  and previews in the archive. The 8K dimension describes the output render.
+  Its painted parts have less source resolution. Relief geometry and procedural
+  material detail are rendered at output size.
+- Collected [heraldry sources and comparisons](heraldry.md) for all nine cities.
+  Retained the game's gold key on Zürich's shield and red upper field on Milan's.
+  The studies are visual references. The artists' source sheets remain unknown.
+- Reopened all 28 scenes, checked packed paint textures, mesh counts and
+  animation travel, verified the 4× and 8× alpha bounds against all originals,
+  and opened the griffin at 8× and 8K in Chromium. Verified the scene link,
+  master dimensions and archive contents. Playback speed and integration in
+  the original game remain untested. The scenes and comparison pack are
+  `reports/Gilde-Rendered-UI.zip` and `reports/Gilde-Heraldry-References.zip`.
+  The UI, Armorial and Illuminated packages have also been refreshed.
+  The 48 work icon masters are in `reports/Gilde-Tools-8K.zip`.
+
+## 2026-12-15 — Blender interface and ground plans
+
+- Replaced all 491 drawn interface cells, seven further pieces from the
+  tooltip, technology tree and parchment banks and the 38 visible building
+  plans. Installed 536 masters with an 8,192-pixel long side and 536 cells
+  each at 4× and 8×. The 348 new Blender scenes bring the interface to 376
+  editable scenes and 610 rendered cells. The source game files are unchanged.
+- Used Blender 5.3.1 EEVEE. The compass and clock hands have 48 poses each.
+  The seven dice have recessed pips, with the third face’s diagonal corrected
+  against the game. A single search lens is placed in 24 cells. The help
+  token turns through 25 frames. These 200 cells use modeled parts. The
+  other 336 use the previous master artwork as packed paint on relief meshes
+  with material-specific grain, bump and roughness. The first relief trials
+  for the lens and token were superseded before installation.
+- Preserved the reference pixels at tile boundaries. The 38 ground-plan
+  colour maps remain unlit and retain their SVG companions. The game reads
+  their colours in guild-rebrew’s `d2_LoadBuildingGroundplan.c`. Existing
+  scenes now take precedence when rebuilding a missing 8× image or tracing
+  a fresh set of masks. See [rebuild instructions](regen.md#rendered-controls).
+- Archived 1,608 prior PNGs, 491 Ultra drawings, 22 older SVG sidecars and
+  previous reports and packages in `archive/2026-12-15-casting/replaced/`.
+  That archive’s parent contains the cell list, contact sheets, scene checks,
+  browser screenshot and inventory. Verified all three sizes, instrument
+  pivots, tile-edge pixels, packed paint and scene links. The new silhouettes
+  of the token, lens and dice match the decoded bounds at 4× and 8× using a
+  50% alpha threshold. Inspected the third die in Chromium at 8× and 8K.
+  In-game playback, timing and readability remain untested.
+- Updated [the heraldry study](heraldry.md) and reference pack. The game
+  manual and player editor identify the eight family arms. The Berners
+  quartering matches cell 3, with no evidence of direct borrowing. The red
+  band on Milan’s original shield fits the 1933 civic pattern better than
+  the 1813 one. The earlier relief retains a speculative N. The second
+  Zürich texture confirms the extra symbols in the game.
+- Refreshed the browser index, master inventory, vector report, previews,
+  UI and Rendered UI ZIPs and four 8K packages. Verified the five 8K
+  packages including the unchanged Tools pack. Each rendered master occurs
+  exactly once. All 376 scenes are present in the editable pack. All 48
+  frames of the instrument preview decoded. The full test suite passed
+  with 105 tests.
+
+## 2026-12-15 — Blender inlay, seals and enamel controls
+
+- Installed 424 scenes with 4×, 8× and 8K PNGs. Reworked 336 earlier
+  reliefs and added 88 cells to the Blender set. The additions cover 34 event
+  buttons, 15 trade emblems, 12 information panel symbols, ten map markers,
+  eight arrows, seven selection controls and two seals.
+- Modeled 61 icons and controls using `blender_emblems.py`, including the
+  system buttons and player indicators from the earlier relief set. Packed
+  the Gothic font where the design uses raised lettering. The other 363 use
+  `blender_cast.py` and `blender_inlay.py` with relief, material grain,
+  variable roughness and modeled details such as settings, wire and clasps.
+  These preserve the underlying paint and some baked shadows.
+  See [the rebuild steps](regen.md#rendered-controls).
+- Archived 1,272 previous PNGs, 336 previous scenes, reports and replaced
+  packages under `archive/2026-12-15-inlay/replaced/`. The parent holds the
+  file lists, comparison, contact sheets and check logs. The final two
+  tooltip renders supersede their initial reviews in the wood group.
+  Repositioned their fittings to follow the original studs and centre jewel.
+- Reopened all 424 scenes and checked the camera, render size, packed sources
+  and finite mesh coordinates. Checked all three PNG sizes and verified exact
+  edge pixels on 177 repeating pieces at each size. Four narrow arrows differ
+  from the original scaled silhouette bounds by two pixels at half opacity.
+  Layout dimensions are unchanged. Chromium loaded the section sign at 8× and
+  8K, its scene link and all 12 font samples. No in-game test.
+- Rebuilt the index, inventory, previews, both UI ZIPs and four 8K ZIPs.
+  Verified archive integrity and membership including the unchanged Tools ZIP.
+  The five packs contain all 698 rendered masters exactly once. The editable
+  pack includes 464 scenes. All 108 tests passed, as did Ruff and ty on the
+  changed rendering scripts and tests.
+
+## 2026-12-15 — Interface miniatures and frames
+
+- Installed 368 Blender-rendered cells at 4×, 8× and master resolution.
+  The previous 1,104 PNGs, reports, previews and both replaced ZIPs are in
+  `archive/2026-12-15-studio/replaced/`. The parent contains file lists,
+  comparison sheets, Blender and browser checks, and package inventories.
+  The final cutout, extra and work sheets supersede their earlier previews.
+- Modeled 128 cells including all 43 room signs, 22 activities, 17 council
+  symbols, exchange arrows, ratings, clock, compass, purse and book. Fifteen
+  pairs of full and partial counters share scenes, with the shorter cells
+  cropped on the right. The clock has Gothic Roman numerals. The smaller
+  signs are interpretations of the decoded originals, with new ornament and
+  some changes in silhouette. See [rebuild notes](regen.md#interface-miniatures-and-frames).
+- Used 240 packed reliefs for the remaining cells, including all 48 cursors.
+  Added separate modeled fittings and adjustments to roughness and depth.
+  Verified original alpha on 43 fixed overlays and edge pixels on the 70
+  trim pieces. Judged the smaller symbols at game size in
+  [the layout sheet](../reports/Gilde-native.png). The compass, crown and
+  lightning symbol have up to two pixels of variation in half-opacity bounds
+  at 8×. No in-game test of controls, cursor hotspots or hand alignment.
+- Reopened 353 new scenes, including rechecks of the revised symbols.
+  All three sizes retain the previous layout dimensions. The 12 cells
+  previously large enough to share masters keep their larger dimensions.
+  Chromium decoded the compass at 8× and 8K, exposed its scene and loaded
+  all 12 font samples. Ruff, ty and 110 tests passed.
+- Updated the browser index, master inventory, previews, UI and editable
+  ZIPs. The Frames and Miniatures packages add 158 and 210 masters. Verified
+  each new ZIP and checked the combined membership of all seven 8K packs.
+  Every one of the 1,066 rendered masters appears once. The editable ZIP
+  includes 817 Blender scenes.
+
+## 2026-12-16 — Town and treasury
+
+- Installed 83 GEB building miniatures, 88 MAP cells and 15 OBJ coins in
+  `hd/`, `hd/ultra/` and `hd/ultra/masters/`. The 558 previous PNGs and
+  superseded reports and packages are under
+  `archive/2026-12-16-town/replaced/`. The parent directory holds the asset
+  and scene inventories, comparisons, review sheets, logs and build records.
+  The extracted game files are unchanged.
+- Used Blender 5.3.1 EEVEE at 8,192 × 8,192. Matched the supplied models to
+  decoded cells with silhouette and colour comparisons, then adjusted views
+  by eye. The 73 building scenes contain two keyed views each. The map finish
+  adds a dark contour and gold edge at placement. Verified repeated slots
+  against the decoded PNGs. Layouts of outdoor sites, model choices for
+  the monuments, some well silhouettes and camera angles are interpretations.
+  See the [scene and placement recipe](regen.md#town-and-treasury).
+- Struck 15 closed coin meshes of 794,114 faces each from eight previous
+  Ultra images and seven original dies. Added uneven edges, beaded borders,
+  incisions, roughness and polish. Relief comes from image brightness.
+  The borders and worn details are artistic reconstructions.
+- Reopened all 88 scenes in Blender. Checked geometry, packed building
+  textures, both camera poses and keyed materials. Verified all 186 masters
+  and matched all three sets of dimensions. At 50% alpha, the largest
+  bounding box changes after reduction were three pixels at 4× and four
+  at 8×. Inspected the sheets and checked MAP_4 at 8× and 8K in Chromium,
+  the GEB_4 scene link and all 12 font samples. In-game results remain
+  untested. Ruff, ty and 113 tests passed.
+- Updated the browser index, master inventory and gallery. The remaining
+  raster report groups 1,020 cells by source hash, with 641 distinct
+  objects, 140 portraits and eight backgrounds or maps after removing
+  reserved cells, red crosses and ground-plan colour data from the count.
+  Object names, where present, come from the decoded A_Obj table.
+- Retained all 161 native 8K renders under `frames/` in the archive.
+  Verified the installed files against the review tree and confirmed the
+  previous files are separate. Checked the new Town, Town-8K, UI and
+  Rendered-UI ZIPs. All 1,252 rendered masters occur exactly once across
+  the eight 8K packages. The editable package contains 905 scenes.
+
+## 2026-12-16 — Inventory, portraits and backgrounds
+
+- Installed 683 OBJ images, 142 character portraits, seven screens and the
+  tutorial map in the 4×, 8× and 8K banks. The 2,499 previous PNGs and the
+  earlier reports and packages are in
+  `archive/2026-12-16-collection/replaced/`. The review directory preserves
+  rejected candidates. The source extraction is unchanged.
+- Created 789 editable scenes with Blender 5.3.1 EEVEE. Of the 641 distinct
+  inventory scenes, 157 are custom models, 52 use existing HD game geometry
+  and 432 are painted reliefs. The 140 portrait scenes preserve the earlier
+  painted faces on curved surfaces. The eight background scenes use shallow
+  relief and modeled fittings. Repeated cells share a scene after comparison
+  of the original bytes and dimensions. The decorations, camera angles and
+  visible pen marks are interpretations of the small originals.
+- Reworked the first pass after comparing silhouettes, including the herbal
+  sprig, cord and tassels on the velvet cushion, the quill and the web.
+  Reopened every scene, checked packed file images and measured the evaluated
+  surfaces including curves and modifiers. The 789 scenes contain 92,325,320
+  evaluated polygons in total. All 2,499 PNGs passed integrity and dimension
+  checks. At 8×, the half-opacity bounds match the previous images for 604
+  cells, differ by one pixel for 205 and by two pixels for 24.
+- Updated `reports/8k-masters.tsv`, `reports/browser-index.json` and
+  `reports/Gilde-remaining.tsv`. The 187 remaining raster entries are
+  147 red crosses, two reserved cells and 38 ground-plan colour maps.
+  [The collection catalogue](../reports/Gilde-Collection.tsv) lists
+  methods, scene paths and placement measurements. See the
+  [comparison](../reports/Gilde-comparison.jpg),
+  [gallery](../reports/Gilde-preview.png) and
+  [unscaled details](../reports/Gilde-details.png).
+- Chromium decoded the first red talent book at 8× and 8K, showed its
+  Blender link and loaded all 12 Gothic font samples. Ruff, ty and all 122
+  tests passed. No in-game test.
+- Verified the Collection, Inventory-8K, Portraits-8K, Settings-8K, UI
+  and Rendered-UI ZIPs. All 2,085 rendered masters appear exactly once in
+  the eleven 8K packs. The editable archive contains 1,694 scenes. Checked
+  the installed paths against the staging tree and retained all 789 native
+  renders under `archive/2026-12-16-collection/frames/`. The build records,
+  review sheets and validation logs are under `evidence/`.
+
+## 2026-12-16 · Free-standing inventory and project move
+
+- Moved the complete project to `/data/maci/guild-hd` and kept the old path as
+  a symlink. Verified contents with SHA-256, compared file metadata, checked
+  hard-link groups and retained the source as `guild-hd.pre-move-20261216`.
+- Replaced 432 painted inventory reliefs. Reframed 67 textured HD models and
+  built 365 miniatures in Blender. The previous 209 free-standing scenes
+  remain in place. All 641 independent designs now have 3D scenes. The 42
+  repeat cells continue to share their canonical designs.
+- Preserved the previous 432 scenes and 1,353 PNGs under
+  `archive/2026-12-16-solid/replaced/hd/`. Kept candidate renders, side
+  and back views, input lists, review sheets and checks under the same
+  archive. The earlier ZIPs and comparison sheets remain historical snapshots.
+- Reopened the selected 432 scenes and checked their camera settings, packed
+  resources, finite geometry and evaluated face counts (23,631,131 faces
+  total). Checked PNG integrity and dimensions at all three sizes and the
+  8,192-pixel master edge. The maximum 8× alpha-bounds shift against the
+  earlier paint was 6 pixels. Verified 451 browser mappings, 19
+  aliases and all 1,785 installed files against staging.
+- See the [inventory checks](../reports/Gilde-Solid.tsv) and
+  [comparison sheet](../reports/Gilde-Solid.jpg). Unseen surfaces are
+  interpretations. Some scenes use original illustrations or inferred
+  volumes. Side and rear details can be simplified. No in-game test.
+
+## 2026-12-16 · Inventory review and local ZIP refresh
+
+- Built [the review page](../reports/Gilde-Solid.html) from the live
+  collection table and the selected side and rear views in
+  `archive/2026-12-16-solid/candidates/`. Each design links to its scene
+  and master. Original names follow the game files. Chromium decoded
+  2,160 images across the 36 pages. Checked mobile layout, search,
+  filters, a repeated cell and the local Gothic font.
+- Rebuilt the Collection, Inventory-8K, UI and Rendered-UI ZIPs with the
+  current 451 inventory images. Rendered-UI also includes the 432
+  replacement scenes. Added `solid.jpg` and `solid.tsv` to each of those
+  four ZIPs. Refreshed the 833-row catalogue in all six packages that
+  include it. Portrait and setting PNGs retained their previous checksums.
+- `scripts/collection_packages.py` verified the SHA-256 digest and ZIP CRC
+  of each entry. Compared member lists, sizes and CRCs against the prior
+  packages before replacing each live ZIP. The previous packages remain in
+  `archive/2026-12-16-solid-packages/replaced/reports/`. Per-member hashes,
+  review scripts, screenshots and checks are in the adjacent `evidence/`
+  directory. No game files changed during this pass.
+
+## 2026-12-16 · Hearths and stills
+
+- Compared the earlier miniatures with the decoded icons and archived
+  paint. Rebuilt objects 4, 5, 86, 119, 128, 217, 219, 307 and 620 with
+  `scripts/blender_hearth.py`. The nine scenes went from 86,402 to
+  807,396 evaluated faces. The 432 rebuilt designs now total 24,352,125.
+- Reopened all nine final scenes in Blender and checked geometry, cameras,
+  packed resources and all three PNG sizes. Checked the side and back
+  renders. Rejected two campfire renders for faint tips and, in one case,
+  oversized logs. After revision, the visible bounds of all nine 8× PNGs
+  matched the archived paint at alpha 128. The silhouettes and lighting
+  are interpretations of small icons. The flames are static.
+- Updated the [review page](../reports/Gilde-Solid.html), the collection
+  and scene check tables, and the comparison sheets. The
+  [hearth sheet](../reports/Gilde-Hearths.jpg) includes original, previous,
+  current, side and rear views. The earlier nine scenes, 27 PNGs, reports
+  and six ZIPs are preserved in `archive/2026-12-16-hearth/replaced/`.
+  Selected files are under `candidates/` and checks under `evidence/`.
+- Refreshed all six ZIPs that carry `collection.tsv`. Two initial builds
+  flagged a change in file metadata. A second read of all sources and
+  entries for those ZIPs found stable metadata and matching SHA-256
+  hashes. All 7,585 entries passed checksum and ZIP CRC checks. The 59
+  expected differences from the previous packages are the only changes.
+  Per-entry hashes and logs are in `evidence/packages/`.
+- Audited the installed collection across all eleven 8K packages. Each
+  of the 2,085 masters appeared once. Checked all 1,694 scene paths and
+  the 126 hard-link pairs for the 42 repeated inventory cells. Chromium
+  decoded all five views of the 432 rebuilt designs. All 134 tests passed.
+
+## 2026-12-19 · Firelight
+
+- Added [seven animated hearth scenes](../reports/Gilde-Firelight/index.html)
+  and a [standalone ZIP](../reports/Gilde-Firelight.zip). Objects 4, 620,
+  86, 5, 217 and 307 have keyed flame meshes. The forge (119) uses
+  pulsing coals. The outdoor scenes have subdivided, chipped stones.
+  The closed oven and glass receiver have no visible fire. Their scenes
+  remain static. These are optional animations for offline use.
+- The seven Blender scenes total 867,422 evaluated faces. Reopened each
+  scene, checked the loop boundary and rendered 48 frames at 24 fps and
+  a separate 8,192 × 8,192 first frame. All 336 transparent WebP frames
+  matched the 1,024 × 1,024 renders in visible pixels and timing. The
+  silhouettes of the 8K stills and first frames overlap by at least 99.7%
+  at alpha 128. See [regeneration notes](regen.md#firelight).
+- The discrete GPU lost its context during the fireplace loop. Rendered
+  that loop again from frame 1 on integrated graphics, which also produced
+  the brewing heater loop. Two 8K jobs on integrated graphics failed,
+  including a fireplace PNG with invalid transparency. Software rendering
+  with Mesa llvmpipe completed those stills and both distillery outputs.
+  The gallery builder now checks the first frame against each 8K still.
+- Verified all 30 ZIP members by SHA-256 and CRC. Tested the local gallery
+  in Chromium at mobile and desktop widths, including reduced motion and
+  keyboard navigation. All 139 tests passed. The nine previous Blender
+  files and 18 corresponding 8× and 8K images matched archived checksums.
+  No game integration or in-game testing. Saved the selected frames,
+  pilot, interrupted runs, checks and previous documentation under
+  `archive/2026-12-19-fire-motion/`.
+
+## 2026-12-20 · Workshop tools
+
+- Rebuilt [ten workshop designs](../reports/Gilde-Handtools.jpg) in three
+  Blender batches. Objects 40, 118, 135, 156 and 519 are the hoe and
+  hammers. Objects 137, 139 and 349 are the hand plane, screw clamp and
+  comb. Objects 117 and 353 are the anvil and grindstone. The workshop
+  recipe now calls `scripts/blender_handtools.py` for these ten cells.
+  Their combined evaluated face count rose from 27,591 to 297,900.
+  The other 60 workshop builds retained their previous face counts and
+  principal radius ratios within 0.1%.
+- Side views exposed gaps between the tools and display boards. Added
+  mounting pins, revised the bone hammer lashings and adjusted the anvil
+  and its banded block. Shaders vary roughness and bump across the metal,
+  wood, horn and rawhide. Rear surfaces, fittings and wear are inferred
+  from small front views. The models are static and untested in game.
+- Reopened each selected Blender scene and reviewed the front, side, back
+  and native-resolution details. Installed ten scenes and 30 transparent
+  PNGs. Each master measures 8,192 pixels on its long edge. At alpha 128
+  the 8× bounds match the painted icons exactly, though the filled areas
+  range from 61.9% to 137.9% of the painted areas. The masks of the 8×
+  images and reduced 8K renders overlap by at least 99.95% by intersection
+  over union. The [regeneration notes](regen.md#inventory-portraits-and-backgrounds)
+  describe the three batches and their source manifests.
+- Refreshed the collection and solid model tables, both comparison sheets
+  and the [inventory gallery](../reports/Gilde-Solid.html). Chromium
+  decoded all 2,160 views across 432 models. Checked desktop and mobile
+  layouts, browser asset links and all 12 font loads. All 139 tests passed.
+  All 126 hard-link pairs for the 42 repeated inventory cells are intact.
+  The manifests, pilot renders, checks and replaced versions are
+  recorded under `archive/2026-12-20-bench-tools/`.
+- Rebuilt the Collection, Inventory-8K, UI, Rendered-UI, Settings-8K
+  and Portraits-8K ZIPs. Recovered 3,028 complete entries from interrupted
+  staging files. Read all 7,585 entries back and verified SHA-256 and CRC
+  before installation. Exactly 64 entries changed. The only change in the
+  portrait and settings packages is the shared collection table. Saved
+  the member checksums and logs in `evidence/packages/`.
+- Audited the installed packages. The eleven 8K archives cover each of
+  the 2,085 Blender masters once. The Rendered-UI package includes all
+  1,694 scene paths. The 683 inventory images are consistent across
+  packages and share 641 independent scenes.

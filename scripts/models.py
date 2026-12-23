@@ -1,12 +1,12 @@
 """Rebuild every 3D model (original/resources/**.bgf) as a higher-poly HD .glb in hd/.
 
-Usage: uv run scripts/models.py [--workers N] [--blender PATH] [--limit N]
+Usage: uv run scripts/models.py [--ultra] [--workers N] [--blender PATH] [--limit N]
 
 Per model:
   1. prep   build an untextured glb straight from the BGF (bgf_gltf.py): one material
             per texture record, named after it, alphaMode from the colour-key flag.
   2. blender scripts/blender_subdivide.py: merge, crease edges sharper than 35
-            degrees, Catmull-Clark level 2, export geometry and material names.
+            degrees, Catmull-Clark level 2 (3 plus bevels with --ultra), export geometry and material names.
   3. link   embed hd/resources/textures/**/<texture>.png (bgf_gltf.resolve_texture)
             in the .glb, so it opens standalone (Flatpak viewers get only that file).
             Run after scripts/upscale.py; a model whose HD texture is missing fails
@@ -23,11 +23,12 @@ import os
 import re
 import shutil
 import subprocess
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 from europa_1400_tools.construct.bgf import Bgf
 from pygltflib import GLTF2, MASK, OPAQUE, BufferView, Image, NormalMaterialTexture, Texture, TextureInfo
+from texture_substitutes import substitute
 
 from bgf_gltf import ALPHA_CUTOFF, UNTEXTURED, build_glb, resolve_texture, slots
 
@@ -112,7 +113,14 @@ def on_black(png: bytes) -> bytes:
 
 
 def link(
-    src: Path, dest: Path, keyed: dict[str, bool], textures: dict[str, Path], hd: Path, missing: list[tuple[Path, str]]
+    src: Path,
+    dest: Path,
+    keyed: dict[str, bool],
+    textures: dict[str, Path],
+    hd: Path,
+    missing: list[tuple[Path, str]],
+    *,
+    shared: bool = False,
 ) -> None:
     """Embed HD textures as PNG buffer views and write dest atomically.
 
@@ -122,6 +130,7 @@ def link(
     gltf = GLTF2().load(str(src))
     gltf.images, gltf.textures = [], []
     blob = bytearray(gltf.binary_blob() or b"")
+    references: dict[Path, int] = {}
     texture_of: dict[str, int] = {}  # one embedded copy per image per model
 
     def embed(key: str, png: bytes) -> int:
@@ -141,11 +150,16 @@ def link(
         material.alphaCutoff = ALPHA_CUTOFF if keyed.get(stem) else None
         if stem == UNTEXTURED:
             continue
-        tex = resolve_texture(stem, textures)
+        tex = resolve_texture(stem, textures) or substitute(stem, textures)
         if tex is None:
             missing.append((dest, stem))
             continue
         hd_tex = hd / tex.with_suffix(".png")
+        if shared:
+            from ultra import assign
+
+            assign(gltf, material, hd_tex, dest, hd, references)
+            continue
         # read_bytes raises FileNotFoundError until upscale.py has built the texture
         pbr = material.pbrMetallicRoughness
         png = hd_tex.read_bytes() if keyed.get(stem) else on_black(hd_tex.read_bytes())
@@ -192,6 +206,7 @@ def run_blender(blender: str, manifest: Path, log: Path) -> dict[str, str | None
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--ultra", action="store_true", help="8K pack with shared images under hd/ultra")
     ap.add_argument("--blender", default="blender")
     ap.add_argument("--workers", type=int, default=8, help="parallel Blender processes (default 8)")
     ap.add_argument("--limit", type=int, default=0, help="stop after N models (0 = all)")
@@ -201,7 +216,13 @@ def main() -> None:
         raise SystemExit(f"blender not found: {args.blender}")
     root = project_root()
     original, hd = root / "original", root / "hd"
-    work = root / ".scratch" / "models-work"
+    if args.ultra:
+        from ultra import atlas, reviewed
+
+        hd /= "ultra"
+        with ProcessPoolExecutor(args.workers) as pool:
+            list(pool.map(atlas, sorted(reviewed(root))))
+    work = root / ".scratch" / ("ultra-work" if args.ultra else "models-work")
     (work / "prep").mkdir(parents=True, exist_ok=True)
     (work / "geo").mkdir(parents=True, exist_ok=True)
 
@@ -231,7 +252,7 @@ def main() -> None:
     for k, chunk in enumerate(chunks):
         if chunk:
             m = work / f"manifest-{k}.json"
-            m.write_text(json.dumps([[str(j[1]), str(j[2])] for j in chunk]))
+            m.write_text(json.dumps([[str(j[1]), str(j[2]), args.ultra] for j in chunk]))
             manifests.append((m, work / f"blender-{k}.log"))
     results: dict[str, str | None] = {}
     with ThreadPoolExecutor(max_workers=len(manifests) or 1) as pool:
@@ -245,12 +266,14 @@ def main() -> None:
             failures.append((rel, f"blender {err}"))
             continue
         try:
-            link(g, dest, keyed, textures, hd, missing)
+            link(g, dest, keyed, textures, hd, missing, shared=args.ultra)
         except Exception as exc:  # noqa: BLE001 - pygltflib on a malformed Blender export
             failures.append((rel, f"link {type(exc).__name__}: {exc}"))
 
     reports = root / "reports"
-    reports.mkdir(exist_ok=True)
+    if args.ultra:
+        reports /= "ultra"
+    reports.mkdir(parents=True, exist_ok=True)
     with (reports / "models-failures.tsv").open("a") as fh:
         for rel, err in failures:
             fh.write(f"{rel}\t{err}\n")

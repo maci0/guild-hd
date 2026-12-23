@@ -50,3 +50,13 @@ def test_keyed_material_keeps_alpha(tmp_path: Path) -> None:
     mode, px = linked_texture(tmp_path, color_key=True)
     assert mode == "MASK"
     assert px[3, 0, 3] == 0
+
+
+def test_material_substitutes_cover_cutouts_and_segmented_costumes() -> None:
+    from texture_substitutes import substitute
+
+    index = {name: Path(name + ".bmp") for name in ("blumen_blau_128", "stoff3", "bauerin_body_frau")}
+    assert substitute("flowers4", index) == index["blumen_blau_128"]
+    assert substitute("bauer_torso", index) == index["stoff3"]
+    assert substitute("baeuerin", index) == index["bauerin_body_frau"]
+    assert substitute("unknown", index) is None

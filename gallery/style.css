@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: rules are grouped by page area, not by specificity. */
 @font-face{font-family:Almendra;src:url(fonts/almendra-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Plex;src:url(fonts/plex-sans.woff2) format("woff2");font-weight:100 700;font-display:swap}
 @font-face{font-family:Mono;src:url(fonts/mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
@@ -9,6 +10,7 @@
   --serif:Almendra,Georgia,serif; --mono:Mono,monospace; --bar:64px;
 }
 *{box-sizing:border-box}
+/* biome-ignore lint/complexity/noImportantStyles: hidden wins over every display rule below. */
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Plex,system-ui,sans-serif}
 a{color:var(--light);text-decoration:none}
@@ -67,10 +69,13 @@ main{width:100%;max-width:1376px;margin:0 auto;padding:34px clamp(22px,3vw,48px)
 .plate,.stage{position:relative;background:radial-gradient(ellipse at 50% 60%,#273873 0%,#141f47 55%,#0d1536 98%)}
 .plate{display:grid;place-items:center;aspect-ratio:1.22;overflow:hidden}
 #featured .plate{aspect-ratio:1.44}
-#featured li:first-child .plate{background:radial-gradient(ellipse at 50% 60%,#564339,#28243a 60%,#151836)}
-#featured li:nth-child(3) .plate{background:radial-gradient(ellipse at 50% 60%,#234d55,#152643 62%,#101a38)}
+#featured li:nth-child(2) .plate{background:radial-gradient(ellipse at 50% 60%,#564339,#28243a 60%,#151836)}
+#featured li:nth-child(4) .plate{background:radial-gradient(ellipse at 50% 60%,#234d55,#152643 62%,#101a38)}
 .plate img{position:absolute;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 8px 9px #03061e70);transition:transform .22s}
 #featured img{height:95%;width:95%}
+#featured .scene{grid-column:1/-1}
+#featured .scene .plate{aspect-ratio:2.1}
+.scene .plate img,#featured .scene img{width:100%;height:100%;object-fit:cover;filter:none}
 .work:hover img{transform:scale(1.04)}
 .info{padding:12px 14px;display:grid;gap:4px;align-content:start}
 .work b{font-size:20px}
@@ -104,7 +109,7 @@ dialog::backdrop{background:#030518d9}
 #picture{max-height:min(56dvh,650px);max-width:100%;object-fit:contain}
 #zoom.large{width:max-content;min-width:100%;height:max-content;min-height:100%;cursor:zoom-out}
 .large #picture{width:var(--zoom-width);max-height:none;max-width:none}
-#views{padding:16px 8px;justify-content:center;flex-wrap:wrap}
+#views{margin:0;border:0;min-width:0;padding:16px 8px;justify-content:center;flex-wrap:wrap}
 #views button[aria-pressed=true]{background:var(--hi);border-color:var(--gold);color:var(--light)}
 #caption{color:var(--text);max-width:66ch;margin:0 auto;text-align:center;padding:0 15px 16px}
 .details{border-top:1px solid var(--line);padding:15px 20px}
@@ -131,9 +136,10 @@ dialog::backdrop{background:#030518d9}
   #q{font-size:16px}
   #intro p{font-size:15px}
   #featured,#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #featured li:first-child{grid-column:1/-1}
+  #featured li:nth-child(2){grid-column:1/-1}
   #featured .plate{aspect-ratio:1.17}
-  #featured li:first-child .plate{aspect-ratio:1.9}
+  #featured li:nth-child(2) .plate{aspect-ratio:1.9}
+  #featured .scene .plate{aspect-ratio:16/9}
   main{padding:20px 14px}
   aside{padding:14px 14px 0}
   #collection{flex:1}
@@ -158,12 +164,14 @@ dialog::backdrop{background:#030518d9}
   .paging{font-size:13px}
 }
 @media(max-width:420px){header nav a:last-child{display:none}.paging{justify-content:center}.num{font-size:10px}}
+/* biome-ignore lint/complexity/noImportantStyles: the preference wins over every transition. */
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Shared navigation, status ledger and type specimens. */
 header nav a[aria-current]{color:var(--light)}
 #categories a{padding-block:6px}
 #views[hidden]+#caption[hidden]+.details{margin-top:10px}
+#views[hidden]+#caption{padding-top:16px}
 .details div{flex-wrap:wrap;justify-content:center}
 .subpage{max-width:1220px}
 .subpage .label{margin:12px 0}

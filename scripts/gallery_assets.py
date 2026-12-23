@@ -11,6 +11,9 @@ from PIL import Image
 
 FEATURED = {21, 117, 218, 307, 238, 16, 5, 353, 663}
 VIEWS = {"front": 1600, "side": 560, "back": 560, "thumb": 400}
+# The path-traced picture from scripts/photoreal, the only opaque work.
+STILL = {"id": 3001, "name": "The goldsmith’s bench", "group": "still", "faces": 0}
+STILL_SOURCE = Path("reports/Gilde-Goldsmith-8K.png")
 
 
 def checked(log):
@@ -111,6 +114,22 @@ def export(job):
     print("EXPORTED", key, flush=True)
 
 
+def export_still(root, source=STILL_SOURCE):
+    """Write the full picture, the viewer's copy and the thumbnail, without metadata."""
+    headroom(root)
+    sizes = {}
+    with Image.open(source) as im:
+        picture = im.convert("RGB")
+    picture.info.clear()
+    for view, edge, quality in (("full", max(picture.size), 92), ("front", VIEWS["front"], 93), ("thumb", 640, 87)):
+        image = picture.copy()
+        image.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        image.save(root / f"site/art/{STILL['id']}-{view}.webp", "WEBP", quality=quality, method=6)
+        sizes[view] = image.size
+    del sizes["thumb"]
+    (root / f"records/{STILL['id']}.json").write_text(json.dumps(sizes))
+
+
 def build(root, partial):
     headroom(root)
     records = checked(root / "log/audit.log")
@@ -124,11 +143,17 @@ def build(root, partial):
         for j in range(0, len(jobs), 12):
             headroom(root)
             list(pool.map(export, jobs[j : j + 12]))
+    if not partial:
+        export_still(root)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--partial", action="store_true")
+    parser.add_argument("--still", action="store_true", help="export only the goldsmith's bench")
     args = parser.parse_args()
-    build(args.root, args.partial)
+    if args.still:
+        export_still(args.root)
+    else:
+        build(args.root, args.partial)

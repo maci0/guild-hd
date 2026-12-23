@@ -1288,3 +1288,30 @@ Append only. A reversal is a new entry.
   work. No requests for source media occurred. The 17 sampled response
   bodies matched the release. See `archive/2026-12-20-gallery-references/`
   for prior files, checksums and verification evidence.
+
+## 2026-12-24 · The goldsmith's bench
+
+- **Who:** user: "create the best most photorealistic rendering possible in blender",
+  rendered on Sortie VMs with the blender profile.
+- **Added:** `reports/Gilde-Goldsmith-8K.png`, a 7,680 × 4,320 16-bit still of a
+  goldsmith's workshop about 1400, and a JPEG copy. `scripts/photoreal/` builds it.
+  All geometry is new. Thirteen CC0 texture sets come from Poly Haven, pinned by URL
+  and MD5. No game file is read. The scene has about 20 million triangles and
+  375 million hair segments in the velvet and threads.
+- **Rendered:** Cycles on the CPU, up to 384 samples with a 0.01 noise threshold,
+  as 1,200 tiles on 47 VMs. The request was for 50. One VM's agent declined the SSH
+  setup and two never connected. Their 72 tiles went to the other 47. The workers'
+  own tiles took 57 minutes.
+- **Fixed on the way:** Blender clamps `sensor_width` at 1 mm, which misframed
+  40-column tiles by up to 452 pixels. A longer lens replaces the crop. The local
+  Radeon left stripes in denoised images, so denoising runs on the CPU.
+- **Verified:** the 47 VMs built identical geometry before the render, and the
+  committed code gives the same digests. No tile has invalid pixels. Brightness
+  steps at the tile borders lie within the range of all other pixel rows and
+  columns. Reviewed the full frame and six full-size crops.
+- **Gallery:** published as work 3001 with a full-size WebP. The gallery pages now
+  pass `biome lint --error-on-warnings`. The one switched-off rule is
+  `noDescendingSpecificity`, because the stylesheet groups its rules by page area.
+  The asset counts on the status page are unchanged since 2026-12-20.
+- Frozen sources, the job, digests, checksums and crops are in
+  `archive/2026-12-24-photoreal/`.

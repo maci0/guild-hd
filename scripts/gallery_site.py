@@ -9,7 +9,7 @@ from pathlib import Path
 
 from collection_packages import headroom
 from fire_motion import HEARTHS
-from gallery_assets import FEATURED, VIEWS, checked
+from gallery_assets import FEATURED, STILL, VIEWS, checked
 from PIL import Image
 
 FONTS = (
@@ -107,6 +107,11 @@ def supplement(root):
     return items
 
 
+def still(root):
+    sizes = json.loads((root / f"records/{STILL['id']}.json").read_text())
+    return {**STILL, "full": sizes.pop("full"), "sizes": sizes}
+
+
 def paths(items):
     names = set(UI) | {"art.json", ".nojekyll"} | {"fonts/" + s for s in FONTS}
     names.update({"type/chars.json", "status.json"})
@@ -116,7 +121,7 @@ def paths(items):
             names.add(f"vectors/{item['id']}.svg")
         if item["group"] == "marks":
             continue
-        for angle in [*item["sizes"], "thumb"]:
+        for angle in [*item["sizes"], "thumb", *(["full"] if "full" in item else [])]:
             names.add(f"art/{item['id']}-{angle}.webp")
     return names
 
@@ -136,14 +141,16 @@ def verify(site, items):
             headroom(site)
         if item["group"] == "marks":
             continue
-        for view in [*item["sizes"], "thumb"]:
+        sizes = item["sizes"] | ({"full": item["full"]} if "full" in item else {})
+        for view in [*sizes, "thumb"]:
             file = site / f"art/{item['id']}-{view}.webp"
             with Image.open(file, formats=["WEBP"]) as im:
                 if im.mode not in ("RGBA", "RGB") or im.info.keys() & {"exif", "xmp", "icc_profile"}:
                     raise ValueError(file)
-                if view != "thumb" and list(im.size) != item["sizes"][view]:
+                if view != "thumb" and list(im.size) != sizes[view]:
                     raise ValueError(file)
-                if max(im.size) > VIEWS.get(view, 640) or im.n_frames != (48 if view == "loop" else 1):
+                limit = max(item["full"]) if "full" in item else VIEWS.get(view, 640)
+                if max(im.size) > limit or im.n_frames != (48 if view == "loop" else 1):
                     raise ValueError(file)
     hashes = []
     for rel in sorted(expected):
@@ -168,14 +175,14 @@ def attach_references(items, report):
             raise ValueError(f"Unknown or duplicate artwork {art_id}")
         item = by_id.pop(art_id)
         item.update(slot=slot, ref=ref, label=name)
-    if any(item["group"] != "marks" for item in by_id.values()):
+    if any(item["group"] not in ("marks", "still") for item in by_id.values()):
         raise ValueError("Artwork missing a catalogue reference")
 
 
 def build(root, fonts, preview=False):
     headroom(root)
     site = root / "site"
-    items = load_catalogue(root, preview) + supplement(root)
+    items = [still(root), *load_catalogue(root, preview), *supplement(root)]
     if len({x["id"] for x in items}) != len(items):
         raise ValueError("Duplicate artwork ID")
     if not preview:

@@ -875,7 +875,43 @@ missing references and pending decoders get placeholders. This flag is
 separate from technical review and missing outputs. Numbers apply to one
 snapshot and can change when the catalogue changes.
 
+The goldsmith's bench is work 3001. `gallery_assets.py "$work" --still` exports it
+from `reports/Gilde-Goldsmith-8K.png` as a full-size WebP, a 1,600 pixel view and a
+thumbnail. A full gallery build does this after the miniatures.
+
 Only the files in the verified `site/` directory belong on the independent
 `gh-pages` branch. The builder rejects unexpected files, symlinks and WebP
 metadata, and writes a SHA-256 list outside the site. Check the rendered
 page, search, downloads and deep links before publishing any update.
+
+## Photoreal still
+
+`scripts/photoreal/` builds a goldsmith's bench of about 1400 from Python alone and path-traces it in Cycles.
+Geometry is original. The only outside images are CC0 texture maps from Poly Haven, pinned by URL and
+MD5 in `textures/*.json`. No game file is read.
+
+The workers are Sortie VMs with 4 vCPU. Uploads to them ran at 0.7 MB/s and their downloads at about 80 MB/s, so
+each worker receives only the scripts (under 1 MB), fetches the maps itself and builds the scene. The scene needs
+about 8 GB of memory while rendering. `farm.py bake` stops unless all workers report the same geometry digests.
+
+```sh
+cd scripts/photoreal
+/usr/bin/blender -b --factory-startup -P stub.py -- ../../.scratch/photoreal/farm/stub.blend
+./launch.sh $(seq -w 1 50)          # needs a clean clone of the repository, see CLONE in the script
+./farm.py preview NAME --workers 1-5 --parts gold,cloth --region 0.46,0.65,0.63,0.82
+./farm.py bake --samples 384 --workers 1-50
+./farm.py final --workers 1-50      # sortie restart: the blender profile renders each worker's 24 tiles
+./farm.py collect final --workers 1-50
+./farm.py fill final --workers 1-50 # tiles of workers that never came up
+```
+
+- The picture is 1200 tiles of 192 x 144. Each frame of the baked scene is one tile: a longer lens from the
+  same place, shifted. Blender clamps `sensor_width` at 1 mm without a warning, so cropping the sensor breaks
+  grids of more than 36 columns. `tests/test_photoreal_tiles.py` checks every tile in Blender.
+- Tiles hold noisy linear colour with albedo and normal. The whole picture is denoised at once on the CPU,
+  which avoids seams. Blender's GPU denoiser left dashes and stripes on this host's Radeon.
+- The denoise and finish of 7680 x 4320 pixels took 157 s and 8 GB in a rehearsal.
+- `data/glass/caustics.py` traces the sun through the glass into a map. Run it again after moving the sun or a
+  vessel. `data/cloth/settle_*.py` made the cloth meshes, and the coin poses in `data/gold/` rest on that velvet.
+- `ntfy.sh` carries a new VM's address. It stopped answering after a launch of 50 at 12 in parallel, and two
+  VMs never connected.

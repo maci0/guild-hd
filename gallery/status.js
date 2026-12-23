@@ -27,7 +27,7 @@ for(const [label,value,state] of stats){
   $("#stats").append(a);
 }
 for(const key of ["2D","3D","Font","Audio","Video","Data"])family.add(new Option(key,key));
-types.forEach(([label],index)=>type.add(new Option(label,String(index))));
+for(const [index,[label]] of types.entries())type.add(new Option(label,String(index)));
 function row(label,list,key){
   const tr=document.createElement("tr");
   const th=document.createElement("th");

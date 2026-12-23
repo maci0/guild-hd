@@ -1,6 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const groups = {
   all: ["All artwork", "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
+  still: ["Rendered scenes", "M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 5 M16 9h.01"],
   motion: ["Animated fires", "M12 2c1 5-9 9-7 15a7.5 7.5 0 0 0 14-1c1-3-1-6-2-8l-2 5C16 7 13 4 12 2Z M12 14q-5 7 0 7t0-7Z"],
   heraldry: ["Banners & city arms", "M3 3h18v8c0 6-5 9-9 11-4-2-9-5-9-11ZM12 3v18M3 10h18"],
   goods: ["Goods & furnishings", "M3 9h18v11H3zM3 9l4-5h10l4 5m-11 0v4h4V9"],
@@ -19,6 +20,7 @@ const groups = {
   textiles: ["Textiles", "m8 3-6 4 2 5 3-2v11h10V10l3 2 2-5-6-4c0 5-8 5-8 0Z"],
 };
 const notes = {
+  3001: "A bench by a leaded window on a winter morning, about 1400. Every object is modelled. The light comes from two windows, a candle and the fire. Wood, leather and plaster use public-domain texture photographs from Poly Haven.",
   2107: "The griffin’s feathers and claws are painted on a curved shield. The casting gives the rim its depth.",
   2109: "Berlin’s bear stands below a pair of eagles. Look for the mounted version to see the gilded border and garnet studs.",
   2117: "This interpretation uses an N on the red band. The historical device is uncertain.",
@@ -31,8 +33,8 @@ const notes = {
   307: "A copper tube links the heated still to a glass receiver. Play the loop to see the fire beneath the vessel.",
   119: "The forge glows as the coals brighten and fade in a two-second cycle.",
 };
-const picks = [21, 307, 218];
-const sequence = [117,2107,238,16,5,353,678,118,119,24,139,218,307,21,166,86,17,619,137,276,349,217,618,519,4,214,135,620,156,40,116,247,170,587];
+const picks = [3001, 21, 307, 218];
+const sequence = [3001,117,2107,238,16,5,353,678,118,119,24,139,218,307,21,166,86,17,619,137,276,349,217,618,519,4,214,135,620,156,40,116,247,170,587];
 const angles = {front:"Front", side:"Side", back:"Back", loop:"Animation"};
 const viewer = $("#viewer");
 const search = $("#q");
@@ -88,6 +90,7 @@ for (const [key, [name, shape]] of Object.entries(groups)) {
 }
 function card(item, featured = false) {
   const li = document.createElement("li");
+  li.classList.toggle("scene",item.group==="still");
   const a = document.createElement("a");
   a.className = "work";
   const target = {art:item.id,view:group==="motion" ? "loop" : null};
@@ -166,7 +169,7 @@ function display(item, view) {
   $("#title").textContent = item.name;
   $("#caption").hidden = !notes[item.id];
   $("#caption").textContent = notes[item.id] || "";
-  $("#size").textContent = width+" × "+height+" px · " + (view==="loop" ? "48 frames · 24 fps" : item.faces ? item.faces.toLocaleString("en-US")+" faces" : item.group==="marks" ? "Vector drawing" : "Interface art");
+  $("#size").textContent = width+" × "+height+" px · " + (view==="loop" ? "48 frames · 24 fps" : item.faces ? item.faces.toLocaleString("en-US")+" faces" : item.group==="marks" ? "Vector drawing" : item.full ? "Path-traced still" : "Interface art");
   $("#reference").hidden = !item.ref;
   if (item.ref) {
     const slot=String(item.slot).padStart(5,"0");
@@ -178,8 +181,9 @@ function display(item, view) {
   $("#picture").src = src;
   $("#picture").alt = item.name+" · "+angles[view];
   $("#views").hidden = Object.keys(item.sizes).length < 2;
-  $("#vector").hidden = !item.vector;
-  $("#vector").href = "vectors/"+item.id+".svg";
+  $("#vector").hidden = !item.vector && !item.full;
+  $("#vector").href = item.full ? file(item,"full") : "vectors/"+item.id+".svg";
+  $("#vector").textContent = item.full ? "Download "+item.full.join(" × ") : "Download SVG";
   $("#save").hidden = item.group==="marks";
   $("#save").href = src;
   $("#save").download = "guild-"+code(item)+"-"+view+".webp";

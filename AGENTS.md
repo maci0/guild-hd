@@ -29,6 +29,11 @@ AGENTS.md.
   (research-only licence).
 - props3d, video, chord, repaint and enhance_audio run on remote ComfyUI/uv GPU hosts (DGX Sparks).
   Model choices and status: `docs/regen.md`.
+- `scripts/photoreal/`: one path-traced 8K still, a goldsmith's bench of about 1400. `layout.py` (set and
+  camera), `look.py` (light), `parts/*.py` (one module per maker), `scene.py` (assembly), `tiles.py`,
+  `farm.py` (Sortie workers), `develop.py` (denoise, lens, film). No game assets. See `docs/regen.md`.
+- `gallery/` (static page) + `scripts/gallery_*.py`: public site on the `gh-pages` branch. Independently built
+  work, names and references only. Never publish game files. See `docs/regen.md`.
 - `scripts/catalog.py`: indexes every file in `original/`, recommends a next step per asset ->
   `reports/catalog.{sqlite,csv}`, `docs/catalog-summary.md`, `docs/catalog-decisions.tsv`.
   Rules: `docs/catalog.md`.

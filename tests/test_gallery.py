@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 from fire_motion import HEARTHS
-from gallery_assets import FEATURED, checked, save
-from gallery_site import attach_references, models, paths, render_plan, verify
+from gallery_assets import FEATURED, STILL, checked, export_still, save
+from gallery_site import attach_references, models, paths, render_plan, still, verify
 from gallery_status import catalogue_reference, classify, needs_placeholder, table_name
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 
 def test_catalogue_is_an_explicit_subset_of_procedural_recipes(tmp_path):
@@ -79,13 +79,30 @@ def test_export_is_transparent_and_strips_metadata(tmp_path):
         save(Image.new("RGBA", (64, 64)), target, 32)
 
 
+def test_still_is_published_at_full_size_without_metadata(tmp_path):
+    source = tmp_path / "still.png"
+    note = PngImagePlugin.PngInfo()
+    note.add_text("File", "/home/user/scene.blend")
+    Image.new("RGB", (3200, 1800), "olive").save(source, pnginfo=note)
+    for folder in ("site/art", "records"):
+        (tmp_path / folder).mkdir(parents=True)
+    export_still(tmp_path, source)
+    item = still(tmp_path)
+    assert item["full"] == [3200, 1800] and item["sizes"] == {"front": [1600, 900]}
+    names = [name for name in paths([item]) if name.startswith("art/")]
+    assert sorted(names) == [f"art/{STILL['id']}-{view}.webp" for view in ("front", "full", "thumb")]
+    for name in names:
+        with Image.open(tmp_path / "site" / name) as im:
+            assert im.mode == "RGB" and not im.info.keys() & {"exif", "xmp", "icc_profile", "File"}
+
+
 def test_gallery_supplement_has_unique_numbers_and_expected_media():
     with Path("gallery/extra.tsv").open() as fp:
         entries = list(csv.reader(fp, delimiter="\t"))
     numbers = {key for key, *_ in entries}
     assert len(entries) == len(numbers) == 875
     assert not numbers.intersection(models())
-    assert not numbers.intersection({"2001", "2002", "2003"})
+    assert not numbers.intersection({"2001", "2002", "2003", str(STILL["id"])})
     assert sum(int(vector) for *_, vector in entries) == 491
     assert sum(group == "heraldry" for _, group, *_ in entries) == 26
 

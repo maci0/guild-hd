@@ -14,8 +14,9 @@ layout, plus an HD rebuild: 4K lossless PNG textures, 4x UI art and higher-poly 
 [Asset status](https://maci0.github.io/guild-hd/status.html) ·
 [Recreation placeholders](https://maci0.github.io/guild-hd/status.html?filter=gap#slots)
 
-The public gallery shows 1,184 works, including 306 miniatures from three
-angles and [seven animated fires](https://maci0.github.io/guild-hd/?group=motion).
+The public gallery shows 1,185 works, including a
+[path-traced goldsmith's bench](https://maci0.github.io/guild-hd/?art=3001) at
+7680 × 4320, 306 miniatures from three angles and [seven animated fires](https://maci0.github.io/guild-hd/?group=motion).
 Download individual images, explore the 12 fonts or check coverage by asset
 type. The [local browser](browser/) also covers game assets and comparisons.
 
@@ -129,6 +130,10 @@ and open `index.html` locally. Each design includes an editable Blender
 scene, an 8,192 × 8,192 still and a transparent 1,024 × 1,024 WebP loop.
 The animated versions use a wider, fixed camera to leave room for sparks.
 The game inventory keeps its static icons.
+
+[Open the goldsmith's bench](reports/Gilde-Goldsmith-8K.png), a still of a
+workshop about 1400. It uses no game files. Build it with the
+[photoreal scripts](docs/regen.md#photoreal-still).
 
 The live inventory now uses 641 free-standing scenes for 683 cells.
 The 42 repeats share models and PNGs with their matching originals.

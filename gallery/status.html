@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Guild HD · Asset status</title>
+  <meta name="description" content="Asset status for The Guild HD.">
+  <meta name="theme-color" content="#070c24">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="status.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#works">Skip to content</a>
+<header class="simple">
+  <a class="brand" href="./"><img src="mark.svg" width="40" height="40" alt=""><span><b>The Guild HD</b><small>Art Gallery</small></span></a>
+  <nav aria-label="Main navigation">
+    <a href="./">Gallery</a>
+    <a href="fonts.html">Fonts</a>
+    <a aria-current="page" href="status.html">Status</a>
+    <a class="atlas" href="https://maci0.github.io/guild-rebrew/">Atlas ↗</a>
+  </nav>
+</header>
+<main class="subpage" tabindex="-1" id="works">
+  <div class="label" id="snapshot">The Guild HD</div>
+  <h1>Asset status</h1>
+  <p class="lead">Track the local remaster and the original art collection separately. A working HD copy can still need an original replacement.</p>
+  <div class="stats" id="stats"></div>
+  <section aria-labelledby="coverage">
+    <div class="heading"><h2 id="coverage">Coverage by type</h2><label>Show <select id="family"><option value="">All types</option></select></label></div>
+    <p class="hint">Select a row to inspect individual entries. Review includes playable fallbacks and files awaiting a decoder. Kept includes data, reserved cells and full-band recordings.</p>
+    <div class="scroll">
+      <table id="coverage-table">
+        <thead><tr><th>Asset type</th><th>Total</th><th>Ready</th><th>Review</th><th>Kept</th><th>Missing</th><th>Placeholders</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot>
+      </table>
+    </div>
+    <p class="hint" id="summary"></p>
+  </section>
+  <section aria-labelledby="details-title">
+    <div class="heading"><h2 id="details-title">What the counts mean</h2></div>
+    <div id="breakdown"></div>
+  </section>
+  <section id="slots" aria-labelledby="placeholder-title">
+    <div class="heading"><h2 id="placeholder-title">Recreation placeholders</h2><button id="reset">Reset filters</button></div>
+    <p class="hint">Search by game name or catalogue path. Choose Entire catalogue to include completed work. Select a slot number to share that entry. Game filenames are text references only. Previews open original project artwork.</p>
+    <div class="filters">
+      <label>Asset type<select id="kind"><option value="">All types</option></select></label>
+      <label>Show<select id="filter"><option value="gap">All placeholders</option><option value="review">Needs review</option><option value="absent">Missing source</option><option value="missing">Missing output</option><option value="ready">Ready locally</option><option value="kept">Kept intact</option><option value="all">Entire catalogue</option></select></label>
+      <label>Name, file, slot, object or reason<input id="find" type="search" placeholder="e.g. Messer, intro.mpg or #134"></label>
+    </div>
+    <div class="paging"><span id="found" role="status"></span><div id="pager"></div></div>
+    <ul id="slots-list"></ul>
+  </section>
+  <footer>The Guild HD · <a href="./">Art Gallery</a> · <a href="fonts.html">Fonts</a> · <a href="https://github.com/maci0/guild-hd">GitHub</a></footer>
+</main>
+</body>
+</html>

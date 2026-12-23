@@ -1,0 +1,306 @@
+1	garden	7746	Drainage channel
+2	garden	7608	Nettles
+3	building	11030	Iron door
+4	garden	94158	Open fire
+5	building	108892	Fireplace
+6	building	2550	Wall panelling
+7	desk	25272	Wallpaper rolls
+8	building	9530	Arched doorway
+10	building	35166	Winter garden
+11	room	15980	Staff quarters
+12	building	2250	Palisade
+13	garden	19520	Lawn
+14	garden	14330	Hedges
+15	figures	40200	Statues
+16	garden	5980	Fountain
+17	building	5492	Pavilion
+18	room	18474	Bedchamber
+19	room	31612	Study
+20	room	17156	Back room
+21	room	44768	Library
+22	room	39674	Wine cellar
+23	room	17038	Parlour
+24	room	16252	Music room
+27	desk	11396	Writing desk
+29	vessel	4828	Oil lamp
+31	room	34050	Warehouse
+32	workshop	7730	Block and tackle
+33	workshop	5598	Whip
+34	workshop	3246	Carrot on a stick
+35	workshop	15670	Single hitch
+36	workshop	17740	Double hitch
+37	workshop	19810	Four-horse hitch
+38	workshop	9802	Axe rack
+40	workshop	16944	Root hoe
+41	workshop	11404	Two-man saw
+43	desk	19666	Tarpaulin
+44	building	34568	Worker’s hut
+45	building	27562	Foreman’s hut
+46	vessel	11026	Strongbox
+47	workshop	18078	Stone cart
+48	building	13408	Scaffolding
+49	workshop	22620	Lifting crane
+52	workshop	25024	Archery target
+53	figures	19466	Straw dummy
+55	building	6324	Mine entrance
+56	building	750	Pit props
+57	building	9916	Mine cage
+58	workshop	33952	Mine cart
+77	room	40872	Underground passages
+78	building	1950	Timber supports
+79	building	7050	Bricked passage
+80	building	8010	Listening post
+82	building	8700	False wall
+84	room	39428	Thieves’ den
+85	vessel	7456	Wine barrel
+86	garden	109306	Cooking fire
+92	room	52586	Contraband store
+94	garden	12422	Healing spring
+96	room	24942	Training room
+97	vessel	15816	Shot and powder
+101	building	9896	Guild prison
+104	building	4102	Iron grille
+105	workshop	32406	Shackles
+107	vessel	6544	Washbasin
+108	building	10280	Escape tunnel
+110	garden	8746	Straw bed
+111	desk	20278	Thieves’ guild sign
+116	room	24268	Smithy
+117	workshop	34372	Anvil
+118	workshop	31050	Smith’s hammer
+119	garden	35916	Forge
+121	textiles	36546	Apron
+122	workshop	8116	Tongs
+123	workshop	6810	Casting mould
+124	workshop	8294	Casting ladle
+125	workshop	6844	Deburring tool
+126	workshop	9568	Broom
+127	workshop	17928	Bellows
+128	building	59314	Smithy furnace
+129	vessel	40460	Iron sponge
+130	workshop	10264	Metal shears
+131	vessel	3814	Seal
+133	room	15028	Carpenter’s shop
+135	workshop	31204	Claw hammer
+136	workshop	8852	Hand saw
+137	workshop	22508	Hand plane
+139	workshop	49634	Screw clamp
+141	workshop	11642	Folding rule
+142	workshop	5976	Plumb bob
+143	workshop	14194	File
+144	workshop	12644	Mechanical saw
+145	room	20992	Market stall
+152	workshop	11256	Noticeboard
+155	room	21028	Stonemason’s shop
+156	workshop	42650	Hammer and chisels
+157	workshop	8124	Trowel
+160	workshop	10398	Wheelbarrow
+161	workshop	33750	Wire brush
+165	room	24588	Moneylender’s office
+166	building	5902	Window grille
+167	building	26276	Curtain
+170	vessel	6670	Wine service
+171	vessel	2748	Cash box
+172	building	3450	Iron cabinet
+183	room	50698	Prison guardroom
+186	room	24778	Prison cell
+187	room	26430	Torture chamber
+207	room	62628	Herbalist’s shop
+208	building	39534	Herb shelves
+212	desk	11128	Pressing book
+214	room	58946	Herbal laboratory
+216	workshop	11158	Screw press
+217	building	119832	Brewing heater
+218	vessel	15136	Apothecary chest
+219	vessel	28500	Retort
+220	building	9380	Secret compartment
+221	room	44426	Damp cellar
+222	garden	8222	Pond
+224	building	5670	Sewer entrance
+225	garden	7236	Mushroom patch
+226	desk	1500	Roof timbers
+229	room	25862	Vestry
+237	building	9482	Altar
+238	building	9004	Pipe organ
+239	building	6306	Clerestory
+240	room	23076	Sanctuary
+241	figures	91540	Madonna
+242	room	30194	Confessional
+243	room	21240	Bell tower
+247	room	32302	Scriptorium
+251	desk	19264	Sample book
+256	workshop	26014	Roasting spit
+258	building	13858	Lookout
+259	garden	14666	Hidden junction
+260	garden	14330	Concealed arch
+262	building	15658	Raised lookout
+264	textiles	9504	Black mask
+265	building	5850	Outlaw tent
+267	workshop	1252	Rope ladder
+268	building	1650	Ladder
+269	workshop	1500	Chute
+270	room	25520	Town hall
+272	room	34238	Town clerk’s office
+276	room	22642	Council chamber
+277	building	19802	Town treasury
+278	garden	8746	Storage yard
+280	room	58220	Perfumery
+285	workshop	6670	Spatula
+286	workshop	6670	Pipette
+288	room	68284	Tavern
+296	vessel	12060	Wooden tableware
+297	vessel	12060	Iron tableware
+298	vessel	12060	Silver tableware
+300	room	19342	Shadowy corner
+302	room	48692	Tavern cellar
+307	vessel	166118	Distillery
+308	workshop	33898	Covered cart
+311	room	30624	Guild hall
+312	room	36638	Guild office
+313	room	25194	Guild council
+319	building	7206	Stone columns
+325	room	22406	Barracks
+326	room	21944	Guardroom
+331	building	45798	Spirits rack
+332	room	40200	Armoury
+333	building	3236	Sword rack
+335	vessel	12124	Shot pouch
+339	building	5152	Barred window
+346	textiles	8906	Belt of metaphysics
+347	workshop	4344	Walking stick
+349	workshop	8154	Comb
+351	workshop	12896	Nobleman’s staff
+353	workshop	27170	Grindstone
+354	vessel	1524	Stone top
+355	figures	59062	Stone soldier
+358	vessel	5214	Lucky stone
+377	vessel	13978	Grain bowl
+442	garden	3840	Clay
+443	garden	3840	Rough granite
+444	garden	3840	Rough slate
+449	vessel	8998	Toad’s eye
+450	vessel	9628	Bat’s blood
+451	vessel	4360	Spider leg
+452	garden	16848	Lavender
+453	garden	14700	Jasmine
+454	garden	18696	Rose
+455	garden	14700	Musk
+456	vessel	19318	Barley
+457	vessel	19318	Rye
+462	garden	300	Cut granite
+463	garden	150	Cut slate
+468	workshop	36258	Fittings
+469	workshop	36258	Pegs
+470	desk	19768	Sandpaper
+473	vessel	5970	Distilled spirit
+474	desk	19618	Paper stack
+478	workshop	12950	Tripwire
+479	building	26276	Shutters
+480	garden	16880	Thorn hedge
+481	garden	51410	Rose bush
+482	garden	12184	Pitfall
+483	workshop	1664	Rusty nails
+484	building	11330	Door bolt
+485	garden	14700	Forgetfulness herb
+488	workshop	1664	Splinters
+489	garden	5420	Loose stones
+490	workshop	1664	Metal shards
+491	garden	14022	Garlic cloves
+492	garden	29236	Poisonous shrub
+493	figures	28246	Watchdog
+494	figures	25194	Black cat
+495	figures	36682	Trained watchdog
+496	figures	25878	Trained cat
+497	figures	10462	Pointing hand
+498	desk	20278	Cemetery sign
+499	garden	3980	Graveyard
+500	garden	4140	Stone circle
+502	garden	10966	Burial mound
+503	garden	14930	Cemetery hedge
+504	garden	16222	Compost heap
+507	figures	71334	Angel statue
+508	figures	41710	Gargoyle
+518	workshop	3984	Gravedigger’s tools
+519	workshop	34214	Bone hammer
+522	vessel	10476	Urns
+530	workshop	13138	Experiment table
+531	textiles	17812	Leather straps
+536	workshop	8924	Eyepiece
+537	vessel	18668	Flower in stone
+540	workshop	9130	Séance circle
+542	building	6590	Urn shelves
+543	workshop	5592	Protective charm
+550	figures	13186	Skull
+551	textiles	53548	Burial shroud
+552	textiles	19290	Ectoplasm
+553	workshop	60864	Bone bracelet
+554	figures	31948	Skull candle
+558	textiles	37252	Necromancer’s robe
+559	building	34828	Stables
+560	building	18738	Double iron doors
+562	vessel	5840	Rain barrel
+563	building	28162	Guardhouse
+564	building	20940	Iron straps
+565	garden	11010	Courtyard well
+566	building	13732	Lock catches
+567	building	20940	Reinforced foundations
+568	garden	10742	Cistern
+569	building	22290	Battlement walk
+570	building	21840	Wall buttresses
+587	room	65288	Alchemist’s chamber
+590	workshop	4160	Goggles
+591	figures	23372	House cat
+593	workshop	9728	Valve assembly
+596	vessel	1952	Chimney
+598	building	14158	Cannon tower
+599	vessel	7656	Stone ball
+602	vessel	3026	Iron ball
+605	vessel	11348	Gas vessel
+606	vessel	7656	Shrapnel
+609	vessel	6718	Explosive charge
+610	vessel	3026	Heavy cannonball
+612	vessel	3026	Canister shot
+614	room	36834	Secret study
+618	figures	27542	Dancing bear
+619	textiles	20940	Snare
+620	garden	85360	Campfire
+622	building	24642	Kennel
+624	workshop	2986	Tightrope
+625	workshop	12592	Dreamcatcher
+628	figures	7852	Punishment stone
+629	figures	6770	Grotesque mask
+635	desk	9562	Family chronicle
+636	figures	16548	Ancestral relic
+637	vessel	8416	Glass eye
+640	workshop	11102	Tent stage
+641	vessel	7832	Cosmetics
+643	vessel	10118	Juggling balls
+644	desk	9862	Manuscripts
+654	figures	2250	Teeth
+659	garden	1140	Willow wood
+660	figures	27504	Hare
+661	garden	11664	Rowan berries
+662	desk	17818	Leather rolls
+663	workshop	9604	Flute
+664	workshop	9996	Willow switch
+665	vessel	19522	Pendulum
+666	vessel	11124	Spindle
+668	figures	22382	Poppet
+669	desk	24600	Tailor’s sign
+670	room	33380	Tailor’s shop
+673	desk	9562	Pattern book
+674	vessel	13440	Thimble
+675	room	19192	Sitting area
+678	vessel	13824	Pincushion
+680	workshop	97692	Loom
+682	desk	5100	Runway
+686	garden	91344	Wool
+687	garden	16848	Flax
+690	textiles	10944	Woollen socks
+691	textiles	37252	Wool cloak
+692	textiles	56910	Leather doublet
+693	textiles	60810	Surcoat
+694	textiles	8906	Gold sash
+699	vessel	6952	Breath of oblivion
+744	vessel	9398	Pigments
+749	figures	1952	Question mark

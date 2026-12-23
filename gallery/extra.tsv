@@ -1,0 +1,875 @@
+138	goods	173144	Glue pot	0
+158	goods	133252	Ladder	0
+159	goods	172926	Water bucket	0
+163	goods	307064	Cooling pipe	0
+168	goods	102276	Visitor’s chair	0
+184	goods	33790	Prison library	0
+209	goods	105645	Heavy curtain	0
+215	goods	327260	Poison cask	0
+223	goods	9590	Fly trap	0
+231	goods	122920	Church cross	0
+233	goods	4032	Holy water font	0
+234	goods	34952	Wooden bench	0
+235	goods	133474	Upholstered bench	0
+244	goods	52672	Church bell	0
+246	goods	52672	Great bell	0
+249	goods	11002	Paint box	0
+250	goods	22090	Type case	0
+273	goods	4142	Penal code	0
+282	goods	7286	Mixing vessel	0
+283	goods	20232	Measuring cup	0
+284	goods	15312	Mortar	0
+292	goods	4844	Long table	0
+293	goods	3754	Small table	0
+295	goods	133474	Carved chairs	0
+299	goods	306280	Gaming table	0
+304	goods	13546	Wine rack	0
+305	goods	302788	Spirits cask	0
+314	goods	57318	Perfumers’ arms	0
+315	goods	29776	Smiths’ arms	0
+316	goods	29720	Masons’ arms	0
+317	goods	24796	Carpenters’ arms	0
+318	goods	12976	Red carpet	0
+336	goods	307560	Powder keg	0
+341	goods	15760	Silver ring	0
+343	goods	43088	Silver necklace	0
+345	goods	48640	Gold necklace	0
+348	goods	5800	Protective cross	0
+357	goods	97	Diamond	0
+359	goods	43000	Poem	0
+360	goods	37904	On talents I	0
+361	goods	37878	A diatribe	0
+362	goods	49332	Letter from Rome	0
+363	goods	42288	Camp plan	0
+364	goods	37982	On talents II	0
+365	goods	47684	Flower of discord	0
+367	goods	49604	Musketeer’s scent	0
+368	goods	53060	Musk perfume	0
+369	goods	37620	Sacred perfume	0
+371	goods	38532	Endurance potion	0
+373	goods	46026	Elixir of life	0
+375	goods	42372	Toad slime	0
+376	goods	111918	Toad brew	0
+378	goods	35400	Small beer	0
+379	goods	35400	Strong beer	0
+380	goods	35400	Pilsner	0
+381	goods	36228	Skull spirit	0
+382	goods	269030	Herbal spirit	0
+327	goods	69548	Toll chest	0
+328	goods	74694	Secret toll chest	0
+413	goods	113314	Negotiation · 1	0
+414	goods	113392	Negotiation · 2	0
+415	goods	113470	Negotiation · 3	0
+416	goods	46572	Craft · 1	0
+417	goods	46650	Craft · 2	0
+418	goods	46728	Craft · 3	0
+419	goods	50338	Study · 1	0
+420	goods	50416	Study · 2	0
+421	goods	50494	Study · 3	0
+422	goods	46602	Combat · 1	0
+423	goods	46680	Combat · 2	0
+424	goods	46758	Combat · 3	0
+425	goods	46906	Rhetoric · 1	0
+426	goods	46984	Rhetoric · 2	0
+427	goods	47062	Rhetoric · 3	0
+438	goods	32214	Manuscript	0
+439	goods	60264	Pine	0
+440	goods	60264	Beech	0
+441	goods	60264	Oak	0
+445	goods	4160	Iron ore	0
+446	goods	4160	Silver ore	0
+447	goods	4160	Gold ore	0
+448	goods	1690	Uncut gems	0
+458	goods	7970	Pine planks	0
+459	goods	7970	Beech planks	0
+460	goods	7970	Oak planks	0
+461	goods	1308	Bricks	0
+464	goods	5364	Iron	0
+465	goods	5364	Silver	0
+466	goods	5364	Gold	0
+467	goods	650	Gemstone	0
+471	goods	3290	Polish	0
+472	goods	6144	Paint	0
+486	goods	35700	Traveller’s perfume	0
+528	goods	51250	Cemetery lantern	0
+534	goods	15504	Embalming kit	0
+544	goods	130762	Spiderweb	0
+549	goods	33536	Bone	0
+520	goods	13056	Hourglass	0
+588	goods	10372	Alchemist’s contract	0
+597	goods	5740	Tub rinse	0
+601	goods	328256	Black powder	0
+616	goods	14774	Wine stock	0
+638	goods	7094	Spittoon	0
+89	goods	3706	Writing cabinet	0
+91	goods	43112	Parchment	0
+106	goods	12472	Folding cot	0
+109	goods	42696	Master’s certificate	0
+120	goods	171202	Water tub	0
+653	goods	733528	Glass sphere	0
+656	goods	48840	Crystal ball	0
+642	goods	62624	Card table	0
+667	goods	32768	Crystal sphere	0
+679	goods	105645	Changing booth	0
+685	goods	21018	Mirror	0
+688	goods	13430	Plant dye	0
+689	goods	12976	Cloth	0
+645	goods	3972	Stool	0
+695	goods	19136	Wizard’s hat	0
+696	goods	27584	Dream poison	0
+697	goods	28544	Blade poison	0
+698	goods	23616	Tonic of industry	0
+700	goods	41984	Berserker’s breath	0
+701	goods	21632	Breath of decay	0
+702	goods	21632	Perfume of compliance	0
+703	goods	29312	Perfume of jealousy	0
+648	goods	102276	Cushion	0
+649	goods	17876	Book stack	0
+704	goods	26816	Perfume of persuasion	0
+705	goods	23616	Sleeping draught	0
+706	goods	30464	Paralysis poison	0
+707	goods	41112	Fear poison	0
+708	goods	7896	Antidote	0
+709	goods	15376	Enchanted ink	0
+710	goods	23616	Sixth sense	0
+732	goods	42372	Workshop curiosity	0
+745	goods	20232	Tankard	0
+751	goods	48890	Bound volume I	0
+752	goods	12482	Merchant’s curiosity	0
+753	goods	38816	Bound volume II	0
+754	goods	19586	Collector’s curiosity	0
+28	goods	25728	Candle	0
+30	goods	382248	Scriptorium lamp	0
+54	goods	28214	Pit lamp	0
+1158	controls	0	Action marker 1	0
+1159	controls	0	Action marker 2	0
+1160	controls	0	Action marker 3	0
+1161	controls	0	Action marker 4	0
+1162	controls	0	Action marker 5	0
+1163	controls	0	Action marker 6	0
+1164	controls	0	Action marker 7	0
+1165	controls	0	Action marker 8	0
+1166	controls	0	Selection 1	0
+1167	controls	0	Selection 2	0
+1168	controls	0	Selection 3	0
+1169	controls	0	Selection 4	0
+1170	controls	0	Selection 5	0
+1171	controls	0	Selection 6	0
+1172	controls	0	Selection 7	0
+1173	cards	0	Open book 1	1
+1174	cards	0	Page turn 1	1
+1175	cards	0	Page turn 2	1
+1176	cards	0	Turning page 1	1
+1177	cards	0	Turning page 2	1
+1178	cards	0	Turning page 11	1
+1179	cards	0	Turning page 12	1
+1180	cards	0	Turning page 13	1
+1181	cards	0	Turning page 14	1
+1182	cards	0	Turning page 3	1
+1183	cards	0	Turning page 4	1
+1184	cards	0	Turning page 5	1
+1185	cards	0	Turning page 6	1
+1186	cards	0	Turning page 7	1
+1187	cards	0	Turning page 8	1
+1188	cards	0	Turning page 9	1
+1189	cards	0	Turning page 10	1
+1190	controls	0	Dropdown 1	1
+1191	controls	0	Dropdown 2	1
+1192	controls	0	Dropdown 3	1
+1193	controls	0	Dropdown 4	1
+1194	controls	0	Dropdown 5	1
+1195	controls	0	Dropdown 6	1
+1196	controls	0	Red button 1	1
+1197	controls	0	Red button 2	1
+1198	controls	0	Red button 3	1
+1199	controls	0	Red button 4	1
+1200	controls	0	Red button 5	1
+1201	controls	0	Red button 6	1
+1202	controls	0	Small red button 1	1
+1203	controls	0	Small red button 2	1
+1204	controls	0	Small red button 3	1
+1205	controls	0	Small red button 4	1
+1206	controls	0	Small red button 5	1
+1207	controls	0	Small red button 6	1
+1208	insignia	0	Trade 1	0
+1209	insignia	0	Trade 2	0
+1210	insignia	0	Trade 3	0
+1211	controls	0	Status symbol 2	0
+1212	controls	0	Status symbol 11	0
+1213	controls	0	Status symbol 3	0
+1214	controls	0	Status symbol 9	0
+1215	controls	0	Window frame 1	1
+1216	controls	0	Window frame 2	1
+1217	controls	0	Window frame 3	1
+1218	controls	0	Window frame 4	1
+1219	controls	0	Window frame 5	1
+1220	controls	0	Window frame 6	1
+1221	controls	0	Window frame 7	1
+1222	controls	0	Window frame 8	1
+1223	controls	0	Window frame 9	1
+1224	controls	0	Window frame 10	1
+1225	frames	0	Question mark 1	1
+1226	frames	0	Question mark 2	1
+1227	frames	0	Question mark 11	1
+1228	frames	0	Question mark 12	1
+1229	frames	0	Question mark 13	1
+1230	frames	0	Question mark 14	1
+1231	frames	0	Question mark 15	1
+1232	frames	0	Question mark 16	1
+1233	frames	0	Question mark 17	1
+1234	frames	0	Question mark 18	1
+1235	frames	0	Question mark 19	1
+1236	frames	0	Question mark 20	1
+1237	frames	0	Question mark 3	1
+1238	frames	0	Question mark 21	1
+1239	frames	0	Question mark 22	1
+1240	frames	0	Question mark 23	1
+1241	frames	0	Question mark 24	1
+1242	frames	0	Question mark 25	1
+1243	frames	0	Question mark 4	1
+1244	frames	0	Question mark 5	1
+1245	frames	0	Question mark 6	1
+1246	frames	0	Question mark 7	1
+1247	frames	0	Question mark 8	1
+1248	frames	0	Question mark 9	1
+1249	frames	0	Question mark 10	1
+1250	controls	0	Function key 1	1
+1251	controls	0	Function key 2	1
+1252	controls	0	Function key 11	1
+1253	controls	0	Function key 12	1
+1254	controls	0	Function key 3	1
+1255	controls	0	Function key 4	1
+1256	controls	0	Function key 5	1
+1257	controls	0	Function key 6	1
+1258	controls	0	Function key 7	1
+1259	controls	0	Function key 8	1
+1260	controls	0	Function key 9	1
+1261	controls	0	Function key 10	1
+1262	frames	0	Hammer swing 1	0
+1263	frames	0	Hammer swing 2	0
+1264	frames	0	Hammer swing 11	0
+1265	frames	0	Hammer swing 12	0
+1266	frames	0	Hammer swing 13	0
+1267	frames	0	Hammer swing 14	0
+1268	frames	0	Hammer swing 15	0
+1269	frames	0	Hammer swing 16	0
+1270	frames	0	Hammer swing 17	0
+1271	frames	0	Hammer swing 18	0
+1272	frames	0	Hammer swing 19	0
+1273	frames	0	Hammer swing 20	0
+1274	frames	0	Hammer swing 3	0
+1275	frames	0	Hammer swing 21	0
+1276	frames	0	Hammer swing 22	0
+1277	frames	0	Hammer swing 23	0
+1278	frames	0	Hammer swing 24	0
+1279	frames	0	Hammer swing 4	0
+1280	frames	0	Hammer swing 5	0
+1281	frames	0	Hammer swing 6	0
+1282	frames	0	Hammer swing 7	0
+1283	frames	0	Hammer swing 8	0
+1284	frames	0	Hammer swing 9	0
+1285	frames	0	Hammer swing 10	0
+1286	controls	0	Headline black big 1	1
+1287	controls	0	Headline black big 2	1
+1288	controls	0	Headline black small 1	1
+1289	controls	0	Headline black small 2	1
+1290	controls	0	Headline gold big 1	1
+1291	controls	0	Headline gold big 2	1
+1292	controls	0	Headline gold small 1	1
+1293	controls	0	Headline gold small 2	1
+1294	controls	0	Timber frame 1	1
+1295	controls	0	Timber frame 2	1
+1296	controls	0	Timber frame 11	1
+1297	controls	0	Timber frame 12	1
+1298	controls	0	Timber frame 13	1
+1299	controls	0	Timber frame 14	1
+1300	controls	0	Timber frame 3	1
+1301	controls	0	Timber frame 4	1
+1302	controls	0	Timber frame 5	1
+1303	controls	0	Timber frame 6	1
+1304	controls	0	Timber frame 7	1
+1305	controls	0	Timber frame 8	1
+1306	controls	0	Timber frame 9	1
+1307	controls	0	Timber frame 10	1
+1308	controls	0	Information button 15	0
+1309	controls	0	Information button 16	0
+1310	controls	0	Information button 17	0
+1311	controls	0	Information symbol 1	0
+1312	controls	0	Information symbol 2	0
+1313	controls	0	Information symbol 11	0
+1314	controls	0	Information symbol 12	0
+1315	controls	0	Information symbol 3	0
+1316	controls	0	Information symbol 4	0
+1317	controls	0	Information symbol 5	0
+1318	controls	0	Information symbol 6	0
+1319	controls	0	Information symbol 7	0
+1320	controls	0	Information symbol 8	0
+1321	controls	0	Information symbol 9	0
+1322	controls	0	Information symbol 10	0
+1323	controls	0	Information sign 1	1
+1324	insignia	0	Council insignia 1	0
+1325	insignia	0	Council insignia 2	0
+1326	insignia	0	Council insignia 11	0
+1327	insignia	0	Council insignia 12	0
+1328	insignia	0	Council insignia 13	0
+1329	insignia	0	Council insignia 14	0
+1330	insignia	0	Council insignia 15	0
+1331	insignia	0	Council insignia 16	0
+1332	insignia	0	Council insignia 17	0
+1333	insignia	0	Council insignia 3	0
+1334	insignia	0	Council insignia 4	0
+1335	insignia	0	Council insignia 5	0
+1336	insignia	0	Council insignia 6	0
+1337	insignia	0	Council insignia 7	0
+1338	insignia	0	Council insignia 8	0
+1339	insignia	0	Council insignia 9	0
+1340	insignia	0	Council insignia 10	0
+1341	frames	0	Magnifier 1	1
+1342	frames	0	Magnifier 2	1
+1343	frames	0	Magnifier 11	1
+1344	frames	0	Magnifier 12	1
+1345	frames	0	Magnifier 13	1
+1346	frames	0	Magnifier 14	1
+1347	frames	0	Magnifier 15	1
+1348	frames	0	Magnifier 16	1
+1349	frames	0	Magnifier 17	1
+1350	frames	0	Magnifier 18	1
+1351	frames	0	Magnifier 19	1
+1352	frames	0	Magnifier 20	1
+1353	frames	0	Magnifier 3	1
+1354	frames	0	Magnifier 21	1
+1355	frames	0	Magnifier 22	1
+1356	frames	0	Magnifier 23	1
+1357	frames	0	Magnifier 24	1
+1358	frames	0	Magnifier 4	1
+1359	frames	0	Magnifier 5	1
+1360	frames	0	Magnifier 6	1
+1361	frames	0	Magnifier 7	1
+1362	frames	0	Magnifier 8	1
+1363	frames	0	Magnifier 9	1
+1364	frames	0	Magnifier 10	1
+1365	controls	0	Main frame 1	1
+1366	insignia	0	Rating 1	0
+1367	insignia	0	Rating 2	0
+1368	insignia	0	Rating 11	0
+1369	insignia	0	Rating 12	0
+1370	insignia	0	Rating 13	0
+1371	insignia	0	Rating 14	0
+1372	insignia	0	Rating 15	0
+1373	insignia	0	Rating 16	0
+1374	insignia	0	Rating 17	0
+1375	insignia	0	Rating 18	0
+1376	insignia	0	Rating 19	0
+1377	insignia	0	Rating 20	0
+1378	insignia	0	Rating 3	0
+1379	insignia	0	Rating 21	0
+1380	insignia	0	Rating 22	0
+1381	insignia	0	Rating 23	0
+1382	insignia	0	Rating 24	0
+1383	insignia	0	Rating 25	0
+1384	insignia	0	Rating 26	0
+1385	insignia	0	Rating 27	0
+1386	insignia	0	Rating 28	0
+1387	insignia	0	Rating 29	0
+1388	insignia	0	Rating 30	0
+1389	insignia	0	Rating 4	0
+1390	insignia	0	Rating 31	0
+1391	insignia	0	Rating 32	0
+1392	insignia	0	Rating 5	0
+1393	insignia	0	Rating 6	0
+1394	insignia	0	Rating 7	0
+1395	insignia	0	Rating 8	0
+1396	insignia	0	Rating 9	0
+1397	insignia	0	Rating 10	0
+1398	controls	0	Settings frame 1	1
+1399	controls	0	Ornament 1	1
+1400	controls	0	Ornament 2	1
+1401	controls	0	Ornament 3	1
+1402	controls	0	Ornament 4	1
+1403	controls	0	Panel button 1	0
+1404	controls	0	Panel button 2	0
+1405	controls	0	Panel button 3	0
+1406	controls	0	Panel button 4	0
+1407	controls	0	Map marker 1	0
+1408	controls	0	Map marker 2	0
+1409	controls	0	Map marker 3	0
+1410	controls	0	Map marker 4	0
+1411	controls	0	Map marker 5	0
+1412	controls	0	Map marker 6	0
+1413	controls	0	Map marker 7	0
+1414	controls	0	Map marker 8	0
+1415	controls	0	Map marker 9	0
+1416	controls	0	Map marker 10	0
+1417	frames	0	Compass needle 1	1
+1418	frames	0	Compass needle 2	1
+1419	frames	0	Compass needle 11	1
+1420	frames	0	Compass needle 12	1
+1421	frames	0	Compass needle 13	1
+1422	frames	0	Compass needle 14	1
+1423	frames	0	Compass needle 15	1
+1424	frames	0	Compass needle 16	1
+1425	frames	0	Compass needle 17	1
+1426	frames	0	Compass needle 18	1
+1427	frames	0	Compass needle 19	1
+1428	frames	0	Compass needle 20	1
+1429	frames	0	Compass needle 3	1
+1430	frames	0	Compass needle 21	1
+1431	frames	0	Compass needle 22	1
+1432	frames	0	Compass needle 23	1
+1433	frames	0	Compass needle 24	1
+1434	frames	0	Compass needle 25	1
+1435	frames	0	Compass needle 26	1
+1436	frames	0	Compass needle 27	1
+1437	frames	0	Compass needle 28	1
+1438	frames	0	Compass needle 29	1
+1439	frames	0	Compass needle 30	1
+1440	frames	0	Compass needle 4	1
+1441	frames	0	Compass needle 31	1
+1442	frames	0	Compass needle 32	1
+1443	frames	0	Compass needle 33	1
+1444	frames	0	Compass needle 34	1
+1445	frames	0	Compass needle 35	1
+1446	frames	0	Compass needle 36	1
+1447	frames	0	Compass needle 37	1
+1448	frames	0	Compass needle 38	1
+1449	frames	0	Compass needle 39	1
+1450	frames	0	Compass needle 40	1
+1451	frames	0	Compass needle 5	1
+1452	frames	0	Compass needle 41	1
+1453	frames	0	Compass needle 42	1
+1454	frames	0	Compass needle 43	1
+1455	frames	0	Compass needle 44	1
+1456	frames	0	Compass needle 45	1
+1457	frames	0	Compass needle 46	1
+1458	frames	0	Compass needle 47	1
+1459	frames	0	Compass needle 48	1
+1460	frames	0	Compass needle 6	1
+1461	frames	0	Compass needle 7	1
+1462	frames	0	Compass needle 8	1
+1463	frames	0	Compass needle 9	1
+1464	frames	0	Compass needle 10	1
+1465	frames	0	Minute hand 1	1
+1466	frames	0	Minute hand 2	1
+1467	frames	0	Minute hand 11	1
+1468	frames	0	Minute hand 12	1
+1469	frames	0	Minute hand 13	1
+1470	frames	0	Minute hand 14	1
+1471	frames	0	Minute hand 15	1
+1472	frames	0	Minute hand 16	1
+1473	frames	0	Minute hand 17	1
+1474	frames	0	Minute hand 18	1
+1475	frames	0	Minute hand 19	1
+1476	frames	0	Minute hand 20	1
+1477	frames	0	Minute hand 3	1
+1478	frames	0	Minute hand 21	1
+1479	frames	0	Minute hand 22	1
+1480	frames	0	Minute hand 23	1
+1481	frames	0	Minute hand 24	1
+1482	frames	0	Minute hand 25	1
+1483	frames	0	Minute hand 26	1
+1484	frames	0	Minute hand 27	1
+1485	frames	0	Minute hand 28	1
+1486	frames	0	Minute hand 29	1
+1487	frames	0	Minute hand 30	1
+1488	frames	0	Minute hand 4	1
+1489	frames	0	Minute hand 31	1
+1490	frames	0	Minute hand 32	1
+1491	frames	0	Minute hand 33	1
+1492	frames	0	Minute hand 34	1
+1493	frames	0	Minute hand 35	1
+1494	frames	0	Minute hand 36	1
+1495	frames	0	Minute hand 37	1
+1496	frames	0	Minute hand 38	1
+1497	frames	0	Minute hand 39	1
+1498	frames	0	Minute hand 40	1
+1499	frames	0	Minute hand 5	1
+1500	frames	0	Minute hand 41	1
+1501	frames	0	Minute hand 42	1
+1502	frames	0	Minute hand 43	1
+1503	frames	0	Minute hand 44	1
+1504	frames	0	Minute hand 45	1
+1505	frames	0	Minute hand 46	1
+1506	frames	0	Minute hand 47	1
+1507	frames	0	Minute hand 48	1
+1508	frames	0	Minute hand 6	1
+1509	frames	0	Minute hand 7	1
+1510	frames	0	Minute hand 8	1
+1511	frames	0	Minute hand 9	1
+1512	frames	0	Minute hand 10	1
+1513	frames	0	Hour hand 1	1
+1514	frames	0	Hour hand 2	1
+1515	frames	0	Hour hand 11	1
+1516	frames	0	Hour hand 12	1
+1517	frames	0	Hour hand 13	1
+1518	frames	0	Hour hand 14	1
+1519	frames	0	Hour hand 15	1
+1520	frames	0	Hour hand 16	1
+1521	frames	0	Hour hand 17	1
+1522	frames	0	Hour hand 18	1
+1523	frames	0	Hour hand 19	1
+1524	frames	0	Hour hand 20	1
+1525	frames	0	Hour hand 3	1
+1526	frames	0	Hour hand 21	1
+1527	frames	0	Hour hand 22	1
+1528	frames	0	Hour hand 23	1
+1529	frames	0	Hour hand 24	1
+1530	frames	0	Hour hand 25	1
+1531	frames	0	Hour hand 26	1
+1532	frames	0	Hour hand 27	1
+1533	frames	0	Hour hand 28	1
+1534	frames	0	Hour hand 29	1
+1535	frames	0	Hour hand 30	1
+1536	frames	0	Hour hand 4	1
+1537	frames	0	Hour hand 31	1
+1538	frames	0	Hour hand 32	1
+1539	frames	0	Hour hand 33	1
+1540	frames	0	Hour hand 34	1
+1541	frames	0	Hour hand 35	1
+1542	frames	0	Hour hand 36	1
+1543	frames	0	Hour hand 37	1
+1544	frames	0	Hour hand 38	1
+1545	frames	0	Hour hand 39	1
+1546	frames	0	Hour hand 40	1
+1547	frames	0	Hour hand 5	1
+1548	frames	0	Hour hand 41	1
+1549	frames	0	Hour hand 42	1
+1550	frames	0	Hour hand 43	1
+1551	frames	0	Hour hand 44	1
+1552	frames	0	Hour hand 45	1
+1553	frames	0	Hour hand 46	1
+1554	frames	0	Hour hand 47	1
+1555	frames	0	Hour hand 48	1
+1556	frames	0	Hour hand 6	1
+1557	frames	0	Hour hand 7	1
+1558	frames	0	Hour hand 8	1
+1559	frames	0	Hour hand 9	1
+1560	frames	0	Hour hand 10	1
+1561	cards	0	Scroll 1	1
+1562	cards	0	Scroll 2	1
+1563	cards	0	Scroll 11	1
+1564	cards	0	Scroll 12	1
+1565	cards	0	Scroll 3	1
+1566	cards	0	Scroll 4	1
+1567	cards	0	Scroll 5	1
+1568	cards	0	Scroll 6	1
+1569	cards	0	Scroll 7	1
+1570	cards	0	Scroll 8	1
+1571	cards	0	Scroll 9	1
+1572	cards	0	Scroll 10	1
+1573	controls	0	Parchment tile 1	1
+1574	cards	0	Playing card 1	1
+1575	cards	0	Playing card 2	1
+1576	cards	0	Playing card 11	1
+1577	cards	0	Playing card 12	1
+1578	cards	0	Playing card 13	1
+1579	cards	0	Playing card 14	1
+1580	cards	0	Playing card 15	1
+1581	cards	0	Playing card 16	1
+1582	cards	0	Playing card 17	1
+1583	cards	0	Playing card 18	1
+1584	cards	0	Playing card 19	1
+1585	cards	0	Playing card 20	1
+1586	cards	0	Playing card 3	1
+1587	cards	0	Playing card 21	1
+1588	cards	0	Playing card 22	1
+1589	cards	0	Playing card 23	1
+1590	cards	0	Playing card 24	1
+1591	cards	0	Playing card 25	1
+1592	cards	0	Playing card 4	1
+1593	cards	0	Playing card 5	1
+1594	cards	0	Playing card 6	1
+1595	cards	0	Playing card 7	1
+1596	cards	0	Playing card 8	1
+1597	cards	0	Playing card 9	1
+1598	cards	0	Playing card 10	1
+1599	insignia	0	Room emblem 1	0
+1600	insignia	0	Room emblem 2	0
+1601	insignia	0	Room emblem 11	0
+1602	insignia	0	Room emblem 12	0
+1603	insignia	0	Room emblem 13	0
+1604	insignia	0	Room emblem 14	0
+1605	insignia	0	Room emblem 15	0
+1606	insignia	0	Room emblem 16	0
+1607	insignia	0	Room emblem 17	0
+1608	insignia	0	Room emblem 18	0
+1609	insignia	0	Room emblem 19	0
+1610	insignia	0	Room emblem 20	0
+1611	insignia	0	Room emblem 3	0
+1612	insignia	0	Room emblem 21	0
+1613	insignia	0	Room emblem 22	0
+1614	insignia	0	Room emblem 23	0
+1615	insignia	0	Room emblem 24	0
+1616	insignia	0	Room emblem 25	0
+1617	insignia	0	Room emblem 26	0
+1618	insignia	0	Room emblem 27	0
+1619	insignia	0	Room emblem 28	0
+1620	insignia	0	Room emblem 29	0
+1621	insignia	0	Room emblem 30	0
+1622	insignia	0	Room emblem 4	0
+1623	insignia	0	Room emblem 31	0
+1624	insignia	0	Room emblem 32	0
+1625	insignia	0	Room emblem 33	0
+1626	insignia	0	Room emblem 34	0
+1627	insignia	0	Room emblem 35	0
+1628	insignia	0	Room emblem 36	0
+1629	insignia	0	Room emblem 37	0
+1630	insignia	0	Room emblem 38	0
+1631	insignia	0	Room emblem 39	0
+1632	insignia	0	Room emblem 40	0
+1633	insignia	0	Room emblem 5	0
+1634	insignia	0	Room emblem 41	0
+1635	insignia	0	Room emblem 42	0
+1636	insignia	0	Room emblem 43	0
+1637	insignia	0	Room emblem 6	0
+1638	insignia	0	Room emblem 7	0
+1639	insignia	0	Room emblem 8	0
+1640	insignia	0	Room emblem 9	0
+1641	insignia	0	Room emblem 10	0
+1642	controls	0	Blue route marker 1	1
+1643	controls	0	Blue route marker 2	1
+1644	controls	0	Blue route marker 3	1
+1645	controls	0	Blue route marker 4	1
+1646	controls	0	Blue route marker 5	1
+1647	controls	0	Blue route marker 6	1
+1648	controls	0	Blue route marker 7	1
+1649	controls	0	Blue route marker 8	1
+1650	controls	0	Small route marker 1	1
+1651	controls	0	Small route marker 2	1
+1652	controls	0	Small route marker 3	1
+1653	controls	0	Small route marker 4	1
+1654	controls	0	Small route marker 5	1
+1655	controls	0	Small route marker 6	1
+1656	controls	0	Small route marker 7	1
+1657	controls	0	Small route marker 8	1
+1658	insignia	0	Seal 1	0
+1659	insignia	0	Seal 2	0
+1660	controls	0	Slider gold horizontal 1	1
+1661	controls	0	Slider gold horizontal 2	1
+1662	controls	0	Slider gold horizontal 3	1
+1663	controls	0	Slider gold horizontal 4	1
+1664	controls	0	Slider gold horizontal 5	1
+1665	controls	0	Slider gold horizontal 6	1
+1666	controls	0	Slider gold horizontal 7	1
+1667	controls	0	Slider gold horizontal 8	1
+1668	controls	0	Slider input 1	1
+1669	controls	0	Slider input 2	1
+1670	controls	0	Slider input 3	1
+1671	controls	0	Slider input 4	1
+1672	controls	0	Slider loading 1	1
+1673	controls	0	Slider loading 2	1
+1674	controls	0	Slider loading 3	1
+1675	controls	0	Slider loading 4	1
+1676	controls	0	Slider loading 5	1
+1677	controls	0	Slider loading 6	1
+1678	controls	0	Slider loading 7	1
+1679	controls	0	Slider loading 8	1
+1680	controls	0	Slider player blue 1	1
+1681	controls	0	Slider player blue 2	1
+1682	controls	0	Slider player blue 3	1
+1683	controls	0	Slider player blue 4	1
+1684	controls	0	Slider player blue 5	1
+1685	controls	0	Slider player blue 6	1
+1686	controls	0	Slider player yellow 1	1
+1687	controls	0	Slider player yellow 2	1
+1688	controls	0	Slider player yellow 3	1
+1689	controls	0	Slider player yellow 4	1
+1690	controls	0	Slider player yellow 5	1
+1691	controls	0	Slider player yellow 6	1
+1692	controls	0	Slider player green 1	1
+1693	controls	0	Slider player green 2	1
+1694	controls	0	Slider player green 3	1
+1695	controls	0	Slider player green 4	1
+1696	controls	0	Slider player green 5	1
+1697	controls	0	Slider player green 6	1
+1698	controls	0	Slider player purple 1	1
+1699	controls	0	Slider player purple 2	1
+1700	controls	0	Slider player purple 3	1
+1701	controls	0	Slider player purple 4	1
+1702	controls	0	Slider player purple 5	1
+1703	controls	0	Slider player purple 6	1
+1704	controls	0	Slider player red 1	1
+1705	controls	0	Slider player red 2	1
+1706	controls	0	Slider player red 3	1
+1707	controls	0	Slider player red 4	1
+1708	controls	0	Slider player red 5	1
+1709	controls	0	Slider player red 6	1
+1710	controls	0	Slider player black 1	1
+1711	controls	0	Slider player black 2	1
+1712	controls	0	Slider player black 3	1
+1713	controls	0	Slider player black 4	1
+1714	controls	0	Slider player black 5	1
+1715	controls	0	Slider player black 6	1
+1716	controls	0	Slider player turquoise 1	1
+1717	controls	0	Slider player turquoise 2	1
+1718	controls	0	Slider player turquoise 3	1
+1719	controls	0	Slider player turquoise 4	1
+1720	controls	0	Slider player turquoise 5	1
+1721	controls	0	Slider player turquoise 6	1
+1722	controls	0	Slider player white 1	1
+1723	controls	0	Slider player white 2	1
+1724	controls	0	Slider player white 3	1
+1725	controls	0	Slider player white 4	1
+1726	controls	0	Slider player white 5	1
+1727	controls	0	Slider player white 6	1
+1728	controls	0	Slider horizontal black 1	1
+1729	controls	0	Slider horizontal black 2	1
+1730	controls	0	Slider horizontal black 3	1
+1731	controls	0	Slider horizontal black 4	1
+1732	controls	0	Slider horizontal black 5	1
+1733	controls	0	Slider horizontal black 6	1
+1734	controls	0	Slider horizontal black small 1	1
+1735	controls	0	Slider horizontal black small 2	1
+1736	controls	0	Slider horizontal black small 3	1
+1737	controls	0	Slider horizontal black small 4	1
+1738	controls	0	Slider horizontal black small 5	1
+1739	controls	0	Slider horizontal black small 6	1
+1740	controls	0	Player status 1	1
+1741	controls	0	Player status 2	1
+1742	controls	0	Player status 11	1
+1743	controls	0	Player status 12	1
+1744	controls	0	Player status 3	1
+1745	controls	0	Player status 4	1
+1746	controls	0	Player status 5	1
+1747	controls	0	Player status 6	1
+1748	controls	0	Player status 7	1
+1749	controls	0	Player status 8	1
+1750	controls	0	Player status 9	1
+1751	controls	0	Player status 10	1
+1752	frames	0	Pickaxe swing 1	0
+1753	frames	0	Pickaxe swing 2	0
+1754	frames	0	Pickaxe swing 11	0
+1755	frames	0	Pickaxe swing 12	0
+1756	frames	0	Pickaxe swing 13	0
+1757	frames	0	Pickaxe swing 14	0
+1758	frames	0	Pickaxe swing 15	0
+1759	frames	0	Pickaxe swing 16	0
+1760	frames	0	Pickaxe swing 17	0
+1761	frames	0	Pickaxe swing 18	0
+1762	frames	0	Pickaxe swing 19	0
+1763	frames	0	Pickaxe swing 20	0
+1764	frames	0	Pickaxe swing 3	0
+1765	frames	0	Pickaxe swing 21	0
+1766	frames	0	Pickaxe swing 22	0
+1767	frames	0	Pickaxe swing 23	0
+1768	frames	0	Pickaxe swing 24	0
+1769	frames	0	Pickaxe swing 4	0
+1770	frames	0	Pickaxe swing 5	0
+1771	frames	0	Pickaxe swing 6	0
+1772	frames	0	Pickaxe swing 7	0
+1773	frames	0	Pickaxe swing 8	0
+1774	frames	0	Pickaxe swing 9	0
+1775	frames	0	Pickaxe swing 10	0
+1776	controls	0	System control 1	1
+1777	controls	0	System control 2	1
+1778	controls	0	System control 3	1
+1779	controls	0	System control 4	1
+1780	controls	0	System control 5	1
+1781	controls	0	System control 6	1
+1782	controls	0	System control 7	1
+1783	controls	0	System control 8	1
+1784	controls	0	System control 9	1
+1785	insignia	0	Activity 1	0
+1786	insignia	0	Activity 2	0
+1787	insignia	0	Activity 11	0
+1788	insignia	0	Activity 12	0
+1789	insignia	0	Activity 13	0
+1790	insignia	0	Activity 14	0
+1791	insignia	0	Activity 15	0
+1792	insignia	0	Activity 16	0
+1793	insignia	0	Activity 17	0
+1794	insignia	0	Activity 18	0
+1795	insignia	0	Activity 19	0
+1796	insignia	0	Activity 20	0
+1797	insignia	0	Activity 3	0
+1798	insignia	0	Activity 21	0
+1799	insignia	0	Activity 22	0
+1800	insignia	0	Activity 4	0
+1801	insignia	0	Activity 5	0
+1802	insignia	0	Activity 6	0
+1803	insignia	0	Activity 7	0
+1804	insignia	0	Activity 8	0
+1805	insignia	0	Activity 9	0
+1806	insignia	0	Activity 10	0
+1807	controls	0	Window trim 1	1
+1808	controls	0	Window trim 2	1
+1809	controls	0	Window trim 11	1
+1810	controls	0	Window trim 12	1
+1811	controls	0	Window trim 13	1
+1812	controls	0	Window trim 14	1
+1813	controls	0	Window trim 3	1
+1814	controls	0	Window trim 4	1
+1815	controls	0	Window trim 5	1
+1816	controls	0	Window trim 6	1
+1817	controls	0	Window trim 7	1
+1818	controls	0	Window trim 8	1
+1819	controls	0	Window trim 9	1
+1820	controls	0	Window trim 10	1
+1821	controls	0	Parchment trim 1	1
+1822	controls	0	Parchment trim 2	1
+1823	controls	0	Parchment trim 11	1
+1824	controls	0	Parchment trim 12	1
+1825	controls	0	Parchment trim 13	1
+1826	controls	0	Parchment trim 14	1
+1827	controls	0	Parchment trim 3	1
+1828	controls	0	Parchment trim 4	1
+1829	controls	0	Parchment trim 5	1
+1830	controls	0	Parchment trim 6	1
+1831	controls	0	Parchment trim 7	1
+1832	controls	0	Parchment trim 8	1
+1833	controls	0	Parchment trim 9	1
+1834	controls	0	Parchment trim 10	1
+1835	controls	0	Window control 1	1
+1836	controls	0	Window control 2	1
+1837	controls	0	Window control 11	1
+1838	controls	0	Window control 12	1
+1839	controls	0	Window control 3	1
+1840	controls	0	Window control 4	1
+1841	controls	0	Window control 5	1
+1842	controls	0	Window control 6	1
+1843	controls	0	Window control 7	1
+1844	controls	0	Window control 8	1
+1845	controls	0	Window control 9	1
+1846	controls	0	Window control 10	1
+1847	cards	0	Die 1	1
+1848	cards	0	Die 2	1
+1849	cards	0	Die 3	1
+1850	cards	0	Die 4	1
+1851	cards	0	Die 5	1
+1852	cards	0	Die 6	1
+1853	cards	0	Die 7	1
+1854	controls	0	Meter vertical 1	1
+1855	controls	0	Meter vertical 2	1
+1856	controls	0	Meter vertical 3	1
+1857	controls	0	Meter vertical 4	1
+1858	controls	0	Meter vertical 5	1
+1859	controls	0	Meter horizontal 1	1
+1860	controls	0	Meter horizontal 2	1
+1861	controls	0	Meter horizontal 3	1
+1862	controls	0	Meter horizontal 4	1
+1863	controls	0	Meter horizontal 5	1
+2101	heraldry	0	Eye in a triangle · Banner	0
+2102	heraldry	0	Rose cross · Banner	0
+2103	heraldry	0	Stone arch · Banner	0
+2104	heraldry	0	Gold and green quarters · Banner	0
+2105	heraldry	0	Scarlet cross · Banner	0
+2106	heraldry	0	Fleur-de-lis · Banner	0
+2107	heraldry	0	Golden griffin · Banner	0
+2108	heraldry	0	Eye in a diamond · Banner	0
+2109	heraldry	0	Berlin · City crest	0
+2110	heraldry	0	Berlin · Mounted crest	0
+2111	heraldry	0	Innsbruck · City crest	0
+2112	heraldry	0	Innsbruck · Mounted crest	0
+2113	heraldry	0	London · City crest	0
+2114	heraldry	0	London · Mounted crest	0
+2115	heraldry	0	Madrid · City crest	0
+2116	heraldry	0	Madrid · Mounted crest	0
+2117	heraldry	0	Milan · City crest	0
+2118	heraldry	0	Milan · Mounted crest	0
+2119	heraldry	0	Munich · City crest	0
+2120	heraldry	0	Munich · Mounted crest	0
+2121	heraldry	0	Nuremberg · City crest	0
+2122	heraldry	0	Nuremberg · Mounted crest	0
+2123	heraldry	0	Paris · City crest	0
+2124	heraldry	0	Paris · Mounted crest	0
+2125	heraldry	0	Zürich · City crest	0
+2126	heraldry	0	Zürich · Mounted crest	0

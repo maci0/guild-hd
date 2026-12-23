@@ -779,3 +779,103 @@ This is an offline art pack. Use the [motion companions](#motion-and-materials) 
 preview animations. Existing Ultra images and models are skipped on rerun. Archive
 affected files before rebuilding them. The library builder refuses to overwrite
 an existing `Guild.blend`.
+
+## Public art gallery
+
+The [gallery](https://maci0.github.io/guild-hd/) is a separate static site.
+Use `gallery/catalog.tsv` for the English titles and the explicit list of
+306 procedural designs. The local asset browser and its comparison images
+contain source material and must stay out of this site.
+
+For every selected solid, `blender_gallery_check.py` builds the recipe with
+no reference file. It checks the evaluated coordinates against the saved
+Blender scene and the archived scene and master links. Images, libraries,
+fonts and vertex colours disqualify a scene. The check also inspects the
+seven motion scenes. The front view of a saved model uses the framing
+of its inventory slot. Camera framing uses no game pixels in the render.
+
+Start each new export in an empty directory. The following commands run
+in Bash from the project root with the installed Blender, Mesa and project environment.
+They use the same three typefaces and license texts as the Guild state
+machine atlas. Pass `--fonts` to the final step if the built atlas fonts
+are outside `~/Projects/guild-rebrew/tools/fsm-atlas/dist/fonts`.
+
+```sh
+work=$(mktemp -d .scratch/gallery-XXXXXXXX)
+mkdir -p "$work/log" "$work/raw"
+# Test the available space on the machine and at the destination before each batch.
+check_gallery_space() {
+  for folder in "$HOME" /tmp "$work"; do
+    df -h "$folder"
+    test "$(df -B1 --output=avail "$folder" | tail -1)" -ge 89120571392 || return 1
+  done
+}
+uv run --no-sync python scripts/gallery_site.py "$work" --plan
+gallery_blender() {
+  PATH=/usr/bin:/bin VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json \
+    LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=1 \
+    blender -b --factory-startup -t 7 --python-exit-code 1 -P "$@"
+}
+check_gallery_space && gallery_blender scripts/blender_gallery_check.py -- "$work" > "$work/log/audit.log"
+grep '^REJECT' "$work/log/audit.log"
+check_gallery_space && gallery_blender scripts/blender_gallery.py -- "$work/raw" 21 117 218 307 238 16 5 353 > "$work/log/pilot.log"
+check_gallery_space && gallery_blender scripts/blender_gallery.py -- "$work/raw" 663 > "$work/log/flute.log"
+check_gallery_space && uv run --no-sync python scripts/gallery_assets.py "$work"
+helpers=archive/2026-12-20-art-gallery/evidence/coverage
+mkdir -p "$work/coverage/vector" "$work/site/type"
+cp "$helpers"/{audit,arms,candidates,target,expanded,letters,vectors}.py "$work/coverage/"
+export PYTHONPATH="$PWD/scripts"
+check_gallery_space && uv run --no-sync python "$work/coverage/candidates.py"
+check_gallery_space && gallery_blender "$work/coverage/target.py" > "$work/log/target.log"
+check_gallery_space && gallery_blender "$work/coverage/arms.py" > "$work/log/arms.log"
+for step in expanded letters vectors audit; do
+  check_gallery_space || exit 1
+  uv run --no-sync python "$work/coverage/$step.py" > "$work/log/$step.log" || exit 1
+done
+check_gallery_space && uv run --no-sync python scripts/gallery_status.py "$work"
+check_gallery_space && uv run --no-sync python scripts/gallery_site.py "$work"
+```
+
+Eight selected pieces and the flute have new square gallery renders. The
+saved flute had a vertex mismatch, so all three flute views come from its
+new render. Other mismatches stop the site build. The exporter works in
+batches of twelve and records each completed model in `records/`. An
+interrupted export can resume in the same directory with unchanged inputs.
+The front views measure up to 1,600 pixels. Side and back views use 224
+or 560 pixels. The seven animations use 48 frames at 640 pixels.
+
+The second list, `gallery/extra.tsv`, adds 143 more miniatures, 706 interface
+images and 26 heraldic reliefs. The public files use numeric identifiers.
+The supplemental audit allows packed lettering from the project, paint
+from the project's vector banks and the 17 reviewed paintings in
+`archive/2026-12-15-atelier/paint/`. Each heraldic scene must pack an exact
+copy of its painting. Never substitute the historical comparison sheets.
+The supplemental views use a 960 or 1,440 pixel maximum edge. The 491
+vector alternatives are regenerated from the current drawing functions.
+The three project marks use SVG directly. The 12 fonts are rebuilt from
+the lettering recipes and checked against the installed font tables.
+
+The [status page](https://maci0.github.io/guild-hd/status.html) reads a
+snapshot. Refresh the catalogue, browser index and local build reports
+before taking a new snapshot. The audit checks output presence and reads
+FLAC and movie headers. The local `coverage/slots.tsv` maps each numbered
+entry to a path. Keep the full ledger private. The site exports relative
+catalogue identifiers as plain text. Missing texture references omit the
+internal missing-file prefix. Only the names of individual objects and
+buildings come from the decoded A_Obj and A_Geb tables. Keep the tables,
+their local source paths and all game files outside the public tree.
+
+Search by name, filename, five-digit slot or object number such as
+`#134`. Select **Entire catalogue** for entries with completed artwork.
+Slot numbers link to the status page. Published artwork links back to
+its canonical slot, including when reached through a shared design.
+
+Source-dependent artwork, recordings,
+missing references and pending decoders get placeholders. This flag is
+separate from technical review and missing outputs. Numbers apply to one
+snapshot and can change when the catalogue changes.
+
+Only the files in the verified `site/` directory belong on the independent
+`gh-pages` branch. The builder rejects unexpected files, symlinks and WebP
+metadata, and writes a SHA-256 list outside the site. Check the rendered
+page, search, downloads and deep links before publishing any update.

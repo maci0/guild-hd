@@ -1220,3 +1220,71 @@ Append only. A reversal is a new entry.
   the 2,085 Blender masters once. The Rendered-UI package includes all
   1,694 scene paths. The 683 inventory images are consistent across
   packages and share 641 independent scenes.
+
+## 2026-12-20 · The Guild HD gallery
+
+- Published the [gallery](https://maci0.github.io/guild-hd/) on the separate
+  `gh-pages` branch. The first deployment, `a0e9e9b`, covered 306 original
+  solid designs. The expanded deployment, `d47f477`, covers 1,184 works,
+  [12 fonts](https://maci0.github.io/guild-hd/fonts.html) and a
+  [catalogue snapshot](https://maci0.github.io/guild-hd/status.html).
+  The public tree contains no local browser comparisons or source media.
+  The three fonts used for navigation and text include their licences.
+- Rebuilt 306 procedural designs for geometry checks. 305 matched.
+  Rendered three fresh views of the mismatched flute and eight selected
+  pieces. Other multi-view entries use the verified archived views.
+  Seven also include animated fire. Audited 614 additional scenes.
+  Excluded 14 picture-textured items and accepted 143 more inventory
+  models and 706 interface views. Verified the packed paint in 26
+  heraldic scenes against the 17 paintings in the atelier archive.
+  Those scenes have eight banners and two versions of nine city arms.
+  The three project marks complete the set. The web images are smaller
+  than the working masters. No 8K master or Blender file was replaced.
+- Exported 491 vector alternatives from the drawing recipes. 86 differ
+  in bytes from their older versions. Used the current drawings. Checked
+  the three project marks and vector alternatives for embedded images,
+  scripts and external links. Built plain and gold editions of six hands
+  and compared their font tables, excluding the timestamp-bearing head
+  table. Each hand covers 390 characters including 45 inline symbols.
+- Audited 77,570 paths including the expected empty source entry.
+  Read headers for 6,120 FLACs and five movies. The 24,573 local files
+  include decoded copies. The report adds 141 missing texture references.
+  It flags 2,403 files for review or decoding, with no missing expected
+  build outputs. The 15,397 numbered placeholders include 4,031 2D
+  entries, 4,275 models and clips, 6,152 recordings, five films and
+  934 data entries. They overlap the local availability counts.
+  The report checks file presence and recorded decisions. In-game
+  behaviour and the quality of all individual assets remain unverified.
+- Checked the 3,505-file Git tree against its SHA-256 inventory. Chromium
+  decoded all 2,981 WebPs and 494 artwork SVGs locally. Verified the
+  deployed desktop and mobile pages, filters, pagination, downloads and
+  12 font specimens. The 17 sampled live response bodies matched the
+  release. HTML and CSS validation, JavaScript syntax, Ruff, ty and
+  150 tests passed. The rebuild steps are in [regen.md](regen.md#public-art-gallery).
+  Prior documentation, source snapshots, local mappings, audit evidence,
+  checksums and browser captures are in `archive/2026-12-20-art-gallery/`.
+
+## 2026-12-20 · Searchable gallery references
+
+- Added the relative catalogue references for 24,714 entries to the
+  [status page](https://maci0.github.io/guild-hd/status.html#slots).
+  905 entries have names from the object and building tables. The other
+  entries show names based on their filenames. Source identifiers appear
+  as selectable text. No source file, decoded table or local path was added.
+- Connected 1,181 gallery works to their canonical slots. The three
+  project marks have no corresponding game entry. Shared slots point
+  to the same artwork. The 15,397 recreation placeholders have no media
+  links. Search accepts game names, filenames, references, reasons, object
+  numbers and slot numbers.
+- Published `53c2af6` to `gh-pages`. Compared all 3,505 staged files
+  against the verified inventory and the previous deployment. Seven text
+  files changed. The other 3,498 were unchanged. Checked that every
+  reference matches the local ledger and that the previous status counts
+  and artwork records were preserved. HTML, CSS, JavaScript syntax, Ruff,
+  ty and all 159 tests passed.
+- Verified the deployed site on narrow and desktop screens. Tested
+  catalogue searches for Messer, #134, Amboss, a speech recording and
+  the intro movie. Confirmed slot links and the return link from a public
+  work. No requests for source media occurred. The 17 sampled response
+  bodies matched the release. See `archive/2026-12-20-gallery-references/`
+  for prior files, checksums and verification evidence.

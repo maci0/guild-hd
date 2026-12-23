@@ -38,7 +38,7 @@ line-length = 120
 known-first-party = ["materials", "upscale", "bgf_gltf", "catalog", "fonts", "vectorize", "comfy_workflow", "comfy", "refine3d", "qwen_edit", "prop_check", "pbr_maps", "repaint", "models", "browser_index", "browser_media", "props3d"]
 
 [tool.ty.environment]
-extra-paths = ["scripts"]
+extra-paths = ["scripts", "scripts/photoreal"]
 
 [tool.ty.analysis]
-allowed-unresolved-imports = ["bpy", "bmesh", "mathutils", "europa_1400_tools.**", "pygltflib", "fontTools.**", "cairosvg", "vtracer", "torch", "torch.**", "torchaudio", "torchaudio.**", "soundfile", "huggingface_hub", "LavaSR.**", "audiosr", "comfy_api.**"]
+allowed-unresolved-imports = ["bpy", "bmesh", "mathutils", "mathutils.**", "numba", "scipy.**", "OpenEXR", "europa_1400_tools.**", "pygltflib", "fontTools.**", "cairosvg", "vtracer", "torch", "torch.**", "torchaudio", "torchaudio.**", "soundfile", "huggingface_hub", "LavaSR.**", "audiosr", "comfy_api.**"]

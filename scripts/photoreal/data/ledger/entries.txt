@@ -1,0 +1,51 @@
+# The two open pages. "#" heading in red, "-" entry, "x" entry struck out when paid, "=" total.
+# Fields: text | amount | marginal note. "~" is a macron over the letter before it, "^" raises the next letter.
+[left]
+# Was wir kaufft haben anno d~ni m^o cccc^o
+- Item von Cunczen Behaim von Nurmberg iiij marck silbers lotigs ye die marck vmb vj guldin vnd j ort | xxv g~ | sil~b
+- Item dem muncz meister fur ij marck gekornts silbers mi~nus j lot | xij g~
+- Item ein rubin vnd iij saphir von dem Walhen von Venedig | xviij g~ | gestein
+x Item aber von im vj perlin clein vnd ein granat | iij g~ | dedit
+- Item von Herman Grosse xij lot goldes ye das lot vmb iiij guldin | xlviij g~ | gold
+- Item von Endres Tucher ij marck silbers ye die marck vmb vj guldin | xij g~ | sil~b
+- Item dem pergamenter fur hewt czu disem puch vnd dem schreiber fur papir | xj ß
+- Item vmb quecksilber vnd salpeter vnd porris czu loten | vij ß
+- Item dem smid fur ein newen plaspalg vnd ij czangen | j g~ iiij ß
+- Item aber von dem Walhen ein turkis vnd ij amatisten in gold gefast | vij g~ | gestein
+- Item dem goltslaher fur hundert pleter goldes | ij g~ | gold
+- Item dem kistler fur ein laden czu dem gewicht | v ß
+- Item dem kolman vmb iij fuder kolen fur das haus | ix ß iiij ₰
+- Item den gesellen lon auff Michaelis ye dem gesellen iij guldin | ix g~
+- Item dem wagner der das silber von Erfurt pracht hat | viij ß ij ₰
+= Su~ma cxxxix guldin iiij ß vj ₰
+[right]
+# Dis sint die vns schuldig sint
+x Item der apt von Eberach tenetur vmb ein kelch verguldet wigt iij marck vnd v lot | xxxij g~ | dedit
+- Item her Vlrich Stromer sol geben vmb xij silbrin becher vff sant Martins tag | xlj g~
+x Item Hans Lobner der goltsmid ij marck silbers im gelihen vor den gesworn | xij g~ | dt totu~
+- Item die Holczschuherin vmb ein furspan mit eim saphir vnd iiij perlin | xiiij g~ | pfant
+- Item Conrat Paumgartner vmb xij silbrein loffel vnd ein salcz vas | xvj g~
+- Item die closterfrawen czu sant Clara vmb ein paten czu vergulden | iij g~ | pfant
+x Item der schultheis vmb ein ring vnd ij spangen | vj g~ | dedit
+- Item Peter der kursner an eim guldin ring mit eim turkis | v g~
+x Item der pfarrer czu sant Sebolt ein monstrancz czu pessern | ix g~ | dedit
+- Item Merten der apoteker sol geben vmb ein vergulten pecher mit eim deckel auff Liechtmess | xxj g~
+- Item mein gevatter Linhart Groland hat geporgt auff sein trew | x g~
+x Item Heincz der swertfeger j lot goldes czu eim knopf | iiij g~ | dt totu~
+- Item Seicz Weigel tenetur vmb ein gurtel beslagen mit silber | xix g~
+- Item Jorg der platner vmb iij lot sil
+[under]
+# Von dem zinse
+- Item Claus Vorchtel von dem haus an der Fleischpruck uff Walpurgis | vj g~
+- Item Els die pirprewin vmb ein par messer mit silber beslagen | ij g~ | pfant
+x Item der alt Haller ein guldin krewcz mit iiij granaten | xxij g~ | dedit
+- Item Fricz Zolner vmb ein sigel czu graben | iij g~
+- Item die von Wirczpurg vmb ein silbrein pild sant Kilians wigt vij marck | lvj g~
+- Item Albrecht der maler vmb iij puch feingold | j g~ | gold
+x Item der wirt czum rosen vmb vj pecher | xviij g~ | dedit
+- Item dem rat ein pecher den man dem kunig schanckt | lx g~
+- Item Heincz Pirckheimer j lot goldes mi~nus j quintlin | iiij g~
+x Item sein bruder vmb ein vingerlin mit eim smaragd | viij g~ | dedit
+- Item der probst von Neunkirchen ij leuchter | xxvj g~
+- Item der pfleger von Lauf vmb ein par sporn czu vergulden | v g~
+- Item dem kuster vmb ein rauch vas czu pessern | ij g~ | dt totu~

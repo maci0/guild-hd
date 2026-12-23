@@ -1,0 +1,86 @@
+{
+ "AO": {
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_oak_veneer_01/grey_oak_veneer_01_ao_1k.jpg",
+   "md5": "971c905cb836eb3133860232458b5a42"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_oak_veneer_01/grey_oak_veneer_01_ao_2k.jpg",
+   "md5": "819189db69e78a00fb8077a18799ff93"
+  },
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_oak_veneer_01/grey_oak_veneer_01_ao_4k.jpg",
+   "md5": "eab5814eeb1eb79433be787a6d7303f9"
+  }
+ },
+ "Diffuse": {
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_oak_veneer_01/grey_oak_veneer_01_diff_1k.jpg",
+   "md5": "44a105ee58d00b271ce3f11b6e1d298a"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_oak_veneer_01/grey_oak_veneer_01_diff_2k.jpg",
+   "md5": "a3178e16527cfb884a7fb3c191c4af6a"
+  },
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_oak_veneer_01/grey_oak_veneer_01_diff_4k.jpg",
+   "md5": "397a3640843133391912699b7b53a2e1"
+  }
+ },
+ "Displacement": {
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_oak_veneer_01/grey_oak_veneer_01_disp_1k.jpg",
+   "md5": "aeeab730257f3553f4dd348223d96c0e"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_oak_veneer_01/grey_oak_veneer_01_disp_2k.jpg",
+   "md5": "b787e7951e23ce5f7009431a02c1cc23"
+  },
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_oak_veneer_01/grey_oak_veneer_01_disp_4k.jpg",
+   "md5": "55e3e35342425aae805c58ca2d108adf"
+  }
+ },
+ "Rough": {
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_oak_veneer_01/grey_oak_veneer_01_rough_1k.jpg",
+   "md5": "4ee67f738282646d4115ed1fee8cff46"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_oak_veneer_01/grey_oak_veneer_01_rough_2k.jpg",
+   "md5": "5101ecf63751a6676c3692cbec17f09e"
+  },
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_oak_veneer_01/grey_oak_veneer_01_rough_4k.jpg",
+   "md5": "5815cff56e91a71b19acd13a6403600f"
+  }
+ },
+ "arm": {
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_oak_veneer_01/grey_oak_veneer_01_arm_1k.jpg",
+   "md5": "d52d38dd856041c8b01ff925b8b3940f"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_oak_veneer_01/grey_oak_veneer_01_arm_2k.jpg",
+   "md5": "824eac05bd5786e3c75afffe440c5f17"
+  },
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_oak_veneer_01/grey_oak_veneer_01_arm_4k.jpg",
+   "md5": "839f226537c5cd25732563a60ab8585d"
+  }
+ },
+ "nor_gl": {
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_oak_veneer_01/grey_oak_veneer_01_nor_gl_1k.jpg",
+   "md5": "eff86f2f240d70f08f099dc6b9d4faec"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_oak_veneer_01/grey_oak_veneer_01_nor_gl_2k.jpg",
+   "md5": "f83155831d5c62b03f9745284004fa8c"
+  },
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_oak_veneer_01/grey_oak_veneer_01_nor_gl_4k.jpg",
+   "md5": "ed24778802e794e68aff9d09f7fd6d3d"
+  }
+ }
+}

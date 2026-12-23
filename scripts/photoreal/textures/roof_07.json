@@ -1,0 +1,86 @@
+{
+ "AO": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/roof_07/roof_07_ao_4k.jpg",
+   "md5": "eeb8e1df2863cc6a1f6aa22460303e03"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_07/roof_07_ao_2k.jpg",
+   "md5": "e3150035625cb906f93316fc6c6163f5"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_07/roof_07_ao_1k.jpg",
+   "md5": "40cca8a5ff01a46495f204997d1aa857"
+  }
+ },
+ "Diffuse": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/roof_07/roof_07_diff_4k.jpg",
+   "md5": "2bf3376d8ab86e9655b1a388b8c506b8"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_07/roof_07_diff_2k.jpg",
+   "md5": "a0e63e2816decc1ea1f77379a255cad0"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_07/roof_07_diff_1k.jpg",
+   "md5": "5cca627f07a68f51d66e2d68fa8dea98"
+  }
+ },
+ "Displacement": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/roof_07/roof_07_disp_4k.jpg",
+   "md5": "1a5a78ded2c0865367481594bf59b817"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_07/roof_07_disp_2k.jpg",
+   "md5": "5bee0b812741aa3a0d251a24abe6285d"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_07/roof_07_disp_1k.jpg",
+   "md5": "4de83258d42ed65c40a9b1969a9730cb"
+  }
+ },
+ "Rough": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/roof_07/roof_07_rough_4k.jpg",
+   "md5": "6498beafb720268d2de607bab1ba805d"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_07/roof_07_rough_2k.jpg",
+   "md5": "64f0ad0559634119d1725566f414b805"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_07/roof_07_rough_1k.jpg",
+   "md5": "2bd7ad21f2ddd70010a317b4c9645787"
+  }
+ },
+ "arm": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/roof_07/roof_07_arm_4k.jpg",
+   "md5": "6dc53da18e38dc38127866cab4aa04a2"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_07/roof_07_arm_2k.jpg",
+   "md5": "cdf8a74ceb391aa151479dda8f9b9f87"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_07/roof_07_arm_1k.jpg",
+   "md5": "5dd226eb79dd0da0c8422be85740677c"
+  }
+ },
+ "nor_gl": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/roof_07/roof_07_nor_gl_4k.jpg",
+   "md5": "70205f02f3fbdf39b0237896ab3385e9"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_07/roof_07_nor_gl_2k.jpg",
+   "md5": "90b3f05d663cb77f9be98705f47d9c20"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_07/roof_07_nor_gl_1k.jpg",
+   "md5": "9e300977c51811d98d6c86dda14e8d5a"
+  }
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "AO": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/fabric_leather_02/fabric_leather_02_ao_4k.jpg",
+   "md5": "ccb0ceb4c68c7b198fc26a204ccabac5"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fabric_leather_02/fabric_leather_02_ao_2k.jpg",
+   "md5": "40de14eaed747d09de89f782010a772b"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_ao_1k.jpg",
+   "md5": "f0c4ae887f2d3ff723fca4fcb5db9612"
+  }
+ },
+ "Diffuse": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/fabric_leather_02/fabric_leather_02_diff_4k.jpg",
+   "md5": "b164202a8e93987b8ce6d7742d4a7e94"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fabric_leather_02/fabric_leather_02_diff_2k.jpg",
+   "md5": "32b45ed7c13638babcb9802e0350a625"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_diff_1k.jpg",
+   "md5": "35256026fcf2734d558ee2aa8f939c10"
+  }
+ },
+ "Displacement": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/fabric_leather_02/fabric_leather_02_disp_4k.jpg",
+   "md5": "03488aa64a3d11d5ce8629d60cc41016"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fabric_leather_02/fabric_leather_02_disp_2k.jpg",
+   "md5": "700b8e798a347bbca8c910a2ca6f74b5"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_disp_1k.jpg",
+   "md5": "7e6ace8443fdbb813cc070e431472e17"
+  }
+ },
+ "Rough": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/fabric_leather_02/fabric_leather_02_rough_4k.jpg",
+   "md5": "4f418f3cbfcd425ca9a539e1db4f46bb"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fabric_leather_02/fabric_leather_02_rough_2k.jpg",
+   "md5": "c93f8111ea81c285954d49134c00a766"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_rough_1k.jpg",
+   "md5": "a1582ea1adc9bd4fa1608f8374ab90b8"
+  }
+ },
+ "arm": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/fabric_leather_02/fabric_leather_02_arm_4k.jpg",
+   "md5": "9c72cd41fbe93ba6d0ef85677092742a"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fabric_leather_02/fabric_leather_02_arm_2k.jpg",
+   "md5": "a5fa544ca19e52f33a93413fde807218"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_arm_1k.jpg",
+   "md5": "a1e746c80203a76940eb8aa7fec8d4cf"
+  }
+ },
+ "nor_gl": {
+  "4k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/fabric_leather_02/fabric_leather_02_nor_gl_4k.jpg",
+   "md5": "18df78d05a74479e9029e44cd386e9c6"
+  },
+  "2k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fabric_leather_02/fabric_leather_02_nor_gl_2k.jpg",
+   "md5": "3deeccfecf50c2d576e63523c7e7ef5c"
+  },
+  "1k": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_nor_gl_1k.jpg",
+   "md5": "1600b3fed674702eaa350cd627278a0f"
+  }
+ }
+}

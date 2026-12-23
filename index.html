@@ -36,7 +36,7 @@
     </nav>
     <div class="note">
       <h2>About the artwork</h2>
-      <p>This gallery contains original models, drawings and lettering. Game images, meshes and recordings stay out of the collection.</p>
+      <p>This gallery contains original models, scenes, drawings and lettering. Game images, meshes and recordings stay out of the collection.</p>
       <a href="status.html?filter=gap#slots">Recreation placeholders →</a>
     </div>
   </aside>
@@ -67,19 +67,19 @@
 <dialog aria-labelledby="title" id="viewer">
   <div class="dialog-top">
     <div><div class="label" id="sub"></div><h2 id="title">Artwork</h2></div>
-    <button id="close" aria-label="Close viewer" autofocus>×</button>
+    <button type="button" id="close" aria-label="Close viewer" autofocus>×</button>
   </div>
   <div class="stage">
-    <button id="previous" aria-label="Previous artwork">‹</button>
-    <div class="viewport"><button id="zoom" aria-label="Zoom in"><img id="picture" src="mark.svg" alt=""></button></div>
-    <button id="next" aria-label="Next artwork">›</button>
+    <button type="button" id="previous" aria-label="Previous artwork">‹</button>
+    <div class="viewport"><button type="button" id="zoom" aria-label="Zoom in"><img id="picture" src="mark.svg" alt=""></button></div>
+    <button type="button" id="next" aria-label="Next artwork">›</button>
   </div>
-  <div id="views" role="group" aria-label="View angle"></div>
+  <fieldset id="views" aria-label="View angle"></fieldset>
   <div id="caption"></div>
-  <div id="reference" hidden><a></a><code></code></div>
+  <div id="reference" hidden><a href="status.html">Asset status</a><code></code></div>
   <div class="details">
     <span id="size"></span>
-    <div><button id="copy">Copy link</button><a id="vector" href="./" download hidden>Download SVG</a><a id="save" href="./" download>Download WebP</a></div>
+    <div><button type="button" id="copy">Copy link</button><a id="vector" href="./" download hidden>Download SVG</a><a id="save" href="./" download>Download WebP</a></div>
   </div>
 </dialog>
 <noscript>Enable JavaScript to browse the artwork.</noscript>
